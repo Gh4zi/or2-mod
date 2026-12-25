@@ -32,6 +32,13 @@ return function(port, out)
         files { src .. "/*.cpp", "src/client/component/render/d3d11/d3d11_display.cpp",
                 "src/client/component/render/d3d11/d3d11_d3d9.cpp", "src/client/component/render/hlsl_cache.cpp" }
         removefiles { src .. "/renderer_d3d12.cpp", src .. "/renderer_vulkan.cpp", src .. "/window_uwp.cpp" }
+        generate("python tools/generate_hlsl_shaders.py " .. gen .. "/pc_hlsl_shaders.hpp")
+        if port == "xbox" and _OPTIONS.uwp then
+            -- OutRunXbox.vcxproj links the SDK and codec libraries into the app.
+            kind "StaticLib"
+            removefiles { src .. "/window_win32.cpp" }
+            return
+        end
         links { "d3d11", "dxgi", "d3dcompiler", "xaudio2", "bcrypt", "zlibstatic",
                 "vorbisfile", "vorbis", "ogg" }
         for _, lib in ipairs({"avformat", "avcodec", "swscale", "swresample", "avutil"}) do
@@ -42,12 +49,7 @@ return function(port, out)
             links { "xinput", "winhttp" }
         else
             links { "windowsapp", "shell32" }
-            if _OPTIONS.uwp then
-                kind "StaticLib"
-                removefiles { src .. "/window_win32.cpp" }
-            end
         end
-        generate("python tools/generate_hlsl_shaders.py " .. gen .. "/pc_hlsl_shaders.hpp")
         return
     end
 

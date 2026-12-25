@@ -14,6 +14,7 @@
     <WindowsTargetPlatformMinVersion>10.0.17763.0</WindowsTargetPlatformMinVersion>
     <AppContainerApplication>true</AppContainerApplication>
     <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <DefaultLanguage>en-US</DefaultLanguage>
     <AppxBundle>Never</AppxBundle>
     <Root>$(MSBuildThisFileDirectory)../../</Root>
     <AppxPackageDir>$(Root)work/deliver/xbox/</AppxPackageDir>
@@ -31,6 +32,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <ExceptionHandling>Sync</ExceptionHandling>
       <CompileAsWinRT>false</CompileAsWinRT>
@@ -38,6 +40,7 @@
       <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
     <Link>
+      <GenerateWindowsMetadata>false</GenerateWindowsMetadata>
       <SubSystem>Windows</SubSystem>
       <StackReserveSize>16777216</StackReserveSize>
       <AdditionalLibraryDirectories>$(MediaRoot)/zlib/lib;$(MediaRoot)/vorbis/lib;$(MediaRoot)/ffmpeg/lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>

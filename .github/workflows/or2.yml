@@ -65,6 +65,15 @@ jobs:
           premake5 --os=windows --port=windows vs2022
           premake5 --os=windows --port=xbox vs2022
           premake5 --os=windows --port=xbox --uwp vs2022
+          python3 - <<'PY'
+          from xml.etree import ElementTree as ET
+          app = ET.parse("build/xbox/OR2-Mod.vcxproj")
+          if app.findtext(".//{*}ConfigurationType") != "StaticLibrary":
+              raise SystemExit("Expected a UWP engine archive")
+          for lib in app.findall(".//{*}Lib"):
+              if lib.findtext("{*}AdditionalDependencies") or "ffmpeg/lib/" in lib.findtext("{*}AdditionalOptions", ""):
+                  raise SystemExit("Link SDK and codec libraries in the UWP app, not its archive")
+          PY
       - name: Compile race code and run host checks
         run: |
           python3 tools/suite.py configure build/tests
