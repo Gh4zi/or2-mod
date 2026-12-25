@@ -219,7 +219,6 @@
         "src/client/game/driving/pc_steering.cpp",
         "src/client/game/driving/pc_tire_geometry.cpp",
         "src/client/game/driving/pc_transmission.cpp",
-        "src/client/game/driving/pc_road_mu.cpp",
         "src/client/game/driving/pc_driving_control.cpp",
         "src/client/game/driving/pc_suspension.cpp",
         "src/client/game/driving/pc_contact.cpp",
@@ -234,7 +233,6 @@
         "src/client/game/driving/pc_wall_response.cpp",
         "src/client/game/driving/pc_crash.cpp",
         "src/client/game/driving/pc_wrecker.cpp",
-        "src/client/game/driving/pc_body_wall.cpp",
         "src/client/game/driving/pc_coli_car.cpp",
         "src/client/game/driving/pc_chassis.cpp",
         "src/client/game/driving/pc_common_control.cpp",
@@ -244,8 +242,7 @@
         "src/client/game/driving/pc_car_services_net.cpp",
         "src/client/game/driving/pc_environment_blend.cpp",
         "src/client/game/driving/pc_d3dx.cpp",
-        "src/client/game/driving/pc_camera.cpp",
-        "src/client/game/driving/pc_race_camera.cpp"
+        "src/client/game/driving/pc_camera.cpp"
       ],
       "links": [
         "z"

@@ -1,3 +1,4 @@
+#include "driving/pc_road_mu.hpp"
 #include "driving/pc_wheel_dynamics.hpp"
 #include <array>
 #include <cmath>
@@ -36,7 +37,46 @@ struct Fixture {
     }
 };
 }
+namespace
+{
+    void check_road_grip()
+    {
+        Fixture fixture;
+        const auto wheels = embedded_wheels(fixture.w());
+        struct SurfaceCase
+        {
+            unsigned surface;
+            float expected;
+        };
+        constexpr SurfaceCase cases[] = {
+            {0, 1.f}, {1, 0.f}, {4, 0.7f}, {8, 0.7f}, {16, 0.7f}, {0x8000, 0.7f}, {0x8001, 1.f}
+        };
+        for (const auto& [surface, expected] : cases)
+        {
+            for (auto wheel : wheels)
+                wheel.put32(0x14, surface);
+            get_road_mu(fixture.e(), fixture.w(), {});
+            for (auto wheel : wheels)
+                require(wheel.f32(0xe8) == expected, "fallback road grip");
+        }
+
+        RoadMuSource road{true, nullptr, nullptr};
+        rejects([&]{ get_road_mu(fixture.e(), fixture.w(), road); });
+        fixture.e().put32(0xd38, 42);
+        for (auto wheel : wheels)
+            wheel.put32(0x14, 0x8001);
+        road.lookup = [](void*, std::uint32_t id, std::uint32_t surface) {
+            require(id == 42 && surface == 0x8001, "road lookup arguments");
+            return 0.25f;
+        };
+        get_road_mu(fixture.e(), fixture.w(), road);
+        for (auto wheel : wheels)
+            require(wheel.f32(0xe8) == 0.25f, "road service overrides fallback");
+    }
+}
+
 int main(){try{
+    check_road_grip();
     Fixture x;auto e=x.e(),w=x.w(),p=x.p();auto wheels=embedded_wheels(w);auto t=x.tables();
     for(unsigned i=0;i<4;++i){wheels[i].put32(0x10,0x12345678+i);require(w.u32(0x258+i*0xf4+0x10)==0x12345678+i,"bounded embedded wheel view");}
     rejects([&]{(void)embedded_wheels(w.sub(0,0x620));});

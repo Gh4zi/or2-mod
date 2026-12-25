@@ -68,10 +68,10 @@ jobs:
         run: |
           python3 tools/suite.py configure build/tests
           make -C build/tests config=debug -j2 test_control test_wall_geometry test_wall_response \
-            test_wall_rebound test_crash test_crash_entry
+            test_wall_rebound test_crash test_crash_entry test_wheel_dynamics test_steering test_suspension
           python3 tools/suite.py run build/tests reconstructed_control wall_geometry_boundaries_views \
             wall_response_boundaries_views wall_rebound_boundaries_views crash_boundaries_views \
-            crash_entry_candidate_boundaries
+            crash_entry_candidate_boundaries wheel_dynamics steering_resistance suspension_tire_load
           premake5 gmake2
           make -C build/host config=debug -j2
           build/host/bin/Debug/control-tests

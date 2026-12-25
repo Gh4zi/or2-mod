@@ -1,8 +1,8 @@
 # Reviewed refusal points (tools/decomp_refusals.py): file | function | message-or-code
 # A new line needs the EXE evidence that the PC never reaches the refused state.
-src/driving/pc_body_wall.cpp | car_body_wall_coli_check | CarBodyWallColiCheck body parameter view too small
-src/driving/pc_body_wall.cpp | car_body_wall_coli_check | CarBodyWallColiCheck local contact count exceeds original stack capacity
-src/driving/pc_body_wall.cpp | car_body_wall_coli_check | CarBodyWallColiCheck wheel block too small
+src/driving/pc_wall_geometry.cpp | car_body_wall_coli_check | CarBodyWallColiCheck body parameter view too small
+src/driving/pc_wall_geometry.cpp | car_body_wall_coli_check | CarBodyWallColiCheck local contact count exceeds original stack capacity
+src/driving/pc_wall_geometry.cpp | car_body_wall_coli_check | CarBodyWallColiCheck wheel block too small
 src/driving/pc_car_services.cpp | checked_offset | road table offset before region
 src/driving/pc_car_services.cpp | pc_async_slot_finished_44f880 | 44C680 kind outside 0x5A3C88 table
 src/driving/pc_car_services.cpp | pc_async_slot_finished_44f880 | 44C680 name index
@@ -117,10 +117,10 @@ src/driving/pc_driving.cpp | predicted_engine_speed | zero wheel radius paramete
 src/driving/pc_driving.cpp | tire_grip | zero tire reference load
 src/driving/pc_driving.cpp | torque_table | torque table id
 src/driving/pc_matrix_stack.cpp | slot | matrix pointer precedes explicit native arena
-src/driving/pc_race_camera.cpp | centred_rand | camera shake: division by a zero frame count
-src/driving/pc_race_camera.cpp | crt_rand | camera: rand() without the CRT state
-src/driving/pc_race_camera.cpp | race_camera_eye_look_485590 | 485590 needs the 43EB60 course query
-src/driving/pc_race_camera.cpp | view_time_4f6580 | 4F6580 index outside the 5E08EC table
+src/driving/pc_camera.cpp | centred_rand | camera shake: division by a zero frame count
+src/driving/pc_camera.cpp | crt_rand | camera: rand() without the CRT state
+src/driving/pc_camera.cpp | race_camera_eye_look_485590 | 485590 needs the 43EB60 course query
+src/driving/pc_camera.cpp | view_time_4f6580 | 4F6580 index outside the 5E08EC table
 src/driving/pc_steering.cpp | steering_operation | invalid steering geometry denominator
 src/driving/pc_steering.cpp | steering_operation | invalid steering response denominator
 src/driving/pc_steering.cpp | steering_operation | negative steering geometry radicand
