@@ -1,6 +1,7 @@
 // Read-only VB capture from the owned original, obtained at its real DrawPrimitive.
 #include "platform/pc_headlight_pool.hpp"
 #include "platform/pc_soft_d3d9.hpp"
+#include "platform/pc_render_texture_state.hpp"
 #include "enhancements/tweaks.hpp"
 #include <cmath>
 #include <cstdio>
@@ -30,10 +31,22 @@ int main(int argc,char** argv){
     for(unsigned i=0;i<4;++i)cb.putf(0xb0+i*20,1.f);
     std::array<unsigned char,64*8> stack{};driving::PcMatrixStack matrices{driving::Bytes(stack.data(),stack.size()),0,0,8};driving::pc_matrix_identity(matrices);
     const auto texture=device.create_texture(2,2,1,0,0x15,1);
+    const auto driver=device.create_texture(2,2,1,0,0x15,1);
+    for(unsigned slot=0;slot<4;++slot)pc_set_texture(device,slot,driver);
+    pc_set_sampler_state(device,0,1,3);
+    pc_set_texture_stage_state(device,0,1,2);
     const bool saved=enhancements::tweak_on(enhancements::Tweak::ArcadeModels);
     for(bool arcade:{false,true,false}){
         enhancements::set_tweak(enhancements::Tweak::ArcadeModels,arcade);device.calls=0;
         const bool drawn=pc_headlight_display_4695c0(cb,flush,device,matrices,actual,texture);
+        for(unsigned slot=0;slot<4;++slot){
+            const auto token=pc_get_texture(device,slot);
+            if(token)pc_release_texture_reference(device,token);
+            if(token!=driver){std::fprintf(stderr,"Driver texture lost on slot %u\n",slot);return 1;}
+        }
+        if(pc_get_sampler_state(device,0,1)!=3||pc_get_texture_stage_state(device,0,1)!=2){
+            std::fprintf(stderr,"Headlights changed driver material state\n");return 1;
+        }
         if(drawn==arcade||device.calls!=(arcade?0u:20u)){std::fprintf(stderr,"FAIL: PC pool is duplicated over arcade projected headlights\n");return 1;}
     }
     enhancements::set_tweak(enhancements::Tweak::ArcadeModels,saved);

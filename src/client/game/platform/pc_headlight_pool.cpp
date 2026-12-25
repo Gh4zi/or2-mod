@@ -114,6 +114,14 @@ bool pc_headlight_display_4695c0(driving::Bytes car,PcFlushContext& flush,PcScen
     {const auto cur=matrices.current();for(unsigned k=0;k<16;++k)world[k]=cur.f32(k*4u);}
     render_set_matrix_410f90(flush,world,6);
     pc_set_effect_matrix(d,6u,world.data());
+    // The next driver mesh may reuse its bindings without setting them again.
+    std::array<std::uint32_t,4> bindings{};
+    for(unsigned i=0;i<bindings.size();++i)bindings[i]=pc_get_texture(d,i);
+    constexpr unsigned sampler_keys[]{1,5,6,7};
+    std::array<std::uint32_t,4> sampler{};
+    for(unsigned i=0;i<sampler.size();++i)sampler[i]=pc_get_sampler_state(d,0,sampler_keys[i]);
+    std::array<std::uint32_t,6> stages{};
+    for(unsigned i=0;i<stages.size();++i)stages[i]=pc_get_texture_stage_state(d,0,i+1);
     pc_set_texture(d,0,texture);pc_set_texture(d,1,0);pc_set_texture(d,2,0);pc_set_texture(d,3,0);
     static constexpr std::uint32_t States[9]{7,0xe,0x18,0x19,0x1b,0x14,0x13,0xab,0x16};
     static constexpr std::uint32_t Values[9]{0,0,1,7,1,2,5,1,1};
@@ -148,7 +156,12 @@ bool pc_headlight_display_4695c0(driving::Bytes car,PcFlushContext& flush,PcScen
             d.draw_primitive_up(5,6,vertices.data()+first*PcHeadlightStride,PcHeadlightStride);
     }
     for(unsigned k=0;k<9;++k)if(pc_get_render_state(d,States[k])!=saved[k])pc_set_render_state(d,States[k],saved[k]);
-    pc_set_texture(d,0,0);
+    for(unsigned i=0;i<stages.size();++i)tss(i+1,stages[i]);
+    for(unsigned i=0;i<sampler.size();++i)samp(sampler_keys[i],sampler[i]);
+    for(unsigned i=0;i<bindings.size();++i){
+        pc_set_texture(d,i,bindings[i]);
+        if(bindings[i])pc_release_texture_reference(d,bindings[i]);
+    }
     driving::pc_matrix_pop(matrices);
     return true;
 }
