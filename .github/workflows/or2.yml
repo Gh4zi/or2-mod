@@ -13,7 +13,7 @@ on:
         default: true
 concurrency:
   group: or2-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -46,6 +46,19 @@ jobs:
           test "$(git rev-parse HEAD)" = a96fe76fe35d23307420af3f6afca1295eda46ab
           CFLAGS=-Wno-error=implicit-function-declaration make -f Bootstrap.mak linux
           echo "$PWD/bin/release" >> "$GITHUB_PATH"
+      - name: Check Premake project generation without platform SDKs
+        run: |
+          export DEVKITPRO="$RUNNER_TEMP/devkitpro" OR2_PS4_SDK="$RUNNER_TEMP/orbis"
+          export OR2_PS4_PORTS="$RUNNER_TEMP/ports" OR2_VITA_FFMPEG="$RUNNER_TEMP/ffmpeg"
+          export OR2_MEDIA_ROOT="$RUNNER_TEMP/media" OR2_RADV_ROOT="$RUNNER_TEMP/radv"
+          for port in linux mac android ps4 ps5 switch vita; do
+            premake5 --port="$port" gmake2
+            test -s "build/$port/Makefile"
+          done
+          premake5 --port=ps5 --software gmake2
+          premake5 --os=windows --port=windows vs2022
+          premake5 --os=windows --port=xbox vs2022
+          premake5 --os=windows --port=xbox --uwp vs2022
       - name: Compile race code and run host checks
         run: |
           premake5 gmake2

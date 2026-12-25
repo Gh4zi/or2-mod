@@ -111,6 +111,9 @@ system's clocks) and `reflections` (the car reflection cube).
 
 ## Build
 
+With the SDK dependencies installed, run `premake5 --port=vita package` from the repository root. The Premake build is experimental.
+
+
 VitaSDK (with vdpm: `vitaGL vitaShaRK libmathneon libvorbis libogg zlib`),
 CMake, Ninja and Python 3. FFmpeg comes from `platforms/vita/tools/build-ffmpeg.sh`
 (VitaSDK's package has no Bink support for the title movie):

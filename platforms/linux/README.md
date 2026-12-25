@@ -77,7 +77,7 @@ libavcodec-dev libswscale-dev libswresample-dev libvorbis-dev zlib1g-dev`):
     cmake -S . -B work/build-linux -G Ninja -DCMAKE_BUILD_TYPE=Release -DOR2_LINUX=ON
     cmake --build work/build-linux --target OutRun2006-Linux test_linux_vulkan
 
-The program is `work/build-linux/linux/OutRun2006-Linux`. The SPIR-V is compiled
+The program is `work/build-linux/platforms/linux/OutRun2006-Linux`. The SPIR-V is compiled
 and validated at build time from the recovered GLSL in `platforms/switch/shaders` by
 `tools/compile_vulkan_shaders.py`. `test_linux_vulkan` opens the
 Vulkan device off screen and checks a clear and readback (skipped without a

@@ -12,7 +12,7 @@ for p in patches:
     first = open(p).readline().split()[1]            # --- a/<path>
     rel = first[2:] if first.startswith('a/') else first
     if rel.startswith("switch/"): rel = "platforms/" + rel
-    if rel.startswith('src/'):
+    if rel.startswith('src/') and not rel.startswith(('src/client/', 'src/common/')):
         folder = rel.split('/')[1]
         group = {'platform':'client/game','driving':'client/game','runtime':'client/loader',
                  'enhancements':'client/component','render':'client/component','system':'common'}.get(folder)

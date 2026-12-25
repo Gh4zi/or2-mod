@@ -101,7 +101,7 @@ glslang, SPIRV-Tools; the game loads `vulkan-1.dll` at run time), FSR with
 (`src/client/component/enhancements/FSR.md`). Direct3D 12 needs only the Windows SDK
 (`-DOR2_WINDOWS_D3D12=OFF` leaves it out).
 
-The program is `work/build-windows/windows/Release/OutRun2006-Windows.exe` (with
+The program is `work/build-windows/platforms/windows/Release/OutRun2006-Windows.exe` (with
 its `.pdb`, to name the function of a crash address written in
 `crash.txt`). `test_windows_platform` checks that every generated HLSL
 program compiles and that the Direct3D 11 feature level is available.

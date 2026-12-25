@@ -19,7 +19,7 @@ read-only; text screen with the steps). Later launches start directly. Saves go 
 `build-dependencies.sh` downloads and builds SDL2, FFmpeg, Ogg, Vorbis and
 pkgconf at the versions and SHA-256 listed in `tools/dependencies.lock`
 (licences in `third_party/`). The application is
-`work/build-macos/platforms/mac/OutRunMacGame.app`.
+`work/deliver/mac/OutRunMacGame.app`.
 
 `source/` holds the platform layer (Metal renderer, SDL input and audio,
 paths), `tools/` the Metal shader generators and the dependency scripts.

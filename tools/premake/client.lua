@@ -40,7 +40,11 @@ return function(port, out)
             files { src .. "/OutRun2006.rc" }
             links { "xinput", "winhttp" }
         else
-            links { "windowsapp" }
+            links { "windowsapp", "shell32" }
+            if _OPTIONS.uwp then
+                kind "StaticLib"
+                removefiles { src .. "/window_win32.cpp" }
+            end
         end
         generate("python tools/generate_hlsl_shaders.py " .. gen .. "/pc_hlsl_shaders.hpp")
         return
@@ -50,9 +54,10 @@ return function(port, out)
     files { src .. "/*.cpp" }
     links { "z" }
     if not android then
+        local pkg = os.getenv("PKG_CONFIG") or "pkg-config"
         local codecs = "sdl2 libavformat libavcodec libswscale libswresample libavutil vorbisfile vorbis ogg"
-        buildoptions { "$(shell pkg-config --cflags " .. codecs .. ")" }
-        linkoptions { "$(shell pkg-config --libs-only-L " .. codecs .. ")" }
+        buildoptions { "$(shell " .. pkg .. " --cflags " .. codecs .. ")" }
+        linkoptions { "$(shell " .. pkg .. " --libs-only-L " .. codecs .. ")" }
         links { "SDL2", "avformat", "avcodec", "swscale", "swresample", "avutil", "vorbisfile", "vorbis", "ogg" }
         defines { "OUTRUN_WITH_FFMPEG=1", "OR2_HAVE_VORBIS=1" }
     end

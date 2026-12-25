@@ -14,9 +14,34 @@ out=${OR2_PS4_OUTPUT_ROOT:-"$root/work/deliver/ps4"}
 title_id=ORCC20060
 content_id=IV0000-${title_id}_00-OUTRUN2006C2C000
 version=1.00
-cmake -S "$root/platforms/ps4/title" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_TOOLCHAIN_FILE="$bundle/toolchain/orbis-sdk.cmake" -DOR2_PS4_PORTS="$ports" -DOR2_PS4_VULKAN="${OR2_PS4_VULKAN:-ON}" -DOR2_PS4_VK_PROFILE_CACHES="${OR2_PS4_VK_PROFILE_CACHES:-}"
-cmake --build "$build" -j "${OR2_BUILD_JOBS:-16}"
+if [[ ${OR2_BUILD_SYSTEM:-premake} == cmake ]]; then
+    cmake -S "$root/platforms/ps4/title" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_TOOLCHAIN_FILE="$bundle/toolchain/orbis-sdk.cmake" -DOR2_PS4_PORTS="$ports" -DOR2_PS4_VULKAN="${OR2_PS4_VULKAN:-ON}" -DOR2_PS4_VK_PROFILE_CACHES="${OR2_PS4_VK_PROFILE_CACHES:-}"
+    cmake --build "$build" -j "${OR2_BUILD_JOBS:-16}"
+
+else
+    export OR2_PS4_SDK="$bundle" OR2_PS4_PORTS="$ports"
+    mkdir -p "$build" "$root/build/ps4/generated"
+    compat="$bundle/orbis-compat"
+    vulkan=()
+    if [[ ${OR2_PS4_VULKAN:-ON} != OFF ]]; then
+        profiles=()
+        IFS=';' read -ra caches <<< "${OR2_PS4_VK_PROFILE_CACHES:-}"
+        for cache in "${caches[@]}"; do profiles+=(--profile-cache "$cache"); done
+        python3 "$root/tools/compile_vulkan_shaders.py" "$root/build/ps4/generated/pc_vk_shaders.hpp" "${profiles[@]}"
+        vulkan=(-Wl,--whole-archive "$bundle/mesa/build-orbis/src/amd/vulkan/libvulkan_radeon.a" -Wl,--no-whole-archive -lSceGnmDriver)
+    fi
+    (cd "$root" && premake5 --port=ps4 gmake2)
+    make -C "$root/build/ps4" config=release -j"${OR2_BUILD_JOBS:-4}" CXX=clang++ AR=llvm-ar
+    clang++ --target=x86_64-pc-freebsd12-elf -nostdlib -fuse-ld=lld -pie -Wl,-m,elf_x86_64 \
+        -Wl,--script="$compat/cmake/orbis-tls.ld" -Wl,--eh-frame-hdr -Wl,--no-rosegment \
+        -L"$ports/lib" -L"$toolchain/lib" -Wl,--whole-archive "$compat/build/liborbis-compat.a" \
+        -Wl,--no-whole-archive -Wl,-u,main -Wl,--start-group "$root/build/ps4/bin/Release/libor2-console.a" \
+        "${vulkan[@]}" -lavformat -lavcodec -lswscale -lswresample -lavutil -lvorbisfile -lvorbis -logg -lz \
+        -lSDL2 -lc++abi -lunwind -lm -lpthread -lSceVideoOut -lSceAudioOut -lScePad -lSceUserService \
+        -lSceSysmodule -lSceNet -lSceNetCtl -lSceHttp -lSceSsl "$toolchain/lib/libclang_rt.builtins-x86_64.a" \
+        -lc -lkernel -lc++ -Wl,--end-group "$toolchain/lib/crt1.o" -o "$build/OutRun2006-PS4.elf"
+fi
 
 # Package tree (pkg.gp4): eboot.bin and sce_sys (param.sfo, icon). No system
 # modules (the console's own are used) and no game data: the title reads the

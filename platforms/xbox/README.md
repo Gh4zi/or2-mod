@@ -51,7 +51,7 @@ configuration's libraries into the package:
     cmake -S . -B work/build-xbox -G "Visual Studio 18 2026" -A x64 -DOR2_XBOX=ON         -DCMAKE_SYSTEM_NAME=WindowsStore -DCMAKE_SYSTEM_VERSION=10.0         -DOR2_XBOX_ENGINE_DIR=<path to work/build-xbox-pc> <deps-options>
     cmake --build work/build-xbox --config Release --target OutRunXbox
 
-The package is written to `work/build-xbox/xbox/AppPackages/OutRunXbox/` (`.msix`,
+The package is written to `work/build-xbox/platforms/xbox/AppPackages/OutRunXbox/` (`.msix`,
 unsigned, with `Dependencies/x64/Microsoft.VCLibs.x64.14.00.appx`).
 
 ## Game folder

@@ -229,18 +229,23 @@ backgrounds, the Xbox package logos and the Mac application icon.
 
 ## Building
 
-| Platform | Command | Details |
-| --- | --- | --- |
-| Windows | `cmake` with `-DOR2_WINDOWS=ON` (Visual Studio 2026, ClangCL) | `platforms/windows/README.md` |
-| Linux | `cmake` with `-DOR2_LINUX=ON` (SDL2, Vulkan) | `platforms/linux/README.md` |
-| Nintendo Switch | `make -C platforms/switch` | `platforms/switch/README.md` |
-| macOS | `sh platforms/mac/build.sh` | `platforms/mac/README.md` |
-| PS5 | `bash tools/console.sh ps5` (Ubuntu or WSL with .NET 10, makes the `.pkg`) | `platforms/ps5/README.md` |
-| PS4 | `bash tools/console.sh ps4` (WSL, OpenOrbis) | `platforms/ps4/README.md` |
-| PS Vita | `cmake` with the VitaSDK toolchain | `platforms/vita/README.md` |
-| Xbox | `cmake` with `-DOR2_XBOX=ON` (Visual Studio 2026, UWP) | `platforms/xbox/README.md` |
+Run Premake from the repository root after setting up the target SDK.
 
-Linux host (runner and tests):
+| Platform | Command | Setup |
+| --- | --- | --- |
+| Android ARM64 | `premake5 --port=android package` | [Guide](../platforms/android/README.md) |
+| Linux | `premake5 --port=linux gmake2` | [Guide](../platforms/linux/README.md) |
+| macOS | `premake5 --port=mac package` | [Guide](../platforms/mac/README.md) |
+| Windows | `premake5 --port=windows vs2022` | [Guide](../platforms/windows/README.md) |
+| Nintendo Switch | `premake5 --port=switch package` | [Guide](../platforms/switch/README.md) |
+| PS4 | `premake5 --port=ps4 package` | [Guide](../platforms/ps4/README.md) |
+| PS5 | `premake5 --port=ps5 package` | [Guide](../platforms/ps5/README.md) |
+| PS Vita | `premake5 --port=vita package` | [Guide](../platforms/vita/README.md) |
+| Xbox UWP | `premake5 --port=xbox package` | [Guide](../platforms/xbox/README.md) |
+
+Build Linux with `make -C build/linux config=release`. On Windows, open the generated solution and select Release. For the Xbox desktop test client use `premake5 --port=xbox vs2022`. The PS5 software diagnostic uses `premake5 --port=ps5 --software package`.
+
+### Extended Linux regression suite
 
     cmake -S . -B build -G Ninja -DOR2_EXE=<your OR2006C2C.EXE> \
         -DOR2_PC_ASSET_ROOT=<your game folder>

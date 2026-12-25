@@ -190,6 +190,9 @@ uses SDL/VideoOut and the reference CPU rasteriser, for engine diagnostics.
 
 ## Building
 
+With the SDK dependencies installed, run `premake5 --port=ps5 package` from the repository root. The Premake build is experimental.
+
+
 Run `bash tools/console.sh ps5` in Ubuntu 26.04 or WSL after installing the SDK dependencies. The PS5 code is part of the single code base: `platforms/ps5/source` is
 the platform layer around the shared runner (`src/client/loader/runtime/game_host`), like
 `platforms/mac/source` for macOS and `platforms/switch/source` for the Switch. The build then

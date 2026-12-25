@@ -157,6 +157,9 @@ lookup tables are hash-pinned; see `shaders/third_party/morphological-sources.js
 
 ## Build
 
+With the SDK dependencies installed, run `premake5 --port=switch package` from the repository root. The Premake build is experimental.
+
+
 Needs devkitPro with devkitA64, libnx, deko3d and the portlibs switch-zlib,
 switch-libvorbis, switch-ffmpeg and switch-libjpeg-turbo.
 

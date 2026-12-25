@@ -82,7 +82,7 @@ else()
     target_include_directories(OutRunXbox PRIVATE source "${PROJECT_SOURCE_DIR}/src")
     target_compile_definitions(OutRunXbox PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
     target_link_libraries(OutRunXbox PRIVATE
-        "${_lib}/xbox/Release/outrun_xbox_core.lib" "${_lib}/ps5/Release/outrun_ps5_platform.lib"
+        "${_lib}/platforms/xbox/Release/outrun_xbox_core.lib" "${_lib}/platforms/ps5/Release/outrun_ps5_platform.lib"
         "${_lib}/Release/outrun_native_runtime.lib" "${_lib}/src/client/component/enhancements/fsr_build/Release/outrun_fsr.lib" "${_lib}/Release/outrun_driving.lib" "${_lib}/Release/outrun_pc_pmt.lib"
         ${ZLIB_LIBRARY} ${OR2_XBOX_MEDIA_LIBRARIES} ${OR2_CLANG_BUILTINS} d3d11 dxgi d3dcompiler xaudio2 windowsapp)
 endif()

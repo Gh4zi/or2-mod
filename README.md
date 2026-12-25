@@ -27,13 +27,11 @@ Build requirements and feature support vary by platform. See the [platform guide
 
 Use Premake 5 beta 2 from the repository root. Install the dependencies in the platform guide before generating projects.
 
-| Target | Command |
-| --- | --- |
-| Linux or macOS | `premake5 --port=linux gmake2` or `premake5 --port=mac gmake2`, then `make -C build/<port> config=release` |
-| Windows or Xbox desktop test client | `premake5 --port=windows vs2022` or `premake5 --port=xbox vs2022` |
-| Android, PS4, PS5, Switch or Vita | `premake5 --port=<android\|ps4\|ps5\|switch\|vita> package` |
+- Linux — `premake5 --port=linux gmake2`, then `make -C build/linux config=release`.
+- Windows — `premake5 --port=windows vs2022`. Build the Release configuration with ClangCL.
+- Android, macOS and consoles — `premake5 --port=NAME package`. Use the [target names and SDK guides](docs/ports.md#building).
 
-The new desktop projects are experimental. Windows uses Direct3D 11. Xbox UWP packaging still requires the platform guide. PS4 and Vita use CMake internally, Switch uses devkitPro Make, and PS5 uses Premake for Vulkan and CMake for the diagnostic build.
+The new projects are experimental. Platform SDK tools handle packaging. CMake remains available for legacy builds and the extended test suite.
 
 Run the host checks on Linux.
 

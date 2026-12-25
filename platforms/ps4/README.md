@@ -73,6 +73,9 @@ endorsed by Sega or Sumo Digital.
 
 ## Building
 
+With the SDK dependencies installed, run `premake5 --port=ps4 package` from the repository root. The Premake build is experimental.
+
+
 In Ubuntu WSL:
 
 ```sh

@@ -9,6 +9,6 @@ for root, _, files in os.walk(copy):
         mod = os.path.join(root, f); rel = os.path.relpath(mod, copy).replace(os.sep, '/')
         r = subprocess.run(['diff', '-u', '--label', 'a/' + rel, '--label', 'b/' + rel, os.path.join(src, rel), mod],
                            capture_output=True)
-        out = os.path.join(here, 'patches', 'host' if rel.startswith('switch/') else '', os.path.basename(rel) + '.patch')
+        out = os.path.join(here, 'patches', 'host' if rel.startswith(('platforms/switch/', 'switch/')) else '', os.path.basename(rel) + '.patch')
         open(out, 'wb').write(r.stdout)
         print(rel, r.stdout.count(b'\n+') + r.stdout.count(b'\n-'))
