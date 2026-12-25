@@ -5,46 +5,66 @@
  #include <array>
  #include <cstdio>
 +#if defined(OR2_VITA_OPT)
-+#include "platform/vita_audio_options.hpp"   // AUDIO / MUSIC rows
++#include "platform/vita_audio_options.hpp" // AUDIO / MUSIC rows
 +#endif
  
- namespace outrun::enhancements {
- using Row=EnhancementsRow;
-@@ -158,6 +161,7 @@
-     case Row::TrafficShadows:return "TRAFFIC SHADOWS";
-     case Row::GlowQuality:return "BLOOM QUALITY";
-     case Row::Brightness:return "BRIGHTNESS";
-+    case Row::AudioMode:return "AUDIO";case Row::MusicSource:return "MUSIC";
-     case Row::SunStrength:return "SUN STRENGTH";case Row::GlowStrength:return "BLOOM STRENGTH";case Row::SmallObjects:return "SMALL OBJECTS";
-     case Row::CharacterSelection:return "CHARACTER SELECT";case Row::MalePassengers:return "MALE PASSENGERS";
-     case Row::JpClarissa:return "JP CLARISSA";case Row::DrawDistance:return "DRAW DISTANCE";
-@@ -200,6 +204,7 @@
+ namespace outrun::enhancements
+ {
+@@ -349,6 +352,10 @@
+ 			return "BLOOM QUALITY";
+ 		case Row::Brightness:
+ 			return "BRIGHTNESS";
++		case Row::AudioMode:
++			return "AUDIO";
++		case Row::MusicSource:
++			return "MUSIC";
+ 		case Row::SunStrength:
+ 			return "SUN STRENGTH";
+ 		case Row::GlowStrength:
+@@ -502,6 +509,8 @@
  #endif
  #if defined(OR2_VITA_OPT)
-         r.push_back(Row::RenderWorker);   // the Vita's render worker (vita/opt): live on / off
-+        r.push_back(Row::AudioMode);r.push_back(Row::MusicSource);   // vita_audio_options.hpp: live
+ 			r.push_back(Row::RenderWorker); // the Vita's render worker (vita/opt): live on / off
++			r.push_back(Row::AudioMode);
++			r.push_back(Row::MusicSource); // vita_audio_options.hpp: live
  #endif
-         break;
-     case Page::Camera:
-@@ -417,6 +422,10 @@
-         std::vector<std::string> v{"Off"};for(int i=0;i<DebugCourseCount;++i)v.push_back(debug_course_name(i));
-         return v;
-     }
+ 			break;
+ 		case Page::Camera:
+@@ -1091,6 +1100,14 @@
+ 				v.push_back(debug_course_name(i));
+ 			return v;
+ 		}
 +#if defined(OR2_VITA_OPT)
-+    case Row::AudioMode:index=int(platform::vita_audio_mode());return {"Full","No music","Off"};
-+    case Row::MusicSource:index=int(platform::vita_music_source());return {"PC","PSP"};
++		case Row::AudioMode:
++			index = int(platform::vita_audio_mode());
++			return {"Full", "No music", "Off"};
++		case Row::MusicSource:
++			index = int(platform::vita_music_source());
++			return {"PC", "PSP"};
 +#endif
-     default:
-         if(pack_slot(r)>=0){   // the HD PACK window: the pack's state
-             const auto key=pack_key(r);
-@@ -546,6 +555,10 @@
-     case Row::Textures:set_tweak(Tweak::ArcadeTextures,to!=0);save("arcade_textures",to?"1":"0");texture_packs_changed();break;   // the loaded textures made again (scene renderer)
-     case Row::CarLighting:set_tweak(Tweak::CarLightingPc,to==0);save("car_lighting_pc",to==0?"1":"0");break;   // applied to the loaded cars at once (scene renderer)
-     case Row::Models:set_tweak(Tweak::ArcadeModels,to!=0);save("arcade_models",to?"1":"0");arcade_models_changed();break;   // the resident models loaded again (scene renderer)
+ 		default:
+ 			if (pack_slot(r) >= 0)
+ 			{ // the HD PACK window: the pack's state
+@@ -1389,6 +1406,22 @@
+ 			save("arcade_models", to ? "1" : "0");
+ 			arcade_models_changed();
+ 			break; // the resident models loaded again (scene renderer)
 +#if defined(OR2_VITA_OPT)
-+    case Row::AudioMode:{const auto m=platform::VitaAudioMode(to);platform::set_vita_audio_mode(m);save("vita_audio",platform::vita_audio_mode_key(m));break;}
-+    case Row::MusicSource:{const auto m=platform::VitaMusicSource(to);platform::set_vita_music_source(m);save("vita_music",platform::vita_music_source_key(m));break;}
++		case Row::AudioMode:
++		{
++			const auto m = platform::VitaAudioMode(to);
++			platform::set_vita_audio_mode(m);
++			save("vita_audio", platform::vita_audio_mode_key(m));
++			break;
++		}
++		case Row::MusicSource:
++		{
++			const auto m = platform::VitaMusicSource(to);
++			platform::set_vita_music_source(m);
++			save("vita_music", platform::vita_music_source_key(m));
++			break;
++		}
 +#endif
-     case Row::ButtonIcons:set_button_icons_option(IconOptions[std::size_t(to)]);button_icons_request_reload();save("button_icons",IconKeys[to]);break;
-     case Row::DebugCourse:set_tweak_debug_course(to-1);save("debug_course",debug_course_key(to-1));break;   // the next Time Attack race
-     default:return false;
+ 		case Row::ButtonIcons:
+ 			set_button_icons_option(IconOptions[std::size_t(to)]);
+ 			button_icons_request_reload();

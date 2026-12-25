@@ -1,10 +1,11 @@
 --- a/src/client/component/enhancements/enhancements_menu.hpp
 +++ b/src/client/component/enhancements/enhancements_menu.hpp
-@@ -69,6 +69,7 @@
-     DiagResource0, DiagResource1, DiagResource2, DiagResource3, DiagResource4, DiagResource5, DiagResource6, DiagResource7, DiagResource8,
-     DiagSceneryOcclusion, DiagVehicleLod, DiagBloomFusion, DiagBloomOnePass, DiagSmallScenery, DiagSmallCars, DiagQueryNewest,
-     UnlockCars, UnlockCourses, CharacterSelection, MalePassengers, Brightness,
-+    AudioMode, MusicSource,
- 
- };
- // The window's state: Build / Restore are done by its next display (settings_rows.cpp).
+@@ -213,6 +213,8 @@
+ 		CharacterSelection,
+ 		MalePassengers,
+ 		Brightness,
++		AudioMode,
++		MusicSource,
+ 	};
+ 	// The window's state: Build / Restore are done by its next display (settings_rows.cpp).
+ 	enum class EnhancementsMenuState : std::uint8_t

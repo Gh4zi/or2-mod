@@ -6,44 +6,54 @@
  #include "platform/pc_effect_transforms.hpp"
  #include "system/runtime_attribution.hpp"
  #include "render/typed_policy.hpp"
-@@ -205,12 +207,13 @@
-     std::uint32_t& fault=scene?r.autoscene_fault:r.fault[index];
-     std::string& first_error=scene?r.autoscene_error:r.errors[index];
-     if(fault){++(scene?r.autoscene_skipped:r.skipped);return false;}
--    map_memory(c,r,scene);
-+    {OR2_PERF_ZONE("robots run: map_memory");map_memory(c,r,scene);}
-     // ---- race manager binding: services with a native owner: begin ----
-     // 440D50/440D70: the 7B11A8 allocator selector stacks owned by the AREA
-     // runtime (440D10/440D30 there); 43F860 (byte 780260), 49B2D0 (8367BC),
-     // 45A2B0, 44DC50 and the 44FExx/450xxx/451350 accessors: event-359 owner.
-     PcRaceService service=[&r,&c,&matrices,&service](const PcRaceCall& k)->std::uint32_t{
-+        OR2_VITA_CALL_ZONE("robots run svc",k.pc);
-         switch(k.pc){
-         case 0x440d50u:runtime_attribution_count(r.routed,k.pc);driving::push_alloc_state_b_440d50(native_race_area(c).alloc_stacks,k.args[0]);return 0u;
-         case 0x440d70u:runtime_attribution_count(r.routed,k.pc);return driving::pop_alloc_state_b_440d70(native_race_area(c).alloc_stacks);
-@@ -569,7 +572,7 @@
-     const std::uint32_t v=c.game_mode.game_variant;
-     if(v!=3u&&v!=4u)return;
-     auto& r=c.race.robots;
--    map_memory(c,r,false);
-+    {OR2_PERF_ZONE("robots map_memory");map_memory(c,r,false);}   // Vita R18k
-     auto& m=r.memory;
-     const std::uint32_t session=std::uint32_t(std::int32_t(std::int8_t(c.race.car_world.commrace_7de418[0x7df10bu-0x7de418u])))+1u;   // 455C10
-     m.put32(0x82f248u,(session==1u||session==4u)?0u:1u);
-@@ -647,6 +650,7 @@
-         return *files[h-0x74000001u];}
-     std::uint32_t operator()(const PcRaceCall& k){
-         const auto* a=k.args.data();
-+        OR2_VITA_CALL_ZONE("robots svc",k.pc);
-         switch(k.pc){
-         case 0x4239c0u:{   // open(name,"rb"): the retail tree (else the loader pack), 0 when absent
-             std::string name;for(std::uint32_t p=a[0];;++p){const auto ch=m.u8(p);if(!ch)break;name.push_back(char(ch));}
-@@ -848,7 +852,7 @@
- bool native_robot_bone_position_487be0(NativeRuntimeContext& c,std::uint32_t work,std::uint32_t bone,
-                                        driving::PcMatrixStack& s,driving::CourseProbe& out){
-     auto& r=c.race.robots;
--    map_memory(c,r,false);
-+    {OR2_PERF_ZONE("robots map_memory");map_memory(c,r,false);}   // Vita R18k
-     auto& m=r.memory;
-     const std::uint32_t motion=PcRaceRobotState::MotionBase+m.u32(work)*PcRaceRobotState::MotionSize;
-     const std::uint32_t index=bone&0x7fffu;
+@@ -349,13 +351,17 @@
+ 				++(scene ? r.autoscene_skipped : r.skipped);
+ 				return false;
+ 			}
+-			map_memory(c, r, scene);
++			{
++				OR2_PERF_ZONE("robots run: map_memory");
++				map_memory(c, r, scene);
++			}
+ 			// ---- race manager binding: services with a native owner: begin ----
+ 			// 440D50/440D70: the 7B11A8 allocator selector stacks owned by the AREA
+ 			// runtime (440D10/440D30 there); 43F860 (byte 780260), 49B2D0 (8367BC),
+ 			// 45A2B0, 44DC50 and the 44FExx/450xxx/451350 accessors: event-359 owner.
+ 			PcRaceService service = [&r, &c, &matrices, &service](const PcRaceCall& k) -> std::uint32_t
+ 			{
++				OR2_VITA_CALL_ZONE("robots run svc", k.pc);
+ 				switch (k.pc)
+ 				{
+ 				case 0x440d50u:
+@@ -1296,7 +1302,10 @@
+ 			if (v != 3u && v != 4u)
+ 				return;
+ 			auto& r = c.race.robots;
+-			map_memory(c, r, false);
++			{
++				OR2_PERF_ZONE("robots map_memory");
++				map_memory(c, r, false);
++			} // Vita R18k
+ 			auto& m = r.memory;
+ 			const std::uint32_t session =
+ 			    std::uint32_t(std::int32_t(std::int8_t(c.race.car_world.commrace_7de418[0x7df10bu - 0x7de418u]))) +
+@@ -1478,6 +1487,7 @@
+ 			std::uint32_t operator()(const PcRaceCall& k)
+ 			{
+ 				const auto* a = k.args.data();
++				OR2_VITA_CALL_ZONE("robots svc", k.pc);
+ 				switch (k.pc)
+ 				{
+ 				case 0x4239c0u:
+@@ -1892,7 +1902,10 @@
+ 	                                       driving::PcMatrixStack& s, driving::CourseProbe& out)
+ 	{
+ 		auto& r = c.race.robots;
+-		map_memory(c, r, false);
++		{
++			OR2_PERF_ZONE("robots map_memory");
++			map_memory(c, r, false);
++		} // Vita R18k
+ 		auto& m = r.memory;
+ 		const std::uint32_t motion = PcRaceRobotState::MotionBase + m.u32(work) * PcRaceRobotState::MotionSize;
+ 		const std::uint32_t index = bone & 0x7fffu;
