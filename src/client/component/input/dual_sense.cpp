@@ -1,4 +1,4 @@
-#include "dual_sense.hpp"
+#include "input/dual_sense.hpp"
 #include <algorithm>
 
 namespace outrun::ps5 {

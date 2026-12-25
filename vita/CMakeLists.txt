@@ -165,7 +165,7 @@ add_executable(OutRun2006-Vita
     source/main.cpp source/platform_api.cpp source/audio.cpp source/renderer.cpp source/pack_http.cpp
     source/gl_display.cpp source/gl_d3d9.cpp source/gl_shaders.cpp source/setup_display.cpp source/vita_backend.cpp
     source/gxm_context.cpp source/gxm_texture.cpp source/gxm_display.cpp source/gxm_d3d9.cpp source/gxm_psp.cpp source/vita_d3d9_relay.cpp source/vita_sampler.cpp
-    "${OR2_ROOT}/src/input/dual_sense.cpp" "${OR2_ROOT}/src/input/runtime_adapter.cpp"
+    "${OR2_ROOT}/src/client/component/input/dual_sense.cpp" "${OR2_ROOT}/src/client/component/input/runtime_adapter.cpp"
     "${OR2_VITA_GENERATED}/vita_blobs.inc")
 target_include_directories(OutRun2006-Vita PRIVATE source "${OR2_VITA_GENERATED}")
 if(OR2_VITA_VITAGL)

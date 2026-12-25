@@ -4,7 +4,7 @@
 # function that skips original work on a null service must report through
 # driving::service_hole() or fall back to the translation instead.
 
-src/input/runtime_adapter.cpp|sample_input|silent-skip|adapter.current_mode # host platform hook: each platform backend sets it or has no such device
+src/client/component/input/runtime_adapter.cpp|sample_input|silent-skip|adapter.current_mode # host platform hook: each platform backend sets it or has no such device
 src/platform/native_car_select.cpp|native_music_virtual|silent-skip|x.music_play # platform audio backend: null only when the host runs without audio (headless checks)
 src/platform/native_car_select.cpp|native_music_virtual|silent-skip|x.music_stop # platform audio backend: null only when the host runs without audio (headless checks)
 src/platform/native_car_select.cpp|showroom_external|silent-skip|st.music_play # platform audio backend: null only when the host runs without audio (headless checks)

@@ -1,4 +1,4 @@
-#include "runtime_adapter.hpp"
+#include "input/runtime_adapter.hpp"
 
 namespace outrun::ps5 {
 namespace {

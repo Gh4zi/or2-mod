@@ -35,7 +35,7 @@ set(OR2_LINUX_VK_SOURCES "${OR2_VK_DIR}/vk_api.cpp" "${OR2_VK_DIR}/vk_context.cp
 set_source_files_properties(${OR2_LINUX_VK_SOURCES} PROPERTIES COMPILE_OPTIONS "-Wno-missing-field-initializers")
 add_library(outrun_linux_core STATIC
     source/main.cpp source/renderer.cpp source/setup_display.cpp source/audio.cpp source/platform_api.cpp source/pack_http.cpp ${OR2_LINUX_VK_SOURCES}
-    "${PROJECT_SOURCE_DIR}/src/runtime/game_host.cpp" "${PROJECT_SOURCE_DIR}/src/input/dual_sense.cpp" "${PROJECT_SOURCE_DIR}/src/input/runtime_adapter.cpp"
+    "${PROJECT_SOURCE_DIR}/src/runtime/game_host.cpp" "${PROJECT_SOURCE_DIR}/src/client/component/input/dual_sense.cpp" "${PROJECT_SOURCE_DIR}/src/client/component/input/runtime_adapter.cpp"
     "${OR2_LINUX_SHADERS}" "${OR2_LINUX_TYPED_SHADERS}")
 target_compile_features(outrun_linux_core PUBLIC cxx_std_20)
 target_include_directories(outrun_linux_core PUBLIC source "${OR2_VK_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/generated")

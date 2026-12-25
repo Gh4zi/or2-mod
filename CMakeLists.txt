@@ -73,7 +73,7 @@ if(WIN32)
     add_link_options($<$<LINK_LANGUAGE:CXX>:/STACK:16777216>)
 endif()
 # Host-only audit/reconstruction tests; NOT a libnx build or a runnable game.
-add_library(outrun_control STATIC src/control.cpp)
+add_library(outrun_control STATIC src/client/game/control.cpp)
 target_include_directories(outrun_control PUBLIC src)
 target_compile_features(outrun_control PUBLIC cxx_std_17)
 if(MSVC)
@@ -1854,7 +1854,7 @@ if(Python3_Interpreter_FOUND)
   add_test(NAME runtime_log_failure_detection COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_runtime_log_audit.py)
 endif()
 
-add_executable(test_pedal_chain tests/test_pedal_chain.cpp src/input/dual_sense.cpp)
+add_executable(test_pedal_chain tests/test_pedal_chain.cpp src/client/component/input/dual_sense.cpp)
 target_link_libraries(test_pedal_chain PRIVATE outrun_native_runtime)
 add_test(NAME pedal_steering_input_chain COMMAND test_pedal_chain)
 

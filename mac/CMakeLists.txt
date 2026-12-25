@@ -4,7 +4,7 @@ enable_language(OBJCXX)
 # The shared pad / lifecycle adapters (DualSense layout, runtime platform),
 # also used by the PS5 port.
 if(NOT TARGET outrun_ps5_platform)
-    add_library(outrun_ps5_platform STATIC ../src/input/dual_sense.cpp ../src/input/runtime_adapter.cpp)
+    add_library(outrun_ps5_platform STATIC ../src/client/component/input/dual_sense.cpp ../src/client/component/input/runtime_adapter.cpp)
     target_link_libraries(outrun_ps5_platform PUBLIC outrun_native_runtime)
     target_compile_features(outrun_ps5_platform PUBLIC cxx_std_17)
     target_compile_options(outrun_ps5_platform PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off -fno-fast-math)

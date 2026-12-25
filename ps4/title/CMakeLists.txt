@@ -48,7 +48,7 @@ add_executable(OutRun2006-PS4
     ../source/entry.cpp ../source/platform_api.cpp ../source/sdl_backend.cpp ../source/title_folder.cpp
     "${OR2_PS5_SOURCE}/main.cpp" "${OR2_PS5_SOURCE}/renderer.cpp"
     "${OR2_PS5_SOURCE}/audio.cpp" "${OR2_PS5_SOURCE}/setup_display.cpp" "${OR2_PS5_SOURCE}/pack_http.cpp"
-    "${OR2_ROOT}/src/input/dual_sense.cpp" "${OR2_ROOT}/src/input/runtime_adapter.cpp")
+    "${OR2_ROOT}/src/client/component/input/dual_sense.cpp" "${OR2_ROOT}/src/client/component/input/runtime_adapter.cpp")
 set_source_files_properties("${OR2_PS5_SOURCE}/main.cpp" PROPERTIES COMPILE_DEFINITIONS "main=or2_ps4_main")
 target_include_directories(OutRun2006-PS4 PRIVATE "${OR2_PS5_SOURCE}")
 target_compile_options(OutRun2006-PS4 PRIVATE -O3 -ffp-contract=off -fno-fast-math -Wall -Wextra)

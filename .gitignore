@@ -72,3 +72,4 @@ AGENTS.md
 
 # Optional owned Xbox disc images must never be published.
 *.[cC][vV][mM]
+!build_scripts/

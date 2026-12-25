@@ -58,7 +58,7 @@ endif()
 target_compile_definitions(outrun_ps5_engine PUBLIC OR2_PS5=1 OR2_X87_FAST=1 OR2_HAVE_VORBIS=1 OUTRUN_WITH_FFMPEG=1)   # OR2_PS5: the PlayStation button icons (button_icons.hpp)
 target_compile_options(outrun_ps5_engine PRIVATE -O3 -ffp-contract=off -fno-fast-math -Wall -Wextra)
 set(OR2_PS5_SOURCES
-    ../source/main.cpp "${OR2_ROOT}/src/input/dual_sense.cpp" "${OR2_ROOT}/src/input/runtime_adapter.cpp"
+    ../source/main.cpp "${OR2_ROOT}/src/client/component/input/dual_sense.cpp" "${OR2_ROOT}/src/client/component/input/runtime_adapter.cpp"
     ../source/platform_api.cpp ../source/storage.cpp ../source/renderer.cpp ../source/sdl_backend.cpp ../source/audio.cpp ../source/setup_display.cpp
     ../source/pack_http.cpp)
 # The Vulkan back end is shared with the Linux port (src/render/vulkan).
