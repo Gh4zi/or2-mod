@@ -333,7 +333,7 @@ target_link_libraries(outrun_native_runtime PUBLIC outrun_fsr)
 target_sources(outrun_native_runtime PRIVATE src/client/component/enhancements/video.cpp src/client/component/enhancements/settings_rows.cpp src/client/component/enhancements/menu_runtime.cpp src/client/component/enhancements/gpu_backend.cpp src/client/component/enhancements/frame_rate.cpp src/client/component/enhancements/hud.cpp src/client/component/enhancements/performance_overlay.cpp src/client/component/enhancements/gameplay_debug_overlay.cpp src/client/component/enhancements/language.cpp src/client/component/enhancements/boot_logos.cpp src/client/component/enhancements/tweaks.cpp src/client/component/enhancements/vibration.cpp src/client/component/enhancements/button_icons.cpp src/client/component/enhancements/enhancements_menu.cpp src/client/component/enhancements/view_editor.cpp src/client/component/enhancements/draw_distance.cpp src/client/component/enhancements/sky_glow.cpp src/client/component/enhancements/texture_packs.cpp src/client/component/enhancements/pack_download.cpp src/client/component/enhancements/pack_http_client.cpp src/client/component/enhancements/arcade_models.cpp src/client/component/enhancements/xbox_stages.cpp src/client/component/enhancements/music.cpp src/client/component/enhancements/online_extras.cpp) # port: Options > Settings enhancement rows
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/frontend_license_owners.cpp)
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/menu_audio.cpp)
-target_sources(outrun_native_runtime PRIVATE src/client/game/platform/music_stream.cpp src/client/game/platform/music_load_queue.cpp src/client/game/platform/pc_sound.cpp)
+target_sources(outrun_native_runtime PRIVATE src/client/game/platform/music_stream.cpp src/client/game/platform/pc_sound.cpp)
 # Streamed BGM: libvorbisfile. Headers from the distribution (libvorbis-dev)
 # or, without it, the portable C headers of the devkitPro portlibs; the host
 # links the distribution's runtime libraries.
@@ -860,7 +860,6 @@ add_executable(test_switch_entry_link
   src/client/game/platform/frontend_record_manager.cpp
   src/client/game/platform/menu_audio.cpp
   src/client/game/platform/music_stream.cpp
-  src/client/game/platform/music_load_queue.cpp
   src/client/game/platform/pc_sound.cpp
   src/client/game/platform/frontend_text.cpp src/client/game/platform/frontend_glyph_render.cpp src/client/game/platform/frontend_images.cpp
   platforms/switch/source/switch.cpp platforms/switch/source/switch_clock.cpp platforms/switch/source/switch_network.cpp platforms/switch/source/switch_async_log.cpp

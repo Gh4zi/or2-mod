@@ -337,10 +337,9 @@
     "audio_mix_reference": {
       "files": [
         "platforms/vita/tests/audio_mix_compare.cpp",
-        "src/platform/pc_sound.cpp",
-        "src/platform/menu_audio.cpp",
-        "src/platform/music_stream.cpp",
-        "src/client/game/platform/music_load_queue.cpp",
+        "src/client/game/platform/pc_sound.cpp",
+        "src/client/game/platform/menu_audio.cpp",
+        "src/client/game/platform/music_stream.cpp",
         "src/client/component/enhancements/music.cpp",
         "src/common/system/exe_image.cpp",
         "src/common/system/sha256.cpp",
@@ -370,18 +369,20 @@
     "audio_mix_optimized": {
       "files": [
         "platforms/vita/tests/audio_mix_compare.cpp",
-        "build/vita-tests/opt/src/platform/pc_sound.cpp",
-        "build/vita-tests/opt/src/platform/menu_audio.cpp",
-        "build/vita-tests/opt/src/platform/music_stream.cpp",
-        "src/client/game/platform/music_load_queue.cpp",
+        "build/vita-tests/opt/src/client/game/platform/pc_sound.cpp",
+        "build/vita-tests/opt/src/client/game/platform/menu_audio.cpp",
+        "build/vita-tests/opt/src/client/game/platform/music_stream.cpp",
         "src/client/component/enhancements/music.cpp",
         "src/common/system/exe_image.cpp",
         "src/common/system/sha256.cpp",
-        "src/client/loader/ports/pecompact_memory.cpp"
+        "src/client/loader/ports/pecompact_memory.cpp",
+        "platforms/vita/opt/src/platform/vita_audio_lock.cpp",
+        "platforms/vita/opt/host_src/platform/vita_at3_stub.cpp"
       ],
       "includes": [
         "build/vita-tests/opt/src",
-        "src"
+        "src",
+        "platforms/vita/opt/src"
       ],
       "defines": [
         "OR2_ENHANCEMENTS=1",

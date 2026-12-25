@@ -122,10 +122,14 @@ foreach(kind reference optimized)
         set(AUDIO_SOURCE "${PATCHED}/src")
     endif()
     add_executable(audio_mix_${kind} audio_mix_compare.cpp
-        "${AUDIO_SOURCE}/platform/pc_sound.cpp" "${AUDIO_SOURCE}/platform/menu_audio.cpp" "${AUDIO_SOURCE}/platform/music_stream.cpp"
-        "${OR2_ROOT}/src/client/game/platform/music_load_queue.cpp" "${OR2_ROOT}/src/client/component/enhancements/music.cpp"
+        "${AUDIO_SOURCE}/client/game/platform/pc_sound.cpp" "${AUDIO_SOURCE}/client/game/platform/menu_audio.cpp" "${AUDIO_SOURCE}/client/game/platform/music_stream.cpp"
+        "${OR2_ROOT}/src/client/component/enhancements/music.cpp"
         "${OR2_ROOT}/src/common/system/exe_image.cpp" "${OR2_ROOT}/src/common/system/sha256.cpp" "${OR2_ROOT}/src/client/loader/ports/pecompact_memory.cpp")
-    target_include_directories(audio_mix_${kind} PRIVATE "${AUDIO_SOURCE}" "${OR2_ROOT}/src")
+    target_include_directories(audio_mix_${kind} BEFORE PRIVATE "${AUDIO_SOURCE}/client/game" "${OR2_ROOT}/src")
+    if(kind STREQUAL optimized)
+        target_sources(audio_mix_optimized PRIVATE ../opt/src/platform/vita_audio_lock.cpp ../opt/host_src/platform/vita_at3_stub.cpp)
+        target_include_directories(audio_mix_optimized PRIVATE ../opt/src)
+    endif()
     target_compile_features(audio_mix_${kind} PRIVATE cxx_std_17)
     target_compile_definitions(audio_mix_${kind} PRIVATE OR2_ENHANCEMENTS=1 OR2_HAVE_VORBIS=1)
     target_compile_options(audio_mix_${kind} PRIVATE -ffunction-sections -fdata-sections -ffp-contract=off)

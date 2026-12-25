@@ -6,6 +6,12 @@
 #undef private
 #include "platform/menu_audio.hpp"
 using namespace outrun::platform;
+namespace outrun::runtime {
+std::recursive_mutex& audio_mutex(){
+    static std::recursive_mutex mutex;
+    return mutex;
+}
+}
 void need(bool b,const std::string& s){if(!b)throw std::runtime_error(s);}
 void word(std::vector<std::uint8_t>& b,unsigned v,unsigned n=4){for(unsigned i=0;i<n;++i)b.push_back(std::uint8_t(v>>(8*i)));}
 std::vector<std::uint8_t> wave(unsigned rate,unsigned channels,unsigned frames){
@@ -18,7 +24,9 @@ void seed(PcSound& driver){
  unsigned rng=1;for(unsigned i=0;i<18;++i){auto& b=i&1?driver.ics_[i]:driver.se_[i];
   auto pcm=std::make_shared<std::vector<std::int16_t>>();for(unsigned j=0;j<37+i*139;++j){rng=rng*1664525u+1013904223u;pcm->push_back(std::int16_t(rng>>16));}
   b.pcm=pcm;b.rate=8000+i*717;auto& v=b.voices.emplace_back();v.playing=true;v.loop=i%3!=0;v.freq=100+i*11701;v.volume=-1200-int(i)*311;v.pan=int(i)*1100-9000;
+  driver.active_.push_back({b.mix_id,0});
  }
+ std::sort(driver.active_.begin(),driver.active_.end());
 }
 void dump(std::ofstream& f,const std::vector<std::int16_t>& pcm){f.write(reinterpret_cast<const char*>(pcm.data()),std::streamsize(pcm.size()*2));}
 void dump(std::ofstream& f,const std::vector<double>& acc){std::vector<std::int16_t> pcm;pcm.reserve(acc.size());for(auto s:acc)pcm.push_back(std::int16_t(std::clamp(std::lround(s),-32768L,32767L)));dump(f,pcm);}
@@ -27,7 +35,7 @@ int main(int argc,char** argv){try{
  auto start=std::chrono::steady_clock::now();
  const unsigned chunks[]{1,137,512,4800,13,960,65,2048};
  PcSound driver;seed(driver);std::vector<double> acc;
- for(unsigned k=0;k<64;++k){auto n=chunks[k%8];acc.assign(n*2,0);driver.mix_add(acc.data(),n);dump(pcmout,acc);}
+ for(unsigned k=0;k<64;++k){auto n=chunks[k%8];acc.assign(n*2,0);driver.mix_add(acc.data(),n);if(k==1)need(std::any_of(acc.begin(),acc.end(),[](double sample){return sample!=0;}),"silent driver fixture");dump(pcmout,acc);}
  state<<"driver "<<driver.stats.mixed_frames<<'\n';
  for(auto* set:{&driver.se_,&driver.ics_})for(const auto& b:*set)for(const auto& v:b.voices)state<<v.playing<<' '<<std::hexfloat<<v.pos<<'\n';
  // WAV and real Vorbis use the same resampler. Exercise extreme source rates,

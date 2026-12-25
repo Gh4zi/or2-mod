@@ -58,6 +58,10 @@ return function(out, manifest)
         kind(target.lib and "StaticLib" or "ConsoleApp")
         if target.shared then files(catalog.shared) end
         files(target.files or { "tools/tests/" .. name .. ".cpp" })
+        if name == "audio_mix_optimized" then
+            -- Use the Vita declarations when compiling the shared comparison fixture.
+            buildoptions { '-iquote "' .. path.getabsolute(out .. "/opt/src/client/game") .. '"' }
+        end
         if name == "test_ps5_input" then includedirs { "platforms/ps5/source" } end
         if target.includes then includedirs(target.includes) end
         if target.defines then defines(target.defines) end

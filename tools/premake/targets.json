@@ -77,7 +77,6 @@
     "src/client/game/platform/menu_audio.cpp",
     "src/client/game/platform/mesh_preview_pack.cpp",
     "src/client/game/platform/mission_manager.cpp",
-    "src/client/game/platform/music_load_queue.cpp",
     "src/client/game/platform/music_stream.cpp",
     "src/client/game/platform/native_car_select.cpp",
     "src/client/game/platform/native_race_effects.cpp",
