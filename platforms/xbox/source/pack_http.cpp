@@ -3,6 +3,7 @@
 // The download thread waits on each operation (.get(): never the UI thread).
 #include "pack_http.hpp"
 #include "enhancements/pack_download.hpp"
+#include <guiddef.h>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Storage.Streams.h>
 #include <winrt/Windows.Web.Http.h>

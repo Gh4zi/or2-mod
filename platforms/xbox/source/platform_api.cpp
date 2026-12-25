@@ -3,6 +3,7 @@
 #include "enhancements/vibration.hpp"
 #include "native_window.hpp"
 #include "platform/retail_asset_store.hpp"
+#include <guiddef.h>
 #include <winrt/Windows.Foundation.Collections.h>
 #include <winrt/Windows.Gaming.Input.h>
 #include <algorithm>

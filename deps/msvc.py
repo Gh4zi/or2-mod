@@ -21,12 +21,6 @@ def run(*args):
     subprocess.run(args, check=True)
 
 
-def build(source, name, target="INSTALL", *options):
-    run("cmake", "-S", source, "-B", name, "-G", "Visual Studio 18 2026",
-        "-A", "x64", "-T", "ClangCL", *options)
-    run("cmake", "--build", name, "--config", "Release", "--target", target)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("platform", choices=["windows", "xbox"])
@@ -37,6 +31,7 @@ def main():
     bash = args.bash.resolve()
     vs = Path(os.environ["VSINSTALLDIR"])
     root.mkdir(parents=True, exist_ok=True)
+    repo = Path(__file__).resolve().parents[1]
     os.chdir(root)
     for url, digest in SOURCES.items():
         archive = Path(url.split("/")[-1])
@@ -45,18 +40,17 @@ def main():
         if hashlib.sha256(archive.read_bytes()).hexdigest() != digest:
             raise ValueError(f"SHA-256 mismatch for {archive}")
         run("tar", "-xf", archive)
-    build("zlib-1.3.1", "zlib-build", "zlibstatic")
-    for directory in ("zlib/include", "zlib/lib"):
-        Path(directory).mkdir(parents=True, exist_ok=True)
-    shutil.copy("zlib-1.3.1/zlib.h", "zlib/include")
-    shutil.copy("zlib-build/zconf.h", "zlib/include")
-    shutil.copy("zlib-build/Release/zlibstatic.lib", "zlib/lib")
-    vorbis = (root / "vorbis").as_posix()
-    options = ["-DBUILD_SHARED_LIBS=OFF", "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
-               f"-DCMAKE_INSTALL_PREFIX={vorbis}"]
-    build("libogg-1.3.5", "ogg-build", "INSTALL", *options)
-    build("libvorbis-1.3.7", "vorbis-build", "INSTALL", *options,
-          f"-DOGG_INCLUDE_DIR={vorbis}/include", f"-DOGG_LIBRARY={vorbis}/lib/ogg.lib")
+    os.environ["OR2_MSVC_DEPS"] = str(root)
+    subprocess.run(["premake5", "--msvc-deps", "vs2022"], cwd=repo, check=True)
+    run("msbuild", "projects/OR2-Codecs.sln", "/m", "/p:Configuration=Release")
+    Path("zlib/include").mkdir(parents=True, exist_ok=True)
+    for header in ("zlib.h", "zconf.h"):
+        shutil.copy(Path("zlib-1.3.1") / header, "zlib/include")
+    for source, name in (("libogg-1.3.5", "ogg"), ("libvorbis-1.3.7", "vorbis")):
+        dest = Path("vorbis/include") / name
+        dest.mkdir(parents=True, exist_ok=True)
+        for header in (Path(source) / "include" / name).glob("*.h"):
+            shutil.copy(header, dest)
     os.environ["MSYS2_PATH_TYPE"] = "inherit"
     os.environ["PATH"] = os.pathsep.join([str(vs / "VC/Tools/Llvm/x64/bin"),
                                          os.environ["PATH"], str(bash.parent)])
@@ -64,9 +58,7 @@ def main():
     run(bash, "-lc", f"cd {shlex.quote((root/'ffmpeg-7.1.1').as_posix())} && "
         "./configure --toolchain=msvc --cc=clang-cl --cxx=clang-cl --ld=lld-link "
         f"--prefix={shlex.quote(prefix)} {FLAGS} && make -j8 && make install")
-    key = "OR2_" + args.platform.upper()
-    print(f'-DZLIB_INCLUDE_DIR="{root}/zlib/include" -DZLIB_LIBRARY="{root}/zlib/lib/zlibstatic.lib" '
-          f'-D{key}_VORBIS_ROOT="{vorbis}" -D{key}_FFMPEG_ROOT="{prefix}"')
+    print(f'Set OR2_MSVC_DEPS={root} when generating the client solution.')
 
 
 if __name__ == "__main__":

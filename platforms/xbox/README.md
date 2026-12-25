@@ -27,7 +27,7 @@ limit for UWP games on Xbox One.
 
 ## Build (Windows)
 
-Visual Studio 2026 with *Desktop development with C++*, *Universal Windows
+Visual Studio 2022 with *Desktop development with C++*, *Universal Windows
 Platform development* and *C++ Clang tools*, Python 3, Premake 5 beta 2 and an MSYS2
 bash with make. The libraries linked into the package (zlib, Ogg/Vorbis and
 a minimal LGPL FFmpeg for the title movie) are built at pinned versions by:

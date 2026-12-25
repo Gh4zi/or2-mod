@@ -1,5 +1,5 @@
 -- Extended Linux checks. Keep the small default host build independent of game assets.
-return function(out, manifest)
+return function(out, manifest, selected)
     local input = assert(io.open("tools/premake/" .. (manifest or "targets") .. ".json", "r"))
     local catalog = json.decode(input:read("*a"))
     input:close()
@@ -39,6 +39,20 @@ return function(out, manifest)
                     "-Wl,--wrap=_ZN6outrun7driving16pc_matrix_vectorERKNS0_13PcMatrixStackERKNS0_11CourseProbeE" }
             }
         end
+        local overlay = not selected
+        if selected then
+            local target = assert(projects[selected], "Unknown Vita host check: " .. selected)
+            projects = { [selected] = target }
+            for _, paths in ipairs({target.files or {}, target.includes or {}}) do
+                for _, name in ipairs(paths) do
+                    if name:find(out .. "/opt/", 1, true) == 1 then overlay = true end
+                end
+            end
+        end
+        if overlay then
+            local ok = os.execute("python3 platforms/vita/opt/apply_patches.py . build/vita-tests/opt")
+            assert(ok == true or ok == 0, "Vita overlay failed")
+        end
     else
         defines { enhanced and "OR2_ENHANCEMENTS=1" or "OR2_ENHANCEMENTS=0" }
     end
@@ -50,7 +64,11 @@ return function(out, manifest)
     filter {}
 
     local names = {}
-    for name in pairs(projects) do table.insert(names, name) end
+    for name, target in pairs(projects) do
+        if not target.optional or os.getenv(target.optional) == "ON" then
+            table.insert(names, name)
+        end
+    end
     table.sort(names)
     for _, name in ipairs(names) do
         local target = projects[name]

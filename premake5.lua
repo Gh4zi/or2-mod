@@ -1,3 +1,8 @@
+newoption { trigger = "msvc-deps", description = "Build pinned Windows and Xbox static libraries" }
+if _OPTIONS["msvc-deps"] then
+    dofile("tools/premake/codecs.lua")
+    return
+end
 newoption { trigger = "uwp", description = "Compile the Xbox engine for UWP packaging" }
 newoption { trigger = "ps5", description = "Generate the PS5 Vulkan static libraries" }
 newoption {
@@ -12,7 +17,7 @@ newoption {
 }
 newoption { trigger = "suite", description = "Generate the extended Linux test projects" }
 newoption { trigger = "vita-tests", description = "Generate Vita checks on Linux" }
-newoption { trigger = "platform-tests", description = "Build a desktop platform test instead of the client", value = "NAME" }
+newoption { trigger = "platform-tests", description = "Select a desktop platform test or one Vita host check", value = "NAME" }
 local port = _OPTIONS.port or (_OPTIONS.ps5 and "ps5" or "host")
 newoption { trigger = "software", description = "Build the PS5 diagnostic ELF" }
 local software = _OPTIONS.software
@@ -26,7 +31,7 @@ if _OPTIONS["vita-tests"] then
     assert(port == "host" and not _OPTIONS.suite, "Use --vita-tests on its own")
     out = "build/vita-tests"
 end
-if _OPTIONS["platform-tests"] then
+if _OPTIONS["platform-tests"] and not _OPTIONS["vita-tests"] then
     assert(port == "windows" or port == "mac" or port == "linux", "Select a desktop --port")
     out = "build/" .. port .. "-tests"
 end
@@ -59,9 +64,7 @@ workspace "OR2-Mod"
         optimize "Speed"
     filter {}
 if _OPTIONS["vita-tests"] then
-    local ok = os.execute("python3 platforms/vita/opt/apply_patches.py . build/vita-tests/opt")
-    assert(ok == true or ok == 0, "Vita overlay failed")
-    dofile("tools/premake/tests.lua")(out, "vita-tests")
+    dofile("tools/premake/tests.lua")(out, "vita-tests", _OPTIONS["platform-tests"])
 elseif _OPTIONS.suite then
     dofile("tools/premake/tests.lua")(out)
 elseif sdk[port] then
@@ -86,6 +89,13 @@ elseif port == "ps5" then
     end
     dofile("tools/premake/engine.lua")()
     dofile("tools/premake/ps5.lua")(software)
+elseif port == "windows" and _OPTIONS["platform-tests"] == "fxaa" then
+    project "test_fxaa_gpu"
+        kind "ConsoleApp"
+        architecture "x86_64"
+        toolset "clang"
+        files { "tools/tests/test_fxaa_gpu.cpp" }
+        links { "d3d11", "d3dcompiler" }
 elseif port ~= "host" then
     dofile("tools/premake/client.lua")(port, out)
     if _OPTIONS["platform-tests"] then

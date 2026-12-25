@@ -10,7 +10,8 @@ def main():
     deps = Path(os.environ.get('OR2_MSVC_DEPS', 'work/deps/xbox')).resolve()
     if not (deps / 'zlib/lib/zlibstatic.lib').exists():
         raise SystemExit('Run python deps/msvc.py xbox before packaging.')
-    clang = Path(os.environ['VSINSTALLDIR']) / 'VC/Tools/Llvm/x64/lib/clang'
+    default = Path(os.environ['VSINSTALLDIR']) / 'VC/Tools/Llvm/x64'
+    clang = Path(os.environ.get('LLVMInstallDir', default)) / 'lib/clang'
     libs = list(clang.glob('*/lib/windows/clang_rt.builtins-x86_64.lib'))
     if not libs:
         raise SystemExit('Install Visual Studio C++ Clang tools.')

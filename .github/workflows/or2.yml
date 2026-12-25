@@ -27,6 +27,7 @@ jobs:
       - name: Check all platform guides and build entry points
         run: |
           set -eu
+          python3 tools/check_build_system.py
           for port in android linux mac switch ps4 ps5 vita windows xbox; do
             test -s "platforms/$port/README.md"
             case "$port" in
@@ -75,6 +76,11 @@ jobs:
           premake5 gmake2
           make -C build/host config=debug -j2
           build/host/bin/Debug/control-tests
+      - name: Check Vita video settings with enhancements disabled
+        run: |
+          premake5 --vita-tests --platform-tests=video_settings_check gmake2
+          make -C build/vita-tests config=release -j2
+          build/vita-tests/video_settings_check "$RUNNER_TEMP/vita-video"
       - uses: actions/upload-artifact@v4
         with:
           name: premake-linux

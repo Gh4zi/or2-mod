@@ -81,7 +81,7 @@ offers AMD FSR 3.1 and the experimental FSR 4 INT8 (with frame generation at
 
 ## Build
 
-Visual Studio 2026 with *Desktop development with C++* and *C++ Clang
+Visual Studio 2022 with *Desktop development with C++* and *C++ Clang
 tools*, Python 3, Premake 5 beta 2 and an MSYS2 bash with make. The static libraries
 (zlib, Ogg/Vorbis and a minimal LGPL FFmpeg for the title movie) are built at
 pinned versions by:

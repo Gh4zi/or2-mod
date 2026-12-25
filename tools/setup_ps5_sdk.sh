@@ -4,7 +4,7 @@ set -euo pipefail
 base=${OR2_PS5_TOOL_ROOT:-"$HOME/.local/share/outrun-ps5"}
 mkdir -p "$base/downloads" "$base/ps5-payload-sdk"
 if [[ ${1:-} == --dependencies ]]; then
-    deps=(build-essential clang lld llvm-dev cmake ninja-build unzip curl pkg-config libsdl2-dev libvorbis-dev libavformat-dev libavcodec-dev libswscale-dev libswresample-dev libavutil-dev)
+    deps=(build-essential clang lld llvm-dev ninja-build unzip curl pkg-config libsdl2-dev libvorbis-dev libavformat-dev libavcodec-dev libswscale-dev libswresample-dev libavutil-dev)
     if [[ $EUID == 0 ]];then apt-get update;apt-get install -y "${deps[@]}";
     else sudo apt-get update;sudo apt-get install -y "${deps[@]}";fi
 fi

@@ -32,7 +32,7 @@ for p in patches:
     r = subprocess.run(['patch', '--quiet', '-o', candidate, tmp], input=patch_text, capture_output=True, text=True)
     os.remove(tmp)
     if r.returncode: sys.exit('patch failed: %s\n%s%s' % (p, r.stdout, r.stderr))
-    # A CMake reconfigure must not touch every generated header/source and
+    # Regenerating projects must not touch every generated header/source and
     # invalidate the whole Vita build when just one overlay changed.
     same = False
     if os.path.exists(dst):

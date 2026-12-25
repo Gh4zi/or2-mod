@@ -8,7 +8,7 @@ base=${OR2_PS4_TOOL_ROOT:-"$HOME/.local/share/outrun-ps4"}
 jobs=${OR2_BUILD_JOBS:-8}
 mkdir -p "$base/downloads" "$base/src"
 if [[ ${1:-} == --dependencies ]]; then
-    deps=(build-essential clang lld llvm cmake ninja-build curl pkg-config python3 glslang-tools spirv-tools)
+    deps=(build-essential clang lld llvm ninja-build curl pkg-config python3 glslang-tools spirv-tools)
     if [[ $EUID == 0 ]];then apt-get update;apt-get install -y "${deps[@]}";
     else sudo apt-get update;sudo apt-get install -y "${deps[@]}";fi
 fi
