@@ -5,6 +5,36 @@ the matching report: [`tools/matching/data/PROGRESS.md`](../../tools/matching/da
 Behavioural test results below are kept separate from binary coverage; no function in this
 batch is byte matched.
 
+## Continuous work window (updated handoff, commits `a82f35e`, `7ed2662`)
+
+- UTC start: `2026-12-25 23:05 UTC`
+- Latest checkpoint: `2026-12-25 23:08 UTC` — Batch 2 Unicorn harness published at
+  `tools/matching/unicorn/` (commit `f19ee9a`), docs updated.
+- Totals: **0 byte matched** functions/bytes via `mtool.py` (toolchain unavailable locally);
+  existing functions verified against PC bytes: 4 (Batch 2, behavior tested); newly
+  implemented functions: 0 so far in this window.
+
+## Batch 2 verification harness — published
+
+The Batch 2 Unicorn harness is now committed under
+[`tools/matching/unicorn/`](../../tools/matching/unicorn/README.md):
+
+- `unpack_image.py` — rebuilds the `0x590000`-byte memory image from the retail
+  `OR2006C2C.EXE` (SHA-256 `4876712f…fec1`) and checks it against
+  `9c44ba7d…4d3b`; verified locally.
+- `pc_oracle.py` — Unicorn oracle (image base `0x400000`, x87 CW `0x007F`, D3DX hooks).
+- `drift_runner.cpp` — native runner built with MSVC 14.44; README has the exact `cl` line.
+- `compare_drift.py` — 1,440 deterministic cases (curve 300 / seed 7, `RearGripCtrl` 400 /
+  seed 8, `SlipAngleCtrl` 580 / seed 1, `CorneringCtrl` 160 / seed 5); exit code 1 on any
+  mismatch. Verified locally: `total: 1440 cases, 0 mismatches`.
+- `gen_drift_vectors.py` — regenerates the expectation tables in
+  `tools/tests/test_drift_transitions.cpp`; output verified identical to the committed
+  vectors.
+
+**Batch 1 (road friction) oracle result is independently unverified**: no separate
+verification script from Batch 1 was preserved. It remains tracked only by
+`tools/tests/test_wheel_dynamics.cpp` (behavior tested, not byte matched).
+
 ## Batch 1 — road friction input to tire grip
 
 **Scope.** `HANDOFF.md` steps 2–4: trace the road friction input to tire grip, check whether
@@ -58,7 +88,8 @@ changed; the live path was left as is.
 - `tools/run_pc_oracle.py` — Linux x86-64 only, and it hash-pins the unpacked Steam build
   (`5,828,096` bytes, SHA-256 `7c4e8ec6fcc54e04bfd82e6165e789dfe462e898dcde6f1107d7cc72799fa93d`);
   the reconstructed image here is `5,829,632` bytes, SHA-256 `8e564ef6…` (size differs by `0x400`,
-  content differs). The pin was not modified.
+  content differs). The pin was not modified. No Batch 1 road-friction Unicorn script was
+  preserved, so the Batch 1 oracle result is **independently unverified** (behaviour test only).
 - `tools/matching/mtool.py diff` / byte match — needs Windows Python plus the VC7.1 toolchain
   (`OR2_VC71`) and `OBJDUMP`; not available here. Statuses therefore stay `behavior tested`
   (or `candidate`), never `byte matched`.
@@ -126,14 +157,14 @@ changed.
 | Check | Result |
 | --- | --- |
 | `test_drift_transitions.cpp` compiled with MSVC 14.44 (x64, `/std:c++20 /O2 /MD`) against `pc_common_control.obj` and the driving objects, `exe_image` stubbed locally, and run | passed: `drift transitions: 403 checks passed` |
-| Unicorn oracle comparison scripts (local scratch, not committed) | 0 mismatches over 1440 synthetic cases across the four routines |
+| Unicorn oracle comparison (`tools/matching/unicorn/compare_drift.py`, committed) | 0 mismatches over 1440 synthetic cases across the four routines |
 
 **Skipped checks and why.**
 
 - Linux Premake suite / `tools/suite.py` / `control-tests` — same environment limitation as
   Batch 1 (no Linux/Premake locally).
 - `tools/run_pc_oracle.py` and `tools/matching/mtool.py` byte match — same as Batch 1; the
-  oracle harness above is a local scratch tool, not the repo oracle.
+  committed `tools/matching/unicorn/` harness is a behaviour oracle, not the repo byte matcher.
 - Lindbergh body comparison for these four routines — only the `.symtab` names/addresses
   were used; no Lindbergh disassembly comparison was done in this batch.
 
@@ -142,7 +173,8 @@ changed.
 - No function is byte matched; statuses stay `behavior tested`.
 - Lindbergh/PC body differences for these routines are not yet catalogued (symbol addresses
   only).
-- The oracle harness lives outside the repo; only the derived vectors are committed.
+- The oracle harness is now committed under `tools/matching/unicorn/`; only the native
+  runner binary is local (built from `drift_runner.cpp`).
 - `test_drift_transitions` was built with MSVC directly, not through Premake.
 
 **Next task.** Batch 3 per `HANDOFF.md` step 5: collision response.

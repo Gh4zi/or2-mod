@@ -73,7 +73,28 @@ Create these files alongside this handoff as evidence becomes available.
 
 ## Current handoff
 
-Batch 2 (drift transitions) reviewed against the PC Steam build on 2026-12-26.
+Continuous work window started `2026-12-25 23:05 UTC`; latest checkpoint `2026-12-25 23:08 UTC`.
+
+Task 1 — Batch 2 Unicorn harness published (`f19ee9a`).
+
+- Published `tools/matching/unicorn/` (`README.md`, `unpack_image.py`, `pc_oracle.py`,
+  `compare_drift.py`, `gen_drift_vectors.py`, `drift_runner.cpp`). `unpack_image.py`
+  reproduces the `0x590000`-byte image hash `9c44ba7d…4d3b` from retail `OR2006C2C.EXE`;
+  `compare_drift.py` reproduces `total: 1440 cases, 0 mismatches` (curve 300/seed 7,
+  `RearGripCtrl` 400/seed 8, `SlipAngleCtrl` 580/seed 1, `CorneringCtrl` 160/seed 5) and
+  exits 1 on mismatch; `gen_drift_vectors.py` reproduces the committed vectors exactly.
+- Batch 1 (road friction) oracle result is marked **independently unverified** — no script
+  was preserved; behaviour test `test_wheel_dynamics.cpp` only.
+- Changed paths: `tools/matching/unicorn/*` (new), `docs/decomp/PROGRESS.md`,
+  `docs/decomp/FUNCTION_MAP.md`, `docs/decomp/HANDOFF.md`.
+- Test results: harness re-run locally on Windows (`python compare_drift.py --image
+  <image> --runner <runner>` → 1440/0; `gen_drift_vectors.py` diff clean); `git diff --check`
+  clean. Linux Premake suite, `control-tests` and `mtool.py` byte matching still skipped
+  (no Linux/Premake and no VC7.1 toolchain on this machine); no function is byte matched.
+- Next task: Batch 3 collision response verification (oracle comparison + repo test), then
+  missing PC functions (collision response → traffic/rival AI → race flow/checkpoints).
+
+Previous batch: Batch 2 (drift transitions) reviewed against the PC Steam build on 2026-12-26.
 
 - Last reviewed routines: `RearGripCtrl` `0x004A2FA0`, rear-grip curve helper `0x004A3260`, `SlipAngleCtrl` `0x004A3310`, `CorneringCtrl` `0x004A3950` (Lindbergh `RearGripCtrl 0x08062554`, `SlipAngleCtrl 0x0806289C`, `CorneringCtrl 0x080630FA`). All were already implemented in `pc_common_control.cpp` and reportedly reproduced the tested PC outputs. No production code changed.
 - Changed paths: `tools/tests/test_drift_transitions.cpp` (new), `tools/premake/targets.json`, `tools/premake/cases.json`, `docs/decomp/FUNCTION_MAP.md`, `docs/decomp/PROGRESS.md`, `docs/decomp/HANDOFF.md`.

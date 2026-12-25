@@ -48,6 +48,9 @@ matrix stack globals at `0x89B564..0x89B56C`; d3dx9_29 imports `D3DXMatrixMultip
 `D3DXMatrixRotationAxis`, `D3DXVec3TransformNormal` computed in the harness). The C++ output
 was bit-identical to the original bytes over randomized inputs: `rear_grip_curve` 300 cases,
 `rear_grip_ctrl` 400 cases, `slip_angle_ctrl` 580 cases, `cornering_ctrl` 160 cases.
+The harness is committed in [`tools/matching/unicorn/`](../../tools/matching/unicorn/README.md)
+(`compare_drift.py`, `gen_drift_vectors.py`, `drift_runner.cpp`, `pc_oracle.py`,
+`unpack_image.py`). This is a behaviour oracle only; no function is byte matched.
 
 | PC VA | PC routine | Lindbergh symbol | C++ location | Evidence | Differences | Status |
 | --- | --- | --- | --- | --- | --- | --- |
