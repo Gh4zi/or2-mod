@@ -8,11 +8,63 @@ batch is byte matched.
 ## Continuous work window (updated handoff, commits `a82f35e`, `7ed2662`)
 
 - UTC start: `2026-12-25 23:05 UTC`
-- Latest checkpoint: `2026-12-25 23:08 UTC` — Batch 2 Unicorn harness published at
-  `tools/matching/unicorn/` (commit `f19ee9a`), docs updated.
+- Latest checkpoint: `2026-12-25 23:26 UTC` — Batch 2 harness (`f19ee9a`), docs (`f37205c`),
+  collision response oracle (`6426a58`), wall response chain oracle (`37bac9d`).
 - Totals: **0 byte matched** functions/bytes via `mtool.py` (toolchain unavailable locally);
-  existing functions verified against PC bytes: 4 (Batch 2, behavior tested); newly
-  implemented functions: 0 so far in this window.
+  existing functions verified against PC bytes: 24 (Batch 2: 4, Batch 3: 7, Batch 4: 13),
+  all `behavior tested`; newly implemented functions: 0 so far in this window.
+
+## Batch 3 — collision response verification
+
+`tools/matching/unicorn/collision_oracle.py`, `collision_runner.cpp` and
+`compare_collision.py` compare seven collision-response routines against the original PC
+bytes (1,580 deterministic cases, 0 mismatches, exit code 1 on any mismatch):
+
+| Routine | PC address | Cases | Result |
+| --- | --- | --- | --- |
+| `set_collision_timer` | `0x004A47F0` | 120 | 0 mismatches |
+| `calc_rebound_heading` | `0x00503380` | 160 | 0 mismatches |
+| `calc_rebound_heading_float` | `0x005033F0` | 300 | 0 mismatches |
+| `pc_direction_xz` | `0x00487790` | 400 | 0 mismatches |
+| `contact_matrix` | `0x004A63C0` | 200 | 0 mismatches |
+| `maximum_velocity_check` | `0x004A65C0` | 200 | 0 mismatches |
+| `calc_wall_impact_angle` | `0x005034C0` | 200 | 0 mismatches |
+
+All seven were already implemented in `pc_wall_response.cpp`, `pc_wall_rebound.hpp`,
+`pc_contact.cpp` and `pc_crash.cpp` and already had behaviour/golden tests
+(`test_wall_response.cpp`, `test_wall_rebound.cpp`, `test_contact.cpp`,
+`test_crash*.cpp`). No production code changed; no discrepancy found. The oracle adds an
+x87 model of the `D3DXVec3Normalize` thunk (`0x4393E8`). `calc_wall_impact_angle` keeps
+`|dot| < 0.999` because the PC CRT `acos` error path enters the matherr machinery, which the
+oracle does not map.
+
+## Batch 4 — wall response chain verification
+
+`compare_wall_response.py` (same oracle and native runner, shared 0x4000-byte context
+buffer) compares thirteen further wall-response routines: 2,000 deterministic cases,
+0 mismatches:
+
+| Routine | PC address | Cases | Result |
+| --- | --- | --- | --- |
+| `pc_find_stage_record` | `0x0044C8D0` | 100 | 0 mismatches |
+| `pc_stage_number` | `0x0044DC50` | 100 | 0 mismatches |
+| `pc_stage_property` | `0x0044C940` | 100 | 0 mismatches |
+| `check_crush_entrapment_length` | `0x005036C0` | 150 | 0 mismatches |
+| `check_friction_entrapment_length` | `0x00503720` | 150 | 0 mismatches |
+| `pc_pack_route` | `0x004503D0` | 100 | 0 mismatches |
+| `pc_unpack_route` | `0x00450490` | 100 | 0 mismatches |
+| `pc_save_route_progress` | `0x00456820` | 150 | 0 mismatches |
+| `pc_set_route_choice` | `0x00451140` | 200 | 0 mismatches |
+| `pc_get_route_choice` | `0x00451350` | 250 | 0 mismatches |
+| `pc_enqueue_sound` | `0x00424940` | 150 | 0 mismatches |
+| `calc_friction_status` | `0x00503BF0` | 200 | 0 mismatches |
+| `cw_rebound_status` | `0x00503A20` | 250 | 0 mismatches |
+
+All were already implemented in `pc_wall_response.cpp` / `pc_wall_rebound.hpp` with golden
+corpora tests (`test_wall_response_golden.cpp`, `test_wall_rebound_golden.cpp`, corpora not
+committed). No production code changed; no discrepancy found. Two oracle-setup issues were
+found and fixed while building the harness (sound write cursor is the separate global
+`0x956124`, and the rotation constants live at `0x5E302C`/`0x5E3030`).
 
 ## Batch 2 verification harness — published
 

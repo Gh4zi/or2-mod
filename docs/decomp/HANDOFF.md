@@ -73,9 +73,36 @@ Create these files alongside this handoff as evidence becomes available.
 
 ## Current handoff
 
-Continuous work window started `2026-12-25 23:05 UTC`; latest checkpoint `2026-12-25 23:08 UTC`.
+Continuous work window started `2026-12-25 23:05 UTC`; latest checkpoint `2026-12-25 23:26 UTC`.
 
-Task 1 — Batch 2 Unicorn harness published (`f19ee9a`).
+Task 3 — Batch 3 collision response and Batch 4 wall response chain verified against the PC
+build (`6426a58`, `37bac9d`).
+
+- Last reviewed routines: Batch 3 `set_collision_timer` `0x004A47F0`, `calc_rebound_heading`
+  `0x00503380`, `calc_rebound_heading_float` `0x005033F0`, `pc_direction_xz` `0x00487790`,
+  `contact_matrix` `0x004A63C0`, `maximum_velocity_check` `0x004A65C0`,
+  `calc_wall_impact_angle` `0x005034C0` (1,580 cases / 0 mismatches via
+  `tools/matching/unicorn/compare_collision.py`); Batch 4 `pc_find_stage_record` `0x0044C8D0`,
+  `pc_stage_number` `0x0044DC50`, `pc_stage_property` `0x0044C940`,
+  `check_crush_entrapment_length` `0x005036C0`, `check_friction_entrapment_length` `0x00503720`,
+  `pc_pack_route` `0x004503D0`, `pc_unpack_route` `0x00450490`, `pc_save_route_progress`
+  `0x00456820`, `pc_set_route_choice` `0x00451140`, `pc_get_route_choice` `0x00451350`,
+  `pc_enqueue_sound` `0x00424940`, `calc_friction_status` `0x00503BF0`, `cw_rebound_status`
+  `0x00503A20` (2,000 cases / 0 mismatches via `tools/matching/unicorn/compare_wall_response.py`).
+  All 24 were already implemented in `pc_wall_response.cpp` / `pc_wall_rebound.hpp` /
+  `pc_contact.cpp` / `pc_crash.cpp`; no production code changed, no discrepancy found.
+- Changed paths: `tools/matching/unicorn/{collision_oracle.py,collision_runner.cpp,compare_collision.py,compare_wall_response.py,README.md}`,
+  `docs/decomp/{PROGRESS.md,FUNCTION_MAP.md,HANDOFF.md}`.
+- Test results: both comparison scripts re-run locally on Windows after the runner rebuild
+  (`compare_collision.py` 1580/0, `compare_wall_response.py` 2000/0, ~2m17s); `git diff --check`
+  clean. Linux Premake suite and `mtool.py` byte matching still skipped (no Linux/Premake, no
+  VC7.1 toolchain); statuses stay `behavior tested`.
+- Uncertainties: oracle models the x87 unit at 24-bit precision and D3DX matrix helpers in
+  Python; `calc_wall_impact_angle` avoids `|dot| >= 0.999` because the PC CRT `acos` matherr
+  path is not mapped. Batch 1 oracle remains independently unverified.
+- Next task: traffic and rival AI (Batch 5), then race flow and checkpoints.
+
+Previous task — Batch 2 Unicorn harness published (`f19ee9a`).
 
 - Published `tools/matching/unicorn/` (`README.md`, `unpack_image.py`, `pc_oracle.py`,
   `compare_drift.py`, `gen_drift_vectors.py`, `drift_runner.cpp`). `unpack_image.py`
