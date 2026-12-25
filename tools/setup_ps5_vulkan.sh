@@ -5,7 +5,7 @@ base=${OR2_PS5_TOOL_ROOT:-"$HOME/.local/share/outrun-ps5"}
 cache="$base/vulkan"
 mkdir -p "$cache"
 if [[ ${1:-} == --dependencies ]];then
-    deps=(clang clang-18 llvm-21-dev libclang-21-dev libclang-cpp21-dev libclc-21 libclc-21-dev
+    deps=(wget git unzip make clang clang-18 llvm-21-dev libclang-21-dev libclang-cpp21-dev libclc-21 libclc-21-dev
         libllvmspirvlib-21-dev meson ninja-build rsync python3-mako python3-yaml bison flex
         spirv-tools spirv-tools-dev spirv-tools-headers glslang-tools libvulkan-dev vulkan-validationlayers
         libdrm-dev libudev-dev libexpat1-dev zlib1g-dev python3-packaging)
@@ -14,7 +14,7 @@ if [[ ${1:-} == --dependencies ]];then
 fi
 checkout(){
     local name=$1 revision=$2 path="$cache/$1"
-    if [[ ! -d $path/.git ]];then git clone --no-checkout "https://github.com/mihawk-99/$name.git" "$path";fi
+    if [[ ! -d $path/.git ]];then git init -q "$path";git -C "$path" remote add origin "https://github.com/mihawk-99/$name.git";fi
     if [[ $(git -C "$path" rev-parse HEAD 2>/dev/null || true) != "$revision" ]];then
         git -C "$path" fetch --depth 1 origin "$revision";git -C "$path" checkout --detach "$revision"
     fi
