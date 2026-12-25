@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Emit src/system/exe_image_ranges.inc: every PC range of OR2006C2C.EXE the
+"""Emit src/common/system/exe_image_ranges.inc: every PC range of OR2006C2C.EXE the
 port reads, with its SHA-256 in the supported Steam build.
 
 The port carries no byte of the original executable. At first launch it maps
 the player's decompressed EXE and checks these hashes (system/exe_image.cpp);
 the hashes identify the data without containing it.
 
-Usage: exe_image_ranges.py <decompressed Steam OR2006C2C.EXE> src/system/exe_image_ranges.inc [TRACE...]
+Usage: exe_image_ranges.py <decompressed Steam OR2006C2C.EXE> src/common/system/exe_image_ranges.inc [TRACE...]
 
 TRACE files come from a run with OR2_EXE_TRACE=<file> (ranges read through
 exe_image_bytes by tables built at load, e.g. the sound tables); keep the

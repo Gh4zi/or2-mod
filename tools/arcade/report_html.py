@@ -207,7 +207,7 @@ def ingame_section(report):
 
 if __name__ == '__main__':
     report = sys.argv[1]
-    tpath = sys.argv[sys.argv.index('--model-table') + 1] if '--model-table' in sys.argv else os.path.join(HERE, '..', '..', 'src', 'enhancements', 'arcade_model_table.inc')
+    tpath = sys.argv[sys.argv.index('--model-table') + 1] if '--model-table' in sys.argv else os.path.join(HERE, '..', '..', 'src', 'client/component', 'enhancements', 'arcade_model_table.inc')
     table = model_table(tpath)
     circ, nc = model_section(report, table, True)
     objs, no = model_section(report, table, False)

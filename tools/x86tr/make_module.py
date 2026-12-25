@@ -5,7 +5,7 @@ usage: make_module.py translated.cpp out.cpp NAME "command used"
 The functions move into namespace or2x86::tr_NAME (several modules may translate
 the same callee), the table becomes outrun::platform::NAME_functions
 (TranslatedFunction entries for race_translated.hpp) and x86rt.hpp is included
-from src/recomp.
+from src/common/recomp.
 
 Data the translated code reads inside .text (the byte index tables of the
 compiler's switch statements, `movzx eax,[eax+0x4a2d58]`) is copied from the

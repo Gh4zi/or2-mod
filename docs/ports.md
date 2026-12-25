@@ -5,7 +5,7 @@
 - The folder of your OutRun 2006: Coast 2 Coast installation (Steam).
 - Its `OR2006C2C.EXE`. The port reads code tables and constants from it at
   the first launch, checks every range it uses against SHA-256 hashes
-  (`src/system/exe_image_ranges.inc`), then keeps a prepared image,
+  (`src/common/system/exe_image_ranges.inc`), then keeps a prepared image,
   `OR2006C2C.cache`, in the game folder. Later launches only read that file.
 
 The game files are read in place and never modified; `OR2006C2C.cache` can be
@@ -89,10 +89,10 @@ An existing converted DDS pack in `textures/arcade/` also works for textures;
 models need the original arcade files. The arcade files are converted in memory
 as the game reads ahead, on a spare core. Without arcade assets the PC textures
 and models stay; CAR LIGHTING still gives the arcade's lighting to the PC cars,
-from a table built into the game (`src/enhancements/car_lighting_table.inc`). Checked on
+from a table built into the game (`src/client/component/enhancements/car_lighting_table.inc`). Checked on
 Windows and Linux; the same code runs on the other platforms. Off by default
 on the Vita. This repository holds only the port's tables (which arcade picture
-or object goes where, `src/enhancements/arcade_*_table.inc`) and the arcade's
+or object goes where, `src/client/component/enhancements/arcade_*_table.inc`) and the arcade's
 car material values (`car_lighting_table.inc`), no arcade textures or models;
 making them: `tools/arcade/README.md`.
 
@@ -101,7 +101,7 @@ making them: `tools/arcade/README.md`.
 the verges at the first Coast 2 Coast checkpoint, the Bay Area hillside seam,
 and the arcade Palm Beach wall corner.
 
-**HD texture packs.** The download catalog is compiled into `src/enhancements/pack_download.cpp`. The game creates `hd_packs.txt` in its writable folder on first use and reads existing custom lists there.
+**HD texture packs.** The download catalog is compiled into `src/client/component/enhancements/pack_download.cpp`. The game creates `hd_packs.txt` in its writable folder on first use and reads existing custom lists there.
 
  Packs made for OutRun2006Tweaks (for example the HD GUI
 Pack) work as they are. Put each pack in `packs/<name>/textures/load/`, or keep
@@ -184,7 +184,7 @@ following optional additions and improvements:
 
 Most enhancements can be changed in Settings or the pause menu; RESET restores
 their defaults. Available settings depend on the platform and installed files.
-The option keys are listed in `src/enhancements/tweaks.cpp`.
+The option keys are listed in `src/client/component/enhancements/tweaks.cpp`.
 
 ## TODO
 
@@ -198,23 +198,23 @@ The option keys are listed in `src/enhancements/tweaks.cpp`.
 
 | Folder | Content |
 | --- | --- |
-| `src/driving`, `src/platform` | the game code, ported function by function (`*_tr.cpp`: code still translated from x86) |
-| `src/*.cpp` (`control`, `asset_views`, `pc_pmt`) | input control, asset views and the PC model (PMT) loader shared by the game code |
-| `src/recomp` | runtime of the translated code (`x86rt.hpp`: guest registers, memory, flags) |
-| `src/system` | files, clocks, EXE image loading and checking, first-launch setup screen |
-| `src/ports` | in-memory extraction of the Steam `OR2006C2C.EXE` (see its `README.md`) |
-| `src/runtime` | the shared game runner (`game_host`) used by every platform |
+| `src/client/game/driving`, `src/client/game/platform` | the game code, ported function by function (`*_tr.cpp`: code still translated from x86) |
+| `src/client/game/*.cpp` (`control`, `asset_views`, `pc_pmt`) | input control, asset views and the PC model (PMT) loader shared by the game code |
+| `src/common/recomp` | runtime of the translated code (`x86rt.hpp`: guest registers, memory, flags) |
+| `src/common/system` | files, clocks, EXE image loading and checking, first-launch setup screen |
+| `src/client/loader/ports` | in-memory extraction of the Steam `OR2006C2C.EXE` (see its `README.md`) |
+| `src/client/loader/runtime` | the shared game runner (`game_host`) used by every platform |
 | `src/client/component/input` | pad and lifecycle adapter shared by the Mac and PS5 builds |
-| `src/render` | Direct3D 9 relay and the shared Vulkan, Direct3D 12 and Direct3D 11 renderers (Windows, Linux, PS5, Xbox) |
-| `src/enhancements` | port additions kept apart from the reconstructed game: extra Options > Settings rows (aspect ratio, resolution, anti-aliasing, frame rate), vibration, arcade textures; each platform lists what it supports (`enhancements_*.cpp` in its `source/`) |
+| `src/client/component/render` | Direct3D 9 relay and the shared Vulkan, Direct3D 12 and Direct3D 11 renderers (Windows, Linux, PS5, Xbox) |
+| `src/client/component/enhancements` | port additions kept apart from the reconstructed game: extra Options > Settings rows (aspect ratio, resolution, anti-aliasing, frame rate), vibration, arcade textures; each platform lists what it supports (`enhancements_*.cpp` in its `source/`) |
 | `assets/enhancements/buttons/custom` | project-made controller button artwork; the only bundled enhancement images |
 | `tools/matching/data/` | matching decompilation: sources the original compiler turns back into the game's exact bytes (see its `README.md`) |
 | `platforms/` | One directory per platform |
-| `tests/` | unit and regression tests (CTest) |
+| `tools/tests/` | unit and regression tests (CTest) |
 | `tools/` | EXE image tools, leak check, x86 translator, decompilation tracking, generators, build and package scripts |
 | `docs/images/` | screenshots |
 
-Each platform folder has `source/` (platform code), `tests/`, `tools/`,
+Each platform folder has `source/` (platform code), `tools/tests/`, `tools/`,
 `third_party/` where needed, its build file and a `README.md` on how to
 build and install it. Shader sources are in `platforms/switch/shaders`; the
 Mac, PS5, Linux, Windows and Xbox builds generate their shaders from them
@@ -234,7 +234,7 @@ backgrounds, the Xbox package logos and the Mac application icon.
 | Windows | `cmake` with `-DOR2_WINDOWS=ON` (Visual Studio 2026, ClangCL) | `platforms/windows/README.md` |
 | Linux | `cmake` with `-DOR2_LINUX=ON` (SDL2, Vulkan) | `platforms/linux/README.md` |
 | Nintendo Switch | `make -C platforms/switch` | `platforms/switch/README.md` |
-| macOS | `cmake --preset mac-full` | `platforms/mac/README.md` |
+| macOS | `sh platforms/mac/build.sh` | `platforms/mac/README.md` |
 | PS5 | `bash tools/console.sh ps5` (Ubuntu or WSL with .NET 10, makes the `.pkg`) | `platforms/ps5/README.md` |
 | PS4 | `bash tools/console.sh ps4` (WSL, OpenOrbis) | `platforms/ps4/README.md` |
 | PS Vita | `cmake` with the VitaSDK toolchain | `platforms/vita/README.md` |

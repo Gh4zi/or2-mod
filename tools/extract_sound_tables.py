@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Emit src/platform/pc_sound_tables.inc: the static tables of the PC sound
+"""Emit src/client/game/platform/pc_sound_tables.inc: the static tables of the PC sound
 driver (42F0D0 / 427700 / 42EFF0 / 42F330) from the unpacked Steam build of OR2006C2C (same data as the pinned OR2006C2C.EXE).
 Usage:
-    python3 tools/extract_sound_tables.py ../OR2006C2C.EXE src/platform/pc_sound_tables.inc
+    python3 tools/extract_sound_tables.py ../OR2006C2C.EXE src/client/game/platform/pc_sound_tables.inc
 """
 import hashlib, struct, sys
 

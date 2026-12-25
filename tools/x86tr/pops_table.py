@@ -2,7 +2,7 @@
 """RET n of every function of the Steam listing (the callee-popped argument bytes of the
 stdcall / thiscall functions), as the TranslatedPops table bulk_fallback.cpp gives the bulk
 translation: a translated call to a native service returns through it with the callee's pops.
-usage: pops_table.py steam_text.asm functions.csv > src/platform/bulk_pops.inc"""
+usage: pops_table.py steam_text.asm functions.csv > src/client/game/platform/bulk_pops.inc"""
 import bisect, csv, re, sys
 asm, fcsv = sys.argv[1], sys.argv[2]
 starts = set(int(r['address'], 16) for r in csv.DictReader(open(fcsv)))

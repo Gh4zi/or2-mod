@@ -12,7 +12,7 @@ This tool emits, for every blob, one function per target:
   * GLSL: platforms/switch/shaders/pc_{vs,ps14,ps11}_uber_{vsh,fsh}.glsl, "ubershaders"
     whose main() runs the blob functions listed in a uniform program block
     (deko3d has no runtime shader compiler; uam compiles these at build time);
-  * C++: src/platform/pc_shader_programs.cpp, the same functions over a CPU
+  * C++: src/client/game/platform/pc_shader_programs.cpp, the same functions over a CPU
     register state (host software renderer and translation tests).
 plus the blob table used to split a created shader back into blob ids.
 
@@ -651,7 +651,7 @@ vec4 sample_vspec(int n,vec3 nrm,vec3 eye){
     derived.append('{auto* d=PcShaderBlobTokens+%du;std::memcpy(d,exe_image_bytes(0x%Xu,%du),%du);d[32]=2u;d[45]=0xa0000007u;}' % (glow_off,ARCADE_GLOW_SOURCE+4,glow_size,glow_size))
     cpp[-1] = cpp[-1].replace('\n}\nOR2_EXE_BIND', '\n    // Arcade front/back lighting derived from the owned EXE.\n    '+''.join(derived)+'\n}\nOR2_EXE_BIND')
     cpp.append('}')
-    with open(os.path.join(root, 'src/platform/pc_shader_programs_generated.cpp'), 'w', newline='\n') as f:
+    with open(os.path.join(root, 'src/client/game/platform/pc_shader_programs_generated.cpp'), 'w', newline='\n') as f:
         f.write('\n'.join(cpp) + '\n')
     print('blobs: vs %d, ps11 %d, ps14 %d' % (len(kinds['vs']), len(kinds['ps11']), len(kinds['ps14'])))
 

@@ -2,7 +2,7 @@
 """Per-function port status of OR2006C2C.EXE (decomp tracker).
 
 Every function of the EXE's .text is listed with its size and classified by
-what the port's source (src/, switch/source/) does with its address:
+what the port's source (src/, platforms/switch/source/) does with its address:
 
   implemented  a C++ function whose name ends with the address (foo_4d66d0)
   handled      a service/case entry for the address (case 0x4d66d0u:, pc==...)
@@ -233,7 +233,7 @@ def scan_port():
 
 def metadata_roots():
     """Callbacks of the event function table (128 x 0x14 at 59BE78) and the mode
-    table (37 x 0x10 at 5995B4), read in the EXE like src/platform/exe_packs.cpp."""
+    table (37 x 0x10 at 5995B4), read in the EXE like src/client/game/platform/exe_packs.cpp."""
     d = open(EXE, 'rb').read()
     def va_bytes(va, size):
         for _, base, vs, ro, rs in pe_sections(d):

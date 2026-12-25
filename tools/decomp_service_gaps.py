@@ -11,7 +11,7 @@ usage: decomp_service_gaps.py [--out work/decomp/service-gaps.md]
 import argparse, collections, csv, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-P = 'src/platform/'
+P = 'src/client/game/platform/'
 MGR = P + 'race_manager_runtime.cpp'   # native_race_manager_call: the dispatchers' common fallback
 # Not race area (it delegates only its 8 race-manager words).
 # module sources -> the dispatcher files that answer their service calls

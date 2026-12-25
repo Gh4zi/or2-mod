@@ -66,7 +66,7 @@ taken over once. Nothing is overwritten.
 
 ## Notices
 
-See `THIRD_PARTY_NOTICES.md` at the repository root.
+See `docs/THIRD_PARTY_NOTICES.md`.
 
 OutRun is a trademark of Sega. This project is not affiliated with or
 endorsed by Sega or Sumo Digital.

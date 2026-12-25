@@ -13,6 +13,7 @@ option(OR2_PS5_FSR "Enable common FSR 3.1 reconstruction on Vulkan" ON)
 option(OR2_PS5_NATIVE_ARCHIVE "Build an application archive for native title packaging" OFF)
 option(OR2_GAMEPLAY_DIAGNOSTICS "Optimized gameplay isolation and resource diagnostics" OFF)
 get_filename_component(OR2_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
+include_directories("${OR2_ROOT}/src/client/game" "${OR2_ROOT}/src/client/loader" "${OR2_ROOT}/src/client/component" "${OR2_ROOT}/src/common")
 if(NOT OR2_PS5_HOST_TEST AND NOT PS5)
     message(FATAL_ERROR "Use the ps5-payload-sdk prospero.cmake toolchain or OR2_PS5_HOST_TEST=ON")
 endif()
@@ -29,23 +30,23 @@ else()
     set(OR2_HBROOT "${OR2_PS5_MEDIA_ROOT}")
     find_package(SDL2 CONFIG REQUIRED PATHS "${OR2_HBROOT}/lib/cmake/SDL2" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
 endif()
-file(GLOB OR2_ENGINE_SOURCES CONFIGURE_DEPENDS "${OR2_ROOT}/src/driving/*.cpp" "${OR2_ROOT}/src/platform/*.cpp" "${OR2_ROOT}/src/system/*.cpp" "${OR2_ROOT}/src/runtime/*.cpp" "${OR2_ROOT}/src/enhancements/*.cpp")
+file(GLOB OR2_ENGINE_SOURCES CONFIGURE_DEPENDS "${OR2_ROOT}/src/client/game/driving/*.cpp" "${OR2_ROOT}/src/client/game/platform/*.cpp" "${OR2_ROOT}/src/common/system/*.cpp" "${OR2_ROOT}/src/client/loader/runtime/*.cpp" "${OR2_ROOT}/src/client/component/enhancements/*.cpp")
 # Only targets using the JPEG capture path link libjpeg-turbo.
-list(REMOVE_ITEM OR2_ENGINE_SOURCES "${OR2_ROOT}/src/platform/render_capture_jpeg.cpp")
+list(REMOVE_ITEM OR2_ENGINE_SOURCES "${OR2_ROOT}/src/client/game/platform/render_capture_jpeg.cpp")
 # Optional Xbox bonus courses: include both shared modules on this platform.
-set(OR2_XBOX_BONUS_SOURCES "${OR2_ROOT}/src/platform/xbox_course_slot.cpp" "${OR2_ROOT}/src/enhancements/xbox_stages.cpp")
+set(OR2_XBOX_BONUS_SOURCES "${OR2_ROOT}/src/client/game/platform/xbox_course_slot.cpp" "${OR2_ROOT}/src/client/component/enhancements/xbox_stages.cpp")
 list(REMOVE_ITEM OR2_ENGINE_SOURCES ${OR2_XBOX_BONUS_SOURCES})
 list(APPEND OR2_ENGINE_SOURCES ${OR2_XBOX_BONUS_SOURCES})
 option(OR2_ENHANCEMENTS "Build the port enhancements (OFF: the original game)" ON)
-if(NOT OR2_ENHANCEMENTS)   # src/enhancements left out but the display layer (src/enhancements/config.hpp)
-    list(FILTER OR2_ENGINE_SOURCES EXCLUDE REGEX "/src/enhancements/[^/]+[.]cpp$")
-    list(APPEND OR2_ENGINE_SOURCES "${OR2_ROOT}/src/enhancements/video.cpp" "${OR2_ROOT}/src/enhancements/gpu_backend.cpp")
+if(NOT OR2_ENHANCEMENTS)   # src/client/component/enhancements left out but the display layer (src/client/component/enhancements/config.hpp)
+    list(FILTER OR2_ENGINE_SOURCES EXCLUDE REGEX "/src/client/component/enhancements/[^/]+[.]cpp$")
+    list(APPEND OR2_ENGINE_SOURCES "${OR2_ROOT}/src/client/component/enhancements/video.cpp" "${OR2_ROOT}/src/client/component/enhancements/gpu_backend.cpp")
     set(OR2_PS5_FSR OFF)   # no upscaler in the original game (title, tests)
 endif()
-add_library(outrun_ps5_engine STATIC ${OR2_ENGINE_SOURCES} "${OR2_ROOT}/src/asset_views.cpp" "${OR2_ROOT}/src/pc_pmt.cpp")
-include("${OR2_ROOT}/src/render/common_sources.cmake")
+add_library(outrun_ps5_engine STATIC ${OR2_ENGINE_SOURCES} "${OR2_ROOT}/src/client/game/asset_views.cpp" "${OR2_ROOT}/src/client/game/pc_pmt.cpp")
+include("${OR2_ROOT}/src/client/component/render/common_sources.cmake")
 target_sources(outrun_ps5_engine PRIVATE ${OR2_COMMON_RENDER_SOURCES})
-target_sources(outrun_ps5_engine PRIVATE "${OR2_ROOT}/src/ports/pecompact_memory.cpp")
+target_sources(outrun_ps5_engine PRIVATE "${OR2_ROOT}/src/client/loader/ports/pecompact_memory.cpp")
 target_include_directories(outrun_ps5_engine PUBLIC "${OR2_ROOT}/src")
 if(OR2_GAMEPLAY_DIAGNOSTICS)
     target_compile_definitions(outrun_ps5_engine PUBLIC OR2_GAMEPLAY_DIAGNOSTICS=1)
@@ -61,14 +62,14 @@ set(OR2_PS5_SOURCES
     ../source/main.cpp "${OR2_ROOT}/src/client/component/input/dual_sense.cpp" "${OR2_ROOT}/src/client/component/input/runtime_adapter.cpp"
     ../source/platform_api.cpp ../source/storage.cpp ../source/renderer.cpp ../source/sdl_backend.cpp ../source/audio.cpp ../source/setup_display.cpp
     ../source/pack_http.cpp)
-# The Vulkan back end is shared with the Linux port (src/render/vulkan).
-set(OR2_VK_DIR "${OR2_ROOT}/src/render/vulkan")
+# The Vulkan back end is shared with the Linux port (src/client/component/render/vulkan).
+set(OR2_VK_DIR "${OR2_ROOT}/src/client/component/render/vulkan")
 set(OR2_PS5_VK_SOURCES "${OR2_VK_DIR}/vk_api.cpp" "${OR2_VK_DIR}/vk_context.cpp" "${OR2_VK_DIR}/vk_display.cpp" "${OR2_VK_DIR}/vk_d3d9.cpp")
 # Vulkan's sType-first aggregate initialization zeroes every remaining field.
 set_source_files_properties(${OR2_PS5_VK_SOURCES} PROPERTIES COMPILE_OPTIONS "-Wno-missing-field-initializers")
 if(OR2_PS5_VULKAN)
-    # The render thread (src/render/d3d9_relay.*, shared with the PC ports).
-    list(APPEND OR2_PS5_SOURCES ${OR2_PS5_VK_SOURCES} "${OR2_ROOT}/src/render/d3d9_relay.cpp")
+    # The render thread (src/client/component/render/d3d9_relay.*, shared with the PC ports).
+    list(APPEND OR2_PS5_SOURCES ${OR2_PS5_VK_SOURCES} "${OR2_ROOT}/src/client/component/render/d3d9_relay.cpp")
 endif()
 if(OR2_PS5_NATIVE_ARCHIVE)
     add_library(OutRun2006-PS5 STATIC ${OR2_PS5_SOURCES})
@@ -100,7 +101,7 @@ if(OR2_PS5_VULKAN)
         COMMAND "${OR2_PYTHON}" "${OR2_ROOT}/tools/compile_vulkan_shaders.py" "${OR2_VK_HEADER}"
             --compiler "${OR2_GLSLANG}" --validator "${OR2_SPIRV_VAL}" --optimizer "${OR2_SPIRV_OPT}"
             --pipeline-states "${OR2_VK_PIPELINE_STATES}" ${OR2_VK_PROFILE_ARGS}
-        DEPENDS "${OR2_ROOT}/src/enhancements/fsr_build/frame_generation_stability.frag" "${OR2_VK_DIR}/vk_context.hpp" "${OR2_VK_DIR}/fxaa.frag"
+        DEPENDS "${OR2_ROOT}/src/client/component/enhancements/fsr_build/frame_generation_stability.frag" "${OR2_VK_DIR}/vk_context.hpp" "${OR2_VK_DIR}/fxaa.frag"
             "${OR2_ROOT}/tools/fsr_vulkan_shaders.py" "${OR2_ROOT}/tools/compile_vulkan_shaders.py" "${OR2_VK_PIPELINE_STATES}"
             "${OR2_ROOT}/platforms/switch/shaders/pc_vs_uber_vsh.glsl"
             "${OR2_ROOT}/platforms/switch/shaders/pc_ffp_fsh.glsl" "${OR2_ROOT}/platforms/switch/shaders/pc_ps11_uber_fsh.glsl" "${OR2_ROOT}/platforms/switch/shaders/pc_ps14_uber_fsh.glsl" ${OR2_PS5_VK_PROFILE_CACHES})
@@ -139,7 +140,7 @@ if(OR2_PS5_VULKAN AND OR2_PS5_FSR AND OR2_ENHANCEMENTS)   # no upscaler in the o
     endif()
     option(OR2_PS5_FSR4 "Include experimental AMD FSR 4 INT8 Vulkan reconstruction" OFF)
     set(OR2_FSR4_VULKAN "${OR2_PS5_FSR4}" CACHE BOOL "Build common FSR 4 Vulkan adapter" FORCE)
-    add_subdirectory("${OR2_ROOT}/src/enhancements/fsr_build" "${CMAKE_CURRENT_BINARY_DIR}/fsr")
+    add_subdirectory("${OR2_ROOT}/src/client/component/enhancements/fsr_build" "${CMAKE_CURRENT_BINARY_DIR}/fsr")
     target_compile_definitions(OutRun2006-PS5 PRIVATE OR2_PS5_FSR=1 OR2_VK_FSR=1)
     target_link_libraries(OutRun2006-PS5 PRIVATE outrun_fsr31_vulkan)
 endif()
@@ -152,10 +153,10 @@ if(OR2_PS5_HOST_TEST)
     target_compile_definitions(OutRun2006-PS5 PRIVATE OR2_PS5_HOST_TEST=1 OR2_VK_TEST_HOOKS=1)
     target_link_libraries(outrun_ps5_engine PUBLIC ZLIB::ZLIB PkgConfig::OR2_MEDIA)
     enable_testing()
-    add_executable(test_ps5_native_cadence "${OR2_ROOT}/tests/test_native_platform_cadence.cpp")
+    add_executable(test_ps5_native_cadence "${OR2_ROOT}/tools/tests/test_native_platform_cadence.cpp")
     target_link_libraries(test_ps5_native_cadence PRIVATE outrun_ps5_engine)
     add_test(NAME ps5_native_platform_cadence COMMAND test_ps5_native_cadence)
-    add_executable(test_race_memory "${OR2_ROOT}/tests/test_race_memory.cpp")
+    add_executable(test_race_memory "${OR2_ROOT}/tools/tests/test_race_memory.cpp")
     target_link_libraries(test_race_memory PRIVATE outrun_ps5_engine Threads::Threads)
     add_test(NAME ps5_race_memory_boundaries COMMAND test_race_memory)
     add_executable(test_ps5_sdl ../tests/test_sdl.cpp ../source/audio.cpp ../source/sdl_backend.cpp)
@@ -164,7 +165,7 @@ if(OR2_PS5_HOST_TEST)
     add_test(NAME ps5_sdl_boundaries COMMAND test_ps5_sdl)
     set_tests_properties(ps5_sdl_boundaries PROPERTIES ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy")
     if(OR2_PS5_VULKAN)
-        add_executable(test_ps5_vulkan ../tests/test_vulkan.cpp ${OR2_PS5_VK_SOURCES} "${OR2_ROOT}/src/render/d3d9_relay.cpp" "${OR2_VK_HEADER}")
+        add_executable(test_ps5_vulkan ../tests/test_vulkan.cpp ${OR2_PS5_VK_SOURCES} "${OR2_ROOT}/src/client/component/render/d3d9_relay.cpp" "${OR2_VK_HEADER}")
         target_sources(test_ps5_vulkan PRIVATE "${OR2_VK_DIR}/vk_typed.cpp" "${OR2_VK_TYPED_HEADER}")
         target_compile_definitions(test_ps5_vulkan PRIVATE OR2_PS5_HOST_TEST=1 OR2_VK_TEST_HOOKS=1)
         target_include_directories(test_ps5_vulkan PRIVATE ../source "${OR2_VK_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/generated")
@@ -196,9 +197,9 @@ if(OR2_PS5_HOST_TEST)
                 set(dot_shader "${CMAKE_CURRENT_BINARY_DIR}/generated/fsr4_dot.spv")
                 add_custom_command(OUTPUT "${dot_shader}"
                     COMMAND "${OR2_FSR_DXC}" -spirv -fspv-target-env=vulkan1.1 -enable-16bit-types -HV 2021 -T cs_6_6 -E main
-                        -I "${OR2_ROOT}/src/enhancements/fsr_build" -Fo "${dot_shader}" "${OR2_ROOT}/tests/fsr4_dot.hlsl"
+                        -I "${OR2_ROOT}/src/client/component/enhancements/fsr_build" -Fo "${dot_shader}" "${OR2_ROOT}/tools/tests/fsr4_dot.hlsl"
                     COMMAND "${OR2_SPIRV_VAL}" --target-env vulkan1.1 "${dot_shader}"
-                    DEPENDS "${OR2_ROOT}/tests/fsr4_dot.hlsl" "${OR2_ROOT}/src/enhancements/fsr_build/packed_int8_dot.hlsli" VERBATIM)
+                    DEPENDS "${OR2_ROOT}/tools/tests/fsr4_dot.hlsl" "${OR2_ROOT}/src/client/component/enhancements/fsr_build/packed_int8_dot.hlsli" VERBATIM)
                 add_custom_target(test_fsr4_dot_shader DEPENDS "${dot_shader}")
                 add_dependencies(test_ps5_fsr test_fsr4_dot_shader)
                 add_test(NAME ps5_fsr4_dot_arithmetic COMMAND test_ps5_fsr --dot "${dot_shader}")

@@ -3,8 +3,8 @@ import re
 from pathlib import Path
 
 def vertex_source(root):
-    cpu=(root/'src/platform/pc_shader_programs_generated.cpp').read_text()
-    math=(root/'src/platform/pc_shader_programs.hpp').read_text()
+    cpu=(root/'src/client/game/platform/pc_shader_programs_generated.cpp').read_text()
+    math=(root/'src/client/game/platform/pc_shader_programs.hpp').read_text()
     math=math[math.index('inline V4 v4('):math.index('struct VsState')]
     math=math.replace('const V4&','V4').replace('V4&','thread V4&').replace('std::','metal::').replace('V4','float4')
     funcs=cpu[cpu.index('void vs_0('):cpu.index('void ps14_0(')]

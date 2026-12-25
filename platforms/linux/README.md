@@ -94,7 +94,7 @@ Vulkan driver).
 | `tests/` | platform check without game data |
 | `third_party/` | licences of the linked libraries |
 
-The Vulkan back end is shared with the PS5 port in `src/render/vulkan/`
+The Vulkan back end is shared with the PS5 port in `src/client/component/render/vulkan/`
 (device, window swapchain recreated on resize, pipelines and pipeline cache,
 D3D9 device with the glare copies, 2D composition); the port selects its SDL2
 window (SDL2 surface) through `Context::set_window` (`OR2_VK_WINDOW`). Pipelines are cached in
@@ -104,7 +104,7 @@ window (SDL2 surface) through `Context::set_window` (`OR2_VK_WINDOW`). Pipelines
 
 AMD FSR uses the shared Vulkan adapter: configure with `-DOR2_FSR_VULKAN=ON
 -DOR2_FSR_SDK_ROOT=<sdk> [-DOR2_FSR4_VULKAN=ON]` after fetching the pinned
-AMD sources (`tools/fetch_fsr_sources.py`, see `src/enhancements/FSR.md`).
+AMD sources (`tools/fetch_fsr_sources.py`, see `src/client/component/enhancements/FSR.md`).
 
 ## Credits
 
@@ -114,14 +114,14 @@ AMD sources (`tools/fetch_fsr_sources.py`, see `src/enhancements/FSR.md`).
 
 ## Notices
 
-See `THIRD_PARTY_NOTICES.md` at the repository root.
+See `docs/THIRD_PARTY_NOTICES.md`.
 
 OutRun is a trademark of Sega. This project is not affiliated with or
 endorsed by Sega or Sumo Digital.
 
 This project is released under the MIT License (see `LICENSE`).
 
-It includes code adapted from [OutRun2006Tweaks](https://github.com/emoose/OutRun2006Tweaks) v0.6.1 (commit 08e5efb) by emoose, under the MIT License; other third-party components keep their own licenses (see `THIRD_PARTY_NOTICES.md`).
+It includes code adapted from [OutRun2006Tweaks](https://github.com/emoose/OutRun2006Tweaks) v0.6.1 (commit 08e5efb) by emoose, under the MIT License; other third-party components keep their own licenses (see `docs/THIRD_PARTY_NOTICES.md`).
 
 Feel free to reuse any part of this project in your own work. Please give proper credit where due.
 

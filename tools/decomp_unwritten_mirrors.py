@@ -29,10 +29,10 @@ def main():
             for part in m.group(1).split(','):
                 n = NAME.match(part)
                 if n: fields.setdefault(n.group(1), os.path.relpath(h, ROOT).replace('\\', '/'))
-    pats = ('src/**/*.cpp', 'src/**/*.hpp', 'src/**/*.inc', 'switch/source/*.cpp', 'ps5/source/*.cpp', 'ps4/source/*.cpp',
-            'linux/source/*.cpp', 'windows/source/*.cpp', 'mac/source/*.cpp', 'mac/source/*.mm', 'vita/source/*.cpp', 'tests/*.cpp')
+    pats = ('src/**/*.cpp', 'src/**/*.hpp', 'src/**/*.inc', 'platforms/switch/source/*.cpp', 'platforms/ps5/source/*.cpp', 'platforms/ps4/source/*.cpp',
+            'platforms/linux/source/*.cpp', 'platforms/windows/source/*.cpp', 'platforms/mac/source/*.cpp', 'platforms/mac/source/*.mm', 'platforms/vita/source/*.cpp', 'tools/tests/*.cpp')
     text = '\n'.join(Path(f).read_text(errors='replace') for p in pats for f in glob.glob(os.path.join(ROOT, p), recursive=True)
-                     if 'bulk_tr' not in f and not (strict and p.startswith('tests/')))
+                     if 'bulk_tr' not in f and not (strict and p.startswith('tools/tests/')))
     ident = re.compile(r'\b(\w+_[0-9a-f]{6}(?:_\w+)?)\b')
     reads, writes = {}, set()
     for m in ident.finditer(text):

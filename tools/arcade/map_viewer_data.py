@@ -265,7 +265,7 @@ def load_pair(pc_root, arcade_root, stage, progress=lambda _: None):
     arcade_model.DATA = str(data)
     table_path = resource('arcade_model_table.inc')
     if not table_path.exists():
-        table_path = Path(__file__).resolve().parents[2] / 'src/enhancements/arcade_model_table.inc'
+        table_path = Path(__file__).resolve().parents[2] / 'src/client/component/enhancements/arcade_model_table.inc'
     table = load_table(str(table_path))
     pc_models = {relative: zlib.decompress(find_path(root, relative).read_bytes())
                  for _, relative, _, _, _ in banks}

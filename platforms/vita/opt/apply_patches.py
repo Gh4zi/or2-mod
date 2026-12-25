@@ -12,6 +12,11 @@ for p in patches:
     first = open(p).readline().split()[1]            # --- a/<path>
     rel = first[2:] if first.startswith('a/') else first
     if rel.startswith("switch/"): rel = "platforms/" + rel
+    if rel.startswith('src/'):
+        folder = rel.split('/')[1]
+        group = {'platform':'client/game','driving':'client/game','runtime':'client/loader',
+                 'enhancements':'client/component','render':'client/component','system':'common'}.get(folder)
+        if group: rel = 'src/' + group + '/' + rel[4:]
     dst = os.path.join(out, rel); os.makedirs(os.path.dirname(dst), exist_ok=True)
     # A checkout can mix CRLF and LF sources. Normalize only the temporary
     # patch input; original shared files remain byte-for-byte untouched.

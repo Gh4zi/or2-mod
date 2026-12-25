@@ -47,7 +47,7 @@ def main():
     result = {"scope": "Shader structure and compiler validation; no physical-console speedup claim", "shaders": {}}
     install_paths = []
     for name in ("pc_ffp", "pc_ffp_vsin"):
-        source = root / "switch/shaders" / (name + "_fsh.glsl")
+        source = root / "platforms/switch/shaders" / (name + "_fsh.glsl")
         original = source.read_text()
         variants = {}
         preprocessed = {}
@@ -72,9 +72,9 @@ def main():
             variants[label] = {"bytes": module.stat().st_size, "sha256": hashlib.sha256(module.read_bytes()).hexdigest(),
                                "spirv_kills": kills, "early_fragment_tests": forced_early}
             if early and args.install:
-                install_paths.append((module, root / "switch/romfs/shaders" / (name + "_nd_fsh.dksh")))
+                install_paths.append((module, root / "platforms/switch/romfs/shaders" / (name + "_nd_fsh.dksh")))
         assert normalized(without_alpha_block(preprocessed["legacy"])) == normalized(preprocessed["early"]), name
-        deployed = root / "switch/romfs/shaders" / (name + "_fsh.dksh")
+        deployed = root / "platforms/switch/romfs/shaders" / (name + "_fsh.dksh")
         variants["legacy_module_unchanged"] = hashlib.sha256(deployed.read_bytes()).hexdigest() == variants["legacy"]["sha256"]
         variants["colour_and_fog_source_unchanged"] = True
         variants["source_sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()

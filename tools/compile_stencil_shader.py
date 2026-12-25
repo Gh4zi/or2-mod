@@ -10,7 +10,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--compiler', default='glslangValidator')
 parser.add_argument('--validator', default='spirv-val')
 args = parser.parse_args()
-backend = Path(__file__).resolve().parents[1] / 'src/render/vulkan'
+backend = Path(__file__).resolve().parents[1] / 'src/client/component/render/vulkan'
 with tempfile.TemporaryDirectory() as directory:
     binary = Path(directory) / 'stencil.spv'
     subprocess.run([args.compiler, '-V', '--target-env', 'vulkan1.0', '-o', str(binary), str(backend/'stencil.frag')], check=True)

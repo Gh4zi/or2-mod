@@ -15,7 +15,7 @@ a = argparse.ArgumentParser(description='Arcade (OutRun 2 SP SDX) textures for t
 a.add_argument('--pc', required=True, help='the PC game folder (OutRun 2006: Coast 2 Coast)')
 a.add_argument('--arcade', required=True, help='the Lindbergh data folder (or2g/disk0/Jennifer/data)')
 a.add_argument('--work', default='arcade-work', help='output folder (default ./arcade-work)')
-a.add_argument('--table', help='also write the game\'s table (src/enhancements/arcade_texture_table.inc)')
+a.add_argument('--table', help='also write the game\'s table (src/client/component/enhancements/arcade_texture_table.inc)')
 a.add_argument('--review', action='store_true', help='also the review folders')
 a.add_argument('--far', choices=('sharp', 'arcade'), default='sharp',
                help='distant scenery: the largest copy (sharp) or the arcade\'s own distant copy (arcade)')

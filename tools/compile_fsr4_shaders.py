@@ -67,7 +67,7 @@ def main():
         pattern=r'(void fsr4_model_v07_i8_pass'+str(index)+r'\([^)]*\)\s*\{)'
         model,count=re.subn(pattern,lambda m:m.group(1)+f'\n    if(ml2c_dispatchThreadId.x >= or2_width/{scale}u || ml2c_dispatchThreadId.y >= or2_height/{scale}u)return;\n',model)
         assert count==1,(index,count)
-    dot_header=Path(__file__).resolve().parents[1]/'src/enhancements/fsr_build/packed_int8_dot.hlsli'
+    dot_header=Path(__file__).resolve().parents[1]/'src/client/component/enhancements/fsr_build/packed_int8_dot.hlsli'
     (gen/'packed_int8_dot.hlsli').write_text(dot_header.read_text())
     dot_include='#include "packed_int8_dot.hlsli"\n'
     (gen/'model.hlsl').write_text(spec+dot_include+model)
@@ -147,7 +147,7 @@ def main():
             blobs.append((entry,words,bindings))
             print(f'FSR4 {"paired16" if variant else "driver"} pass {stage}: validated, {len(bindings)} descriptors',flush=True)
     rcas=gen/'pass28.spv'
-    run([args.glslang,'-V','--target-env','vulkan1.1','-S','comp','-Os','-I'+str(args.sdk31/'sdk/include/FidelityFX/gpu'),'-o',str(rcas),str(Path(__file__).resolve().parents[1]/'src/enhancements/fsr_build/fsr4_rcas.comp')])
+    run([args.glslang,'-V','--target-env','vulkan1.1','-S','comp','-Os','-I'+str(args.sdk31/'sdk/include/FidelityFX/gpu'),'-o',str(rcas),str(Path(__file__).resolve().parents[1]/'src/client/component/enhancements/fsr_build/fsr4_rcas.comp')])
     run([args.validator,'--target-env','vulkan1.1',str(rcas)])
     words=struct.unpack('<'+'I'*(rcas.stat().st_size//4),rcas.read_bytes())
     blobs.append(('main',words,[(0,'VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE','r_rcas_input'),(32,'VK_DESCRIPTOR_TYPE_STORAGE_IMAGE','rw_final_output_color'),(64,'VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER','MLSR_Optimized_Constants')]))

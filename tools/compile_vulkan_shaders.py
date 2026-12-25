@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Compile the recovered GLSL (platforms/switch/shaders) to Vulkan SPIR-V for the shared
-Vulkan back end (src/render/vulkan: PS5 and Linux ports); no game files needed."""
+Vulkan back end (src/client/component/render/vulkan: PS5 and Linux ports); no game files needed."""
 import argparse
 import re
 import struct
@@ -17,7 +17,7 @@ parser.add_argument('--profile-cache', action='append', type=Path, default=[], h
 parser.add_argument('--pipeline-states', type=Path, help='Portable pipeline keys to prepare at startup')
 args = parser.parse_args()
 root = Path(__file__).resolve().parent.parent
-backend = root / 'src/render/vulkan'
+backend = root / 'src/client/component/render/vulkan'
 shaders = root / 'platforms/switch/shaders'
 args.output.parent.mkdir(parents=True, exist_ok=True)
 sources = {}
@@ -135,9 +135,9 @@ void main(){pixel=texture(image,uv)*colour;}
 sources['full.vert'] = '''#version 450
 void main(){vec2 p=vec2(float((gl_VertexIndex<<1)&2),float(gl_VertexIndex&2));gl_Position=vec4(p*2.0-1.0,0,1);}
 '''
-# The PS5 GL FXAA equation (src/render/vulkan/fxaa.frag).
+# The PS5 GL FXAA equation (src/client/component/render/vulkan/fxaa.frag).
 sources['fxaa.frag'] = (backend / 'fxaa.frag').read_text().replace('layout(binding=0)', 'layout(set=0,binding=3)')
-sources['generation_stability.frag']=(root/'src/enhancements/fsr_build/frame_generation_stability.frag').read_text()
+sources['generation_stability.frag']=(root/'src/client/component/enhancements/fsr_build/frame_generation_stability.frag').read_text()
 header = ['#pragma once', '#include <cstdint>', '#include <cstddef>', '#include <array>', '#include "vk_shader_link.hpp"', 'namespace outrun::render::vulkan::shaders {']
 binaries = {}
 def emit(symbol, data):

@@ -1,11 +1,11 @@
-"""Port (R100, R102): the PcD3D9Device subclasses of the repository (src/platform/pc_d3d9.hpp), found by a scan of the
+"""Port (R100, R102): the PcD3D9Device subclasses of the repository (src/client/game/platform/pc_d3d9.hpp), found by a scan of the
 sources, so a new one cannot escape this check (CTest device_wrappers_forward):
 - a wrapper (a device in front of another: proxy, render worker, relays) overrides every virtual, itself or through a
   base of the repository (PcD3D9StateDevice answers the state getters from its shadow state), else a call through it
   silently answers the base default instead of the wrapped device's (an HD texture copied whole on the game thread,
   2026-11-07). A method a wrapper leaves out on purpose is listed with why;
 - every other subclass is listed as a final device (or is a test double: tests/, */tests/, tools/oracle/);
-- a file texture is parsed only by pc_texture_file_parse / pc_decode_texture_file (src/platform/pc_file_texture.cpp):
+- a file texture is parsed only by pc_texture_file_parse / pc_decode_texture_file (src/client/game/platform/pc_file_texture.cpp):
   a device that calls pc_d3dx_texture_from_file itself ignores PcTextureFileRequest::decoded, the file parsed /
   decoded ahead on a worker, and parses it a second time on its own thread (R102: GXM, vitaGL, Switch did)."""
 import os, re, sys
@@ -25,7 +25,7 @@ def test_double(path):
     return ('tests' in parts[:-1] or path.startswith('tools/oracle/') or
             path == 'tools/menu-layout-editor/native_preview.cpp')
 def virtuals():
-    s = open(os.path.join(root, 'src', 'platform', 'pc_d3d9.hpp'), encoding='utf-8').read()
+    s = open(os.path.join(root, 'src', 'client/game', 'platform', 'pc_d3d9.hpp'), encoding='utf-8').read()
     a = s.index('class PcD3D9Device {'); b = s.index('\n};', a)
     body = re.sub(r'//[^\n]*', '', s[a:b])
     return sorted(set(m.group(1) for m in re.finditer(r'virtual\s+[^;{]*?\b(\w+)\s*\(', body)) - {'PcD3D9Device'})
@@ -50,16 +50,16 @@ RELAY = {
     'reserve_handle': 'relay internal', 'reserve_query': 'relay internal', 'create_next_as': 'relay internal',
 }
 WRAPPERS = {   # path -> {virtual it leaves to its base: why}
-    'windows/source/pc_device_proxy.hpp': {},
-    'src/platform/render_worker_device.hpp': {
+    'platforms/windows/source/pc_device_proxy.hpp': {},
+    'src/client/game/platform/render_worker_device.hpp': {
         # A relay never sits behind the render worker's device: its handle reservations are the relay's own
         # (render/d3d9_relay.cpp create_later), on the device it wraps.
         'reserve_handle': 'relay internal', 'reserve_query': 'relay internal', 'create_next_as': 'relay internal',
         'create_immutable_geometry': 'the immutable PMT trial requires the serial renderer',
     },
-    'src/render/d3d9_relay.hpp': RELAY,
-    'vita/source/vita_d3d9_relay.hpp': RELAY,
-    'switch/source/switch_d3d9_relay.hpp': dict(RELAY, **{
+    'src/client/component/render/d3d9_relay.hpp': RELAY,
+    'platforms/vita/source/vita_d3d9_relay.hpp': RELAY,
+    'platforms/switch/source/switch_d3d9_relay.hpp': dict(RELAY, **{
         'create_texture_from_owned_file': 'base default wanted: create_texture_from_file decodes on the game thread at once (the file is not kept)',
         'stretch_twice_supported': None, 'stretch_rect_twice': None,   # forwarded
     }),
@@ -71,7 +71,7 @@ DEVICES = {   # class -> what it is (final devices and their shared bases: no de
     'GxmD3D9Device': 'GXM', 'VitaGLD3D9Device': 'vitaGL',
 }
 # The only callers of the file parser (the request's decoded file taken first)
-PARSERS = {'src/platform/pc_dds.hpp', 'src/platform/pc_dds.cpp', 'src/platform/pc_file_texture.cpp'}
+PARSERS = {'src/client/game/platform/pc_dds.hpp', 'src/client/game/platform/pc_dds.cpp', 'src/client/game/platform/pc_file_texture.cpp'}
 bad = 0
 files = dict(sources())
 classes = {}   # name -> [(path, bases)]

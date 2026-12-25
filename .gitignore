@@ -72,7 +72,6 @@ AGENTS.md
 
 # Optional owned Xbox disc images must never be published.
 *.[cC][vV][mM]
-!build_scripts/
 
 /hd_packs.txt
 /platforms/android/.gradle/

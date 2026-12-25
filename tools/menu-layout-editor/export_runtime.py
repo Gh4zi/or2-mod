@@ -65,7 +65,7 @@ def generate():
         output.append('inline constexpr const MenuDefinition* '+stem+'_menus[]{'+','.join('&'+name for name in names)+'};')
         tables.append('{'+json.dumps(platform)+','+stem+'_menus,std::size('+stem+'_menus)}')
     output.append('inline constexpr MenuPlatform Platforms[]{'+','.join(tables)+'};\n}')
-    write_changed(ROOT/'src/enhancements/menu_profiles_generated.hpp','\n'.join(output)+'\n')
+    write_changed(ROOT/'src/client/component/enhancements/menu_profiles_generated.hpp','\n'.join(output)+'\n')
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--collect',action='store_true');parser.add_argument('--seed',type=Path);parser.add_argument('--url',default='http://127.0.0.1:59106');args=parser.parse_args()

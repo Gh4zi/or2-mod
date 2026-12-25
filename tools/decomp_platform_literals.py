@@ -2,7 +2,7 @@
 """Static audit of fixed values at the platform boundary.
 
 The ported game code computes what the screen shows (sprite tokens, scenes,
-pictures). The platform presenter (src/runtime/host_platform.hpp, the
+pictures). The platform presenter (src/client/loader/runtime/host_platform.hpp, the
 HostPresenter interface the Switch / PS5 / Xbox / Mac renderers implement)
 only receives it. A presenter call with a number written in the port glue
 instead of the game's value replaces the original's choice; nothing compares
@@ -21,8 +21,8 @@ usage: decomp_platform_literals.py [--check]
 import argparse, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-INTERFACE = os.path.join(ROOT, 'src', 'runtime', 'host_platform.hpp')
-SCAN = [os.path.join(ROOT, 'src', 'runtime')]
+INTERFACE = os.path.join(ROOT, 'src', 'client/loader', 'runtime', 'host_platform.hpp')
+SCAN = [os.path.join(ROOT, 'src', 'client/loader', 'runtime')]
 ALLOW = os.path.join(ROOT, 'tools', 'decomp_platform_literals_allow.txt')
 LITERAL = re.compile(r'(?<![\w.])(?:0x[0-9a-fA-F]+|\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)[uUlLfF]*(?![\w.])')
 

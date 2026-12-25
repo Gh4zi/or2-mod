@@ -24,7 +24,7 @@ WRITE_OP = r'\s*(\[[^\]]*\])*\s*(?:\.\w+|->\w+)*\s*(=[^=]|\+\+|--|[-+|&^*/%]=|<<
 def matching_writers():
     w = {}
     func = re.compile(r'^\s*[\w\s\*:<>,&]*\b(FUN_[0-9a-f]{6}\w*|\w+::FUN_[0-9a-f]{6}\w*)\s*\(')
-    for f in glob.glob(os.path.join(ROOT, 'matching', 'src', '**', '*.cpp'), recursive=True):
+    for f in glob.glob(os.path.join(ROOT, 'tools', 'matching', 'data', 'src', '**', '*.cpp'), recursive=True):
         cur = '?'
         for l in open(f, errors='replace'):
             m = func.match(l)
@@ -39,9 +39,9 @@ def matching_writers():
 
 
 def native_text():
-    pats = ('src/platform/*.cpp', 'src/platform/*.inc', 'src/platform/*.hpp', 'src/driving/*.cpp', 'src/driving/*.hpp',
-            'src/runtime/*.cpp', 'src/enhancements/*.cpp', 'switch/source/*.cpp', 'ps5/source/*.cpp', 'linux/source/*.cpp',
-            'windows/source/*.cpp', 'vita/source/*.cpp')
+    pats = ('src/client/game/platform/*.cpp', 'src/client/game/platform/*.inc', 'src/client/game/platform/*.hpp', 'src/client/game/driving/*.cpp', 'src/client/game/driving/*.hpp',
+            'src/client/loader/runtime/*.cpp', 'src/client/component/enhancements/*.cpp', 'platforms/switch/source/*.cpp', 'platforms/ps5/source/*.cpp', 'platforms/linux/source/*.cpp',
+            'platforms/windows/source/*.cpp', 'platforms/vita/source/*.cpp')
     out = []
     for p in pats:
         for f in glob.glob(os.path.join(ROOT, p)):

@@ -20,12 +20,12 @@ endif
 SWITCH_WORK ?= ../../work/switch
 BUILD_DIR   := $(SWITCH_WORK)/build/$(BUILD)$(if $(filter 1,$(NATIVE_RENDERER)),-native)
 NRO_DIR     := $(SWITCH_WORK)/nro
-SOURCES     := source ../../src/driving ../../src/platform ../../src/runtime ../../src/system ../../src/enhancements ../../src/ports
-# Shared CPU producers only; desktop GPU backends in src/render are excluded.
+SOURCES     := source ../../src/client/game/driving ../../src/client/game/platform ../../src/client/loader/runtime ../../src/common/system ../../src/client/component/enhancements ../../src/client/loader/ports
+# Shared CPU producers only; desktop GPU backends in src/client/component/render are excluded.
 COMMON_RENDER_CPP := native_mesh_source.cpp native_material_source.cpp native_model_submission.cpp native_model_asset.cpp native_model_parameters.cpp native_sprite_geometry.cpp native_sprite_submission.cpp pmt_texture_source.cpp texture_decode.cpp
 SHADERS     := shaders
 DATA        :=
-INCLUDES    := ../../src
+INCLUDES    := ../../src ../../src/client/game ../../src/client/loader ../../src/client/component ../../src/common
 ROMFS       := romfs
 ifeq ($(NATIVE_RENDERER),1)
 override ROMFS := $(BUILD_DIR)/romfs
@@ -54,7 +54,7 @@ endif
 ifeq ($(NOTR),1)
 CFLAGS += -DOR2_NO_TRANSLATIONS
 endif
-# OR2_ENHANCEMENTS=0: the original game (src/enhancements/config.hpp).
+# OR2_ENHANCEMENTS=0: the original game (src/client/component/enhancements/config.hpp).
 OR2_ENHANCEMENTS ?= 1
 CFLAGS += -DOR2_ENHANCEMENTS=$(OR2_ENHANCEMENTS)
 # The renderer's own x87 arithmetic (matrices, lights, materials) as plain float-rounded double
@@ -80,7 +80,7 @@ ifeq ($(RELEASE),1)
 CFLAGS += -DOR2_SWITCH_RELEASE=1
 endif
 # REPLAY=1 (default but with RELEASE=1): race replays, sdmc:/switch/outrun2/replay.txt
-# (src/runtime/race_replay.hpp). A development tool: never in a distributed NRO.
+# (src/client/loader/runtime/race_replay.hpp). A development tool: never in a distributed NRO.
 ifeq ($(RELEASE),1)
 REPLAY ?= 0
 else
@@ -99,7 +99,7 @@ LIBDIRS := $(PORTLIBS) $(LIBNX)
 ifneq ($(notdir $(BUILD_DIR)),$(notdir $(CURDIR)))
 export OUTPUT := $(abspath $(CURDIR)/$(NRO_DIR)/$(TARGET))
 export TOPDIR := $(CURDIR)
-export VPATH := $(foreach dir,$(SOURCES) $(SHADERS),$(CURDIR)/$(dir)) $(CURDIR)/../../src $(CURDIR)/../../src/render $(foreach dir,$(DATA),$(CURDIR)/$(dir))
+export VPATH := $(foreach dir,$(SOURCES) $(SHADERS),$(CURDIR)/$(dir)) $(CURDIR)/../../src/client/game $(CURDIR)/../../src/client/component/render $(foreach dir,$(DATA),$(CURDIR)/$(dir))
 export DEPSDIR := $(CURDIR)/$(BUILD_DIR)
 
 CFILES   := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
@@ -128,9 +128,9 @@ endif
 ifeq ($(NOTR),1)
 CPPFILES := $(filter-out %_tr.cpp,$(CPPFILES))
 endif
-# OR2_ENHANCEMENTS=0: src/enhancements left out but the display layer.
+# OR2_ENHANCEMENTS=0: src/client/component/enhancements left out but the display layer.
 ifeq ($(OR2_ENHANCEMENTS),0)
-CPPFILES := $(filter-out $(filter-out video.cpp gpu_backend.cpp,$(notdir $(wildcard ../../src/enhancements/*.cpp))),$(CPPFILES))
+CPPFILES := $(filter-out $(filter-out video.cpp gpu_backend.cpp,$(notdir $(wildcard ../../src/client/component/enhancements/*.cpp))),$(CPPFILES))
 endif
 SFILES   := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.s)))
 GLSLFILES:= $(notdir $(wildcard $(SHADERS)/*.glsl))

@@ -15,7 +15,7 @@ app="$build_root/build-ps5-vulkan-title"
 for file in "$radv/lib/libvulkan_radeon.ps5.a" "$sdk/target/lib/libps5platform.a" "$media/lib/libSDL2.a";do
     [[ -f $file ]] || { echo "Missing $file; run setup_ps5_sdk.sh and setup_ps5_vulkan.sh" >&2;exit 2; }
 done
-# OR2_ENHANCEMENTS=OFF builds the original game (src/enhancements/config.hpp): no upscaler.
+# OR2_ENHANCEMENTS=OFF builds the original game (src/client/component/enhancements/config.hpp): no upscaler.
 enhancements=${OR2_ENHANCEMENTS:-ON}
 system=${OR2_BUILD_SYSTEM:-premake}
 if [[ $system == premake ]]; then
@@ -80,7 +80,7 @@ LD
 cc(){ PS5_PAYLOAD_SDK="$sdk" sh "$driver/tooling/prospero-clang18" "$@"; }
 diagnostic_cflags=()
 if [[ ${OR2_GAMEPLAY_DIAGNOSTICS:-OFF} == ON ]];then diagnostic_cflags+=(-DOR2_GAMEPLAY_DIAGNOSTICS=1);fi
-cc -std=c++20 -O2 -DOR2_PS5_VULKAN=1 "${diagnostic_cflags[@]}" -I"$root/src" -ffunction-sections -fdata-sections -c "$root/platforms/ps5/source/native_entry.cpp" -o "$app/obj/main.o"
+cc -std=c++20 -O2 -DOR2_PS5_VULKAN=1 "${diagnostic_cflags[@]}" -I"$root/src" -I"$root/src/client/game" -I"$root/src/client/loader" -I"$root/src/client/component" -I"$root/src/common" -ffunction-sections -fdata-sections -c "$root/platforms/ps5/source/native_entry.cpp" -o "$app/obj/main.o"
 cc -std=c++20 -O2 -fno-exceptions -fno-rtti -c "$driver/tooling/native/app_crt.cpp" -o "$app/obj/app_crt.o"
 cc -std=c++20 -O2 -fno-exceptions -fno-rtti -c "$driver/tooling/native/app_cpp_runtime.cpp" -o "$app/obj/app_cpp_runtime.o"
 cc -std=c11 -O2 -c "$root/platforms/ps5/source/vk_native_media.c" -o "$app/obj/media.o"

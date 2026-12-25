@@ -176,14 +176,14 @@ shaders compiled into the NRO.
 
 ## Notices
 
-See `THIRD_PARTY_NOTICES.md` at the repository root.
+See `docs/THIRD_PARTY_NOTICES.md`.
 
 OutRun is a trademark of Sega. This project is not affiliated with or
 endorsed by Sega or Sumo Digital.
 
 This project is released under the MIT License (see `LICENSE`).
 
-It includes code adapted from [OutRun2006Tweaks](https://github.com/emoose/OutRun2006Tweaks) v0.6.1 (commit 08e5efb) by emoose, under the MIT License; other third-party components keep their own licenses (see `THIRD_PARTY_NOTICES.md`).
+It includes code adapted from [OutRun2006Tweaks](https://github.com/emoose/OutRun2006Tweaks) v0.6.1 (commit 08e5efb) by emoose, under the MIT License; other third-party components keep their own licenses (see `docs/THIRD_PARTY_NOTICES.md`).
 
 Feel free to reuse any part of this project in your own work. Please give proper credit where due.
 

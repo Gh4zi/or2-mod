@@ -107,7 +107,7 @@ def main():
              '}};', 'inline constexpr unsigned char MenuFontAlphaZ[]{']
     lines += [','.join(f'0x{value:02x}' for value in packed[i:i+24])+',' for i in range(0,len(packed),24)]
     lines += ['};', '']
-    (REPO/'src/enhancements/menu_font_data.inc').write_text('\n'.join(lines), encoding='utf-8')
+    (REPO/'src/client/component/enhancements/menu_font_data.inc').write_text('\n'.join(lines), encoding='utf-8')
     info = {'fontSha256':hashlib.sha256(font_path.read_bytes()).hexdigest(),
             'symbolsSha256':hashlib.sha256((ASSETS/'symbols.png').read_bytes()).hexdigest(),
             'atlas':[4096,2048], 'scale':SCALE, 'cell':CELL, 'pixelSize':SIZE,

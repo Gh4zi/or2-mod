@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# How each PC model file is built from the arcade one: src/enhancements/arcade_model_table.inc (indices
+# How each PC model file is built from the arcade one: src/client/component/enhancements/arcade_model_table.inc (indices
 # only, no game data), read by the game's on-the-fly conversion (arcade_models.cpp) and by
 # arcade_models_all.py.
 #   python arcade_model_table.py [--out <inc>]
@@ -24,7 +24,7 @@ from arcade_common import GAME, DATA, need, members, arcade_textures_all, simila
 from extract_3d import pmt_textures
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-TABLE = os.path.join(REPO, 'src', 'enhancements', 'arcade_model_table.inc')
+TABLE = os.path.join(REPO, 'src', 'client/component', 'enhancements', 'arcade_model_table.inc')
 T = 32
 SAME = 0.85
 PLACE = 0.02

@@ -14,7 +14,7 @@ return function(port, out)
     cppdialect "C++20"
     includedirs { src, gen }
     defines { "OR2_ENHANCEMENTS=1", "OR2_X87_FAST=1" }
-    files { "src/client/component/input/*.cpp", "src/render/d3d9_relay.cpp" }
+    files { "src/client/component/input/*.cpp", "src/client/component/render/d3d9_relay.cpp" }
     dofile("tools/premake/engine.lua")(true)
     filter "configurations:Release"
         optimize "Speed"
@@ -28,8 +28,8 @@ return function(port, out)
         defines { "NOMINMAX", "WIN32_LEAN_AND_MEAN", "_CRT_SECURE_NO_WARNINGS",
                   "OR2_HAVE_VORBIS=1", "OUTRUN_WITH_FFMPEG=1" }
         buildoptions { "/bigobj", "/EHsc" }
-        files { src .. "/*.cpp", "src/render/d3d11/d3d11_display.cpp",
-                "src/render/d3d11/d3d11_d3d9.cpp", "src/render/hlsl_cache.cpp" }
+        files { src .. "/*.cpp", "src/client/component/render/d3d11/d3d11_display.cpp",
+                "src/client/component/render/d3d11/d3d11_d3d9.cpp", "src/client/component/render/hlsl_cache.cpp" }
         removefiles { src .. "/renderer_d3d12.cpp", src .. "/renderer_vulkan.cpp", src .. "/window_uwp.cpp" }
         links { "d3d11", "dxgi", "d3dcompiler", "xaudio2", "bcrypt", "zlibstatic",
                 "vorbisfile", "vorbis", "ogg" }
@@ -68,8 +68,8 @@ return function(port, out)
         return
     end
 
-    includedirs { "src/render/vulkan" }
-    files { "src/render/vulkan/*.cpp" }
+    includedirs { "src/client/component/render/vulkan" }
+    files { "src/client/component/render/vulkan/*.cpp" }
     defines { "OR2_VK_WINDOW=1", "OR2_VK_TYPED=1" }
     links { "vulkan", "dl" }
     if android then

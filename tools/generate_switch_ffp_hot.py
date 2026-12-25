@@ -13,7 +13,7 @@ def outputs():
     spec = importlib.util.spec_from_file_location("specializer", generator)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    description = ROOT / "src/platform/pc_ffp_hot_states.json"
+    description = ROOT / "src/client/game/platform/pc_ffp_hot_states.json"
     digest = hashlib.sha256()
     for path in (Path(__file__), generator, description,
                  ROOT / "platforms/switch/shaders/pc_ffp_fsh.glsl",

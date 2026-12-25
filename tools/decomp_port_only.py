@@ -17,7 +17,7 @@ It also lists the bodies that only count, cast to void or return a constant:
 services that answer a PC call without doing its work. The null-service audit
 (decomp_empty_services.py) cannot see them, the member is not null.
 
-usage: decomp_port_only.py [--out work/decomp/port-only.md] [--dir src/platform] [--check | --write-baseline]
+usage: decomp_port_only.py [--out work/decomp/port-only.md] [--dir src/client/game/platform] [--check | --write-baseline]
 """
 import argparse, collections, os, re, sys
 
@@ -79,7 +79,7 @@ def input_struct_fields():
     """Field names of every *Inputs struct (the PC globals a ported function reads)."""
     fields = {}
     for d in ('driving', 'platform'):
-        base = os.path.join(ROOT, 'src', d)
+        base = os.path.join(ROOT, 'src', 'client', 'loader' if d == 'runtime' else 'game', d)
         for f in os.listdir(base):
             if not f.endswith('.hpp'):
                 continue
@@ -117,7 +117,7 @@ def main():
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--write-baseline', action='store_true')
     a = ap.parse_args()
-    dirs = a.dir or [os.path.join(ROOT, 'src', d) for d in ('platform', 'runtime', 'driving')]
+    dirs = a.dir or [os.path.join(ROOT, 'src', 'client', 'loader' if d == 'runtime' else 'game', d) for d in ('platform', 'runtime', 'driving')]
     per_file = collections.OrderedDict()
     totals = collections.Counter()
     noops = []

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Emit src/platform/embedded_exe_ranges.cpp: the read-only ranges of
+"""Emit src/client/game/platform/embedded_exe_ranges.cpp: the read-only ranges of
 OR2006C2C.EXE addressed by their PC virtual address (EXE-owned tables consumed
 by ported code through PcAddressView). The file lists addresses only; the bytes
 come from the player's EXE at run time (system/exe_image). After adding a range,
-regenerate this file and src/system/exe_image_ranges.inc:
-    python3 tools/extract_exe_ranges.py src/platform/embedded_exe_ranges.cpp
-    python3 tools/exe_image_ranges.py <decompressed Steam EXE> src/system/exe_image_ranges.inc
+regenerate this file and src/common/system/exe_image_ranges.inc:
+    python3 tools/extract_exe_ranges.py src/client/game/platform/embedded_exe_ranges.cpp
+    python3 tools/exe_image_ranges.py <decompressed Steam EXE> src/common/system/exe_image_ranges.inc
 """
 import hashlib, struct, sys
 

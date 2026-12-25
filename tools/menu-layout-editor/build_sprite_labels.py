@@ -17,6 +17,6 @@ def main():
         fields += [str(float(e.get('letterSpacing',0)))+'f',str(float(e.get('wordSpacing',0)))+'f',str(float(e.get('scaleX',1)))+'f']
         rows.append('{'+','.join(fields)+'},')
     if labels!=sorted(labels,key=lambda e:(e['token'],e['rect'])):raise ValueError('Index must be sorted')
-    (ROOT/'src/enhancements/menu_font_labels.inc').write_text('\n'.join(rows)+'\n',encoding='utf-8')
+    (ROOT/'src/client/component/enhancements/menu_font_labels.inc').write_text('\n'.join(rows)+'\n',encoding='utf-8')
     print(f'{len(labels)} reviewed image labels')
 if __name__=='__main__':main()

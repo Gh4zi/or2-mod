@@ -3,7 +3,7 @@
 
 Usage: particle_census_effects.py CENSUS [EFFECTS]
 
-Reads the census (src/platform/native_race_effects.cpp ParticleCensus: one line per distinct D3D9 state of a particle
+Reads the census (src/client/game/platform/native_race_effects.cpp ParticleCensus: one line per distinct D3D9 state of a particle
 or tire-mark draw) and derives, for each state, the typed particle program pc_typed_particles.hpp material() selects:
 the same canonical encoding (an argument the operation does not read is 0, RESULTARG 1 or 5, a disabled alpha
 operation 1 without arguments, the coordinate set only on a textured stage). Prints the program lines

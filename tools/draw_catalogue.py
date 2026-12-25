@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Merge shader catalogue sweep files (OR2_DRAW_CATALOGUE=<file> runs, one entry per line of hex
-words, format 1 of PcSoftD3D9Device::catalogue_entry) into src/platform/pc_draw_catalogue.inc,
+words, format 1 of PcSoftD3D9Device::catalogue_entry) into src/client/game/platform/pc_draw_catalogue.inc,
 the table every GPU device replays before its first draw. Entries hold EXE shader blob ids and
 D3D9 state values only, no EXE bytes. Existing entries of the table are kept (the list only grows).
-Usage: draw_catalogue.py SWEEP_FILE... [--out src/platform/pc_draw_catalogue.inc]"""
+Usage: draw_catalogue.py SWEEP_FILE... [--out src/client/game/platform/pc_draw_catalogue.inc]"""
 import argparse, os, re
 from pathlib import Path
 
 ap = argparse.ArgumentParser(description=__doc__)
 ap.add_argument('files', nargs='+')
-ap.add_argument('--out', default=os.path.join(os.path.dirname(__file__), '..', 'src', 'platform', 'pc_draw_catalogue.inc'))
+ap.add_argument('--out', default=os.path.join(os.path.dirname(__file__), '..', 'src', 'client/game', 'platform', 'pc_draw_catalogue.inc'))
 args = ap.parse_args()
 
 def entry(line):
@@ -43,7 +43,7 @@ for f in args.files:
 # keeps its multiply. Warm both for every recorded draw state: switching model
 # sources must not compile the new arcade program in the middle of a race.
 # Resolve ids from the generated shader table, whose existing ids stay stable.
-generated = Path(__file__).resolve().parents[1] / 'src/platform/pc_shader_programs_generated.cpp'
+generated = Path(__file__).resolve().parents[1] / 'src/client/game/platform/pc_shader_programs_generated.cpp'
 blobs = {int(va, 16): (int(version, 16), int(index)) for va, version, index in
          re.findall(r'\{0x([0-9A-F]+)U,0x([0-9A-F]+)U,(\d+)U,', generated.read_text())}
 replacements = {blobs[old]: blobs[new][1] for old, new in

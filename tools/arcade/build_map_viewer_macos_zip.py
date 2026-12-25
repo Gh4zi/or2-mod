@@ -48,7 +48,7 @@ with ZipFile(destination, 'w', ZIP_DEFLATED, compresslevel=9) as archive:
 
     for name in files:
         write(name, (arcade / name).read_bytes())
-    write('arcade_model_table.inc', (root / 'src/enhancements/arcade_model_table.inc').read_bytes())
+    write('arcade_model_table.inc', (root / 'src/client/component/enhancements/arcade_model_table.inc').read_bytes())
     write('Start Viewer.command', (arcade / 'map-viewer-macos.command').read_bytes().replace(b'\r\n', b'\n'), True)
     write('requirements.txt', b'numpy>=2.0\nPillow>=10.0\nPyOpenGL>=3.1.7\nPyQt6>=6.8\n')
     write('README.txt', readme.encode('utf-8'))

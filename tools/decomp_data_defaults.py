@@ -82,7 +82,7 @@ def parse_value(fmt, text):
 
 def mismatches(exe):
     out = []
-    for d in ('src/driving', 'src/platform', 'src/runtime'):
+    for d in ('src/client/game/driving', 'src/client/game/platform', 'src/client/loader/runtime'):
         base = os.path.join(ROOT, d)
         for f in sorted(os.listdir(base)):
             if not f.endswith(('.hpp', '.cpp')) or SKIP.search(f):

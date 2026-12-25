@@ -43,16 +43,12 @@ make -C build/host config=debug -j4
 build/host/bin/Debug/control-tests
 ```
 
-## Source layout
+## Source
 
-| Directory | Responsibility |
-| --- | --- |
-| [src/client](src/client) | Client components, input adapters and control logic |
-| [src/platform](src/platform) | Shared race simulation, frontend and networking |
-| [src/render](src/render) | Renderer and graphics backends |
-| [tools/premake](tools/premake) | Premake project definitions |
-| [platforms](platforms) | Platform integration, packaging resources and platform tests |
-| [tests](tests) | Regression tests |
+- [client/component](src/client/component) — input, rendering and enhancements
+- [client/game](src/client/game) — driving, race logic, frontend and game data
+- [client/loader](src/client/loader) — startup and the game host
+- [common](src/common) — system services and shared runtime helpers
 
 ## Credits
 
@@ -62,6 +58,6 @@ build/host/bin/Debug/control-tests
 
 ## Notices
 
-See [third-party notices](THIRD_PARTY_NOTICES.md) for dependency licenses and acknowledgments.
+See [third-party notices](docs/THIRD_PARTY_NOTICES.md) for dependency licenses and acknowledgments.
 
 OutRun is a Sega trademark. This project is independent of Sega and Sumo Digital.

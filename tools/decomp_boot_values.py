@@ -35,7 +35,7 @@ WIDTH = {'std::uint8_t': 1, 'std::int8_t': 1, 'std::uint16_t': 2, 'std::int16_t'
 decl = re.compile(r'(?:^|(?<=;))[ \t]*(std::u?int(?:8|16|32)_t|float|bool)\s+([^;()]+);', re.M)   # also after a ';' on the line
 member = re.compile(r'(\w+)\s*(\{[^}]*\})?\s*$')
 bad = 0; checked = 0; used = set()
-for f in sorted(glob.glob(os.path.join(R, 'src/platform/*.hpp')) + glob.glob(os.path.join(R, 'src/driving/*.hpp'))):
+for f in sorted(glob.glob(os.path.join(R, 'src/client/game/platform/*.hpp')) + glob.glob(os.path.join(R, 'src/client/game/driving/*.hpp'))):
     t = open(f, errors='replace').read(); rel = os.path.relpath(f, R).replace('\\', '/')
     for m in decl.finditer(t):
         ty = m.group(1); line = t.count('\n', 0, m.start()) + 1

@@ -30,7 +30,7 @@ workspace "OR2-Mod"
     configurations { "Debug", "Release" }
     language "C++"
     cppdialect "C++17"
-    includedirs { "src" }
+    includedirs { "src", "src/common", "src/client/game", "src/client/component", "src/client/loader" }
     objdir(out .. "/obj/%{cfg.buildcfg}/%{prj.name}")
     targetdir(out .. "/bin/%{cfg.buildcfg}")
     filter "configurations:Debug"
@@ -55,9 +55,9 @@ elseif port ~= "host" then
 else
     project "control-tests"
         kind "ConsoleApp"
-        files { "src/client/game/control.cpp", "tests/test_control.cpp" }
+        files { "src/client/game/control.cpp", "tools/tests/test_control.cpp" }
     project "race-check"
         kind "StaticLib"
         defines { "OR2_ENHANCEMENTS=1" }
-        files { "src/platform/race_requests.cpp", "src/platform/race_traffic.cpp", "src/platform/race_traffic_runtime.cpp" }
+        files { "src/client/game/platform/race_requests.cpp", "src/client/game/platform/race_traffic.cpp", "src/client/game/platform/race_traffic_runtime.cpp" }
 end

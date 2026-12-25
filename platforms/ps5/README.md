@@ -1,6 +1,6 @@
 # OR2-Mod for PlayStation 5 (experimental)
 
-The native title renders with Vulkan (the shared `src/render/vulkan`
+The native title renders with Vulkan (the shared `src/client/component/render/vulkan`
 renderer over a pinned RADV driver) and plays races on firmware 13.60. It
 dismisses the Shell launch image after presenting its first frame.
 This build installs and runs no exploit;
@@ -94,7 +94,7 @@ RATE rows, saved in `options.ini`. Without a saved value the title starts in
 16:9 at 2160p and 60 frames per second; FRAME RATE 120 applies at once on a
 120 Hz screen. The game still ticks at 60 Hz: at 120 frames per second every other
 frame draws the cars and the camera between the last two ticks
-(`src/enhancements/frame_rate.hpp`, after OutRun2006Tweaks). The title opens
+(`src/client/component/enhancements/frame_rate.hpp`, after OutRun2006Tweaks). The title opens
 VideoOut at 120 Hz when the screen takes it and paces 60 or 120 frames per
 second with the flip rate; without 120 Hz the row is not offered. The scanout is the smallest mode holding
 the launch 3D resolution. The launcher uses `pic0.dds` when the tile is selected and `pic1.dds`
@@ -168,7 +168,7 @@ corresponding source is this repository,
 https://github.com/r4dius/outrun2-decomp (build: `bash tools/console.sh ps5`), and the
 pinned components listed in `platforms/ps5/third_party/README.md`. The licence texts of
 everything it links are in the release's `licenses` folder, with `LICENSE` and
-`THIRD_PARTY_NOTICES.md`.
+`docs/THIRD_PARTY_NOTICES.md`.
 
 ## Credits
 
@@ -178,7 +178,7 @@ everything it links are in the release's `licenses` folder, with `LICENSE` and
 
 ## Notices
 
-See `THIRD_PARTY_NOTICES.md` at the repository root.
+See `docs/THIRD_PARTY_NOTICES.md`.
 
 OutRun is a trademark of Sega. This project is not affiliated with or
 endorsed by Sega or Sumo Digital.
@@ -191,7 +191,7 @@ uses SDL/VideoOut and the reference CPU rasteriser, for engine diagnostics.
 ## Building
 
 Run `bash tools/console.sh ps5` in Ubuntu 26.04 or WSL after installing the SDK dependencies. The PS5 code is part of the single code base: `platforms/ps5/source` is
-the platform layer around the shared runner (`src/runtime/game_host`), like
+the platform layer around the shared runner (`src/client/loader/runtime/game_host`), like
 `platforms/mac/source` for macOS and `platforms/switch/source` for the Switch. The build then
 packs the title into `work\deliver\ps5\OutRun2006-PS5.pkg`
 (`bash tools/console.sh ps5 package`, .NET 10 SDK required).
@@ -327,7 +327,7 @@ compatibility or complete gameplay; hardware testing is still pending.
 
 This project is released under the MIT License (see `LICENSE`).
 
-It includes code adapted from [OutRun2006Tweaks](https://github.com/emoose/OutRun2006Tweaks) v0.6.1 (commit 08e5efb) by emoose, under the MIT License; other third-party components keep their own licenses (see `THIRD_PARTY_NOTICES.md`).
+It includes code adapted from [OutRun2006Tweaks](https://github.com/emoose/OutRun2006Tweaks) v0.6.1 (commit 08e5efb) by emoose, under the MIT License; other third-party components keep their own licenses (see `docs/THIRD_PARTY_NOTICES.md`).
 
 Feel free to reuse any part of this project in your own work. Please give proper credit where due.
 

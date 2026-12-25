@@ -7,16 +7,16 @@ menu entry is a dead end (Time Attack > OUTRUN2SP > STAGE, key 39, was one). --c
 key that is neither buildable nor recorded with a reason in tools/decomp_screen_keys_allow.txt."""
 import os, re, sys
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-cc = open('src/driving/pc_common_control.cpp', errors='replace').read()
+cc = open('src/client/game/driving/pc_common_control.cpp', errors='replace').read()
 m = re.search(r'R069CallbackInitTable=\{\{(.*?)\}\};', cc, re.S)
 table = {int(k): f for k, f in re.findall(r'\{(\d+),0x([0-9a-f]+)u\}', m.group(1))}
-nr = open('src/platform/native_runtime.cpp', errors='replace').read()
+nr = open('src/client/game/platform/native_runtime.cpp', errors='replace').read()
 f = re.search(r'bool native_frontend_key_constructible\(.*?\n\}', nr, re.S).group(0)
 built = set(int(x, 0) for x in re.findall(r'case (0x[0-9a-f]+|\d+)u:', f))
 net = re.search(r'NetworkScreenKeys\[\]\{(.*?)\};', nr, re.S).group(1)
 net = re.sub(r'//[^\n]*', '', net)
 import glob
-netsrc = ''.join(open(x, errors='replace').read() for x in glob.glob('src/platform/pc_network*.inc') + ['src/platform/pc_network_tr.cpp'])
+netsrc = ''.join(open(x, errors='replace').read() for x in glob.glob('src/client/game/platform/pc_network*.inc') + ['src/client/game/platform/pc_network_tr.cpp'])
 for x in re.findall(r'\d+', net):   # a network-layer key needs its factory there (a case or a translation)
     k = int(x)
     if k in table and re.search(r'(case |\{)0x%su[:,]' % table[k], netsrc): built.add(k)

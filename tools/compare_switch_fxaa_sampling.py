@@ -24,7 +24,7 @@ void main(){
 
 
 def compact_source(radius=1.0, span=8.0, reduction=8.0):
-    code = (ROOT / "switch/shaders/fxaa_early_fsh.glsl").read_text()
+    code = (ROOT / "platforms/switch/shaders/fxaa_early_fsh.glsl").read_text()
     for position in ("-1.0,-1.0", "1.0,-1.0", "-1.0,1.0", "1.0,1.0"):
         x, y = (float(v) * radius for v in position.split(","))
         code = code.replace(f"vec2({position})", f"vec2({x:.8f},{y:.8f})")
@@ -121,7 +121,7 @@ def main():
     # of whether a different detection radius scores better in this fixture.
     selected = next(r for r in results if r["radius"] == 1.0)
     assert selected["span"] == 4.0 and selected["reduction"] == 4.0
-    tight = draw((ROOT / "switch/shaders/fxaa_tight_fsh.glsl").read_text())
+    tight = draw((ROOT / "platforms/switch/shaders/fxaa_tight_fsh.glsl").read_text())
     assert np.array_equal(tight, draw(compact_source(1.0, 4.0, 4.0)))
     for name, data in (("point-sampled-input", pixels), ("coverage-reference", reference),
                        ("fxaa-early", baseline), ("best-compact", candidate), ("fxaa-tight", tight)):
@@ -131,13 +131,13 @@ def main():
     rgba[..., :3] = holdout[..., None]
     texture.write(rgba.tobytes())
     holdout_early = draw(compact_source())
-    holdout_tight = draw((ROOT / "switch/shaders/fxaa_tight_fsh.glsl").read_text())
+    holdout_tight = draw((ROOT / "platforms/switch/shaders/fxaa_tight_fsh.glsl").read_text())
     holdout_ratios = []
     for g in range(3):
         mask = holdout_groups == g
         holdout_ratios.append(float(np.mean((holdout_tight[mask]-holdout_reference[mask])**2)
                                     /np.mean((holdout_early[mask]-holdout_reference[mask])**2)))
-    source = ROOT / "switch/shaders/fxaa_early_fsh.glsl"
+    source = ROOT / "platforms/switch/shaders/fxaa_early_fsh.glsl"
     report = {"scope": "Synthetic host quality only; no Switch timing or gameplay quality claim",
               "reference": "16x16 integrated coverage of opaque edges, thin lines and circles",
               "groups": ["edge", "line", "circle"], "renderer": ctx.info["GL_RENDERER"],

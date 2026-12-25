@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Arcade textures tools (tweak arcade_textures, src/enhancements/texture_packs.cpp): shared paths and
+# Arcade textures tools (tweak arcade_textures, src/client/component/enhancements/texture_packs.cpp): shared paths and
 # readers. Everything they read and write is the user's own game data, kept out of the repository:
 #   OR2_PC_GAME      the PC game folder (OutRun 2006: Coast 2 Coast, its *_pmt.sz files)
 #   OR2_ARCADE_DATA  the OutRun 2 SP SDX (Lindbergh) data folder: or2g/disk0/Jennifer/data (*_xmt.gz)

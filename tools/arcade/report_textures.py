@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Arcade / PC report, textures: every PC texture the game replaces with an arcade one
-# (src/enhancements/arcade_texture_table.inc), PC left (enlarged to the arcade size) and arcade right as
+# (src/client/component/enhancements/arcade_texture_table.inc), PC left (enlarged to the arcade size) and arcade right as
 # the game shows it, upright; and the list of PC textures left as they are.
 #   python report_textures.py <pc3d folder (extract_3d.py)> <report folder> [--table <inc>]
 # Writes <report>/textures/<group>/<n>_<HASH>.png, <report>/textures/kept/<group>/<HASH>_<W>x<H>.png
@@ -32,7 +32,7 @@ if __name__ == '__main__':
     need('OR2_ARCADE_DATA')
     pc3d, report = sys.argv[1], sys.argv[2]
     here = os.path.dirname(os.path.abspath(__file__))
-    tpath = sys.argv[sys.argv.index('--table') + 1] if '--table' in sys.argv else os.path.join(here, '..', '..', 'src', 'enhancements', 'arcade_texture_table.inc')
+    tpath = sys.argv[sys.argv.index('--table') + 1] if '--table' in sys.argv else os.path.join(here, '..', '..', 'src', 'client/component', 'enhancements', 'arcade_texture_table.inc')
     T = table(tpath)
     out = os.path.join(report, 'textures'); shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
     rows = list(csv.DictReader(open(os.path.join(pc3d, 'index.csv'))))

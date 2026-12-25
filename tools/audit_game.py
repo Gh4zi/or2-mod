@@ -87,7 +87,7 @@ def cmake_test_targets(build):
             if target.get('type') != 'EXECUTABLE':
                 continue
             name = target['name']
-            if any(source.get('path','').replace('\\','/').startswith('tests/') for source in target.get('sources',[])) or name.startswith(('test_', 'x87_platform_selftest')) or name in ('host_nro','compare_pc','replay_wheels','game_selftest','bulk_selftest','x87_getter_selftest','zlib_exe_check'):
+            if any(source.get('path','').replace('\\','/').startswith('tools/tests/') for source in target.get('sources',[])) or name.startswith(('test_', 'x87_platform_selftest')) or name in ('host_nro','compare_pc','replay_wheels','game_selftest','bulk_selftest','x87_getter_selftest','zlib_exe_check'):
                 targets.add(name)
     return sorted(targets)
 

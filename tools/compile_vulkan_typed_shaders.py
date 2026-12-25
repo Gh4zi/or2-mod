@@ -2,7 +2,7 @@
 """The typed renderer's native programs for Vulkan (PC / PS5): the SAME generated GLSL as the Switch
 (platforms/switch/shaders/typed_*_{vsh,fsh}.glsl, table platforms/switch/source/switch_typed_programs.inc, both written by
 tools/generate_switch_typed_shaders.py), adapted to Vulkan's descriptor sets and clip convention, compiled to SPIR-V,
-validated, and embedded compressed (zlib) in OUTPUT_HEADER for src/render/vulkan/vk_typed.cpp.
+validated, and embedded compressed (zlib) in OUTPUT_HEADER for src/client/component/render/vulkan/vk_typed.cpp.
 
 Adaptations (nothing else changes, so both backends run the same arithmetic):
   * one descriptor set: the uniform blocks keep their bindings (0 pass, 2 instance, 3 transform, 4 colour row,

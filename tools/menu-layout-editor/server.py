@@ -70,7 +70,7 @@ def profile(menu_catalog=None):
       menus={'controls':{'window.x':70,'window.width':500,'rows.x':61.5,'window.minRows':0,'window.paddingBottom':50.5,'slider.x':256.5},'audio':{'window.minRows':0},'custom-view':{'window.y':50,'window.height':232}},
       metadata={'scope':'race pause menus','renderer':'native window / font / row / sprite renderers',
        'editorRevision':3,'settingsRowsRevision':1,
-       'sources':['src/platform/frontend_window.cpp','src/platform/frontend_list.cpp','src/platform/frontend_title_widgets.cpp','src/enhancements/settings_rows.cpp']})
+       'sources':['src/client/game/platform/frontend_window.cpp','src/client/game/platform/frontend_list.cpp','src/client/game/platform/frontend_title_widgets.cpp','src/client/component/enhancements/settings_rows.cpp']})
     for ident,menu in (menu_catalog or {}).items():
         n=len(menu['rows'])
         if ident=='exit-game':p['menus'][ident]=menu['baseline'];continue

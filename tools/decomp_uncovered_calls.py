@@ -24,12 +24,12 @@ for f in srcs:
     for m in SERVICE.finditer(t): calls.setdefault(m.group(1).lower(), set()).add(f)
     cases |= set(x.lower() for x in re.findall(r'case\s+0x0*([0-9a-fA-F]{6})u?\s*:', t))
     cases |= set(x.lower() for x in re.findall(r'(?:pc|pc_entry|callback|fn|k\.pc|q\.pc)\s*==\s*0x0*([0-9a-fA-F]{6})u?\b', t))
-t = open('src/platform/bulk_native.cpp', errors='replace').read()
+t = open('src/client/game/platform/bulk_native.cpp', errors='replace').read()
 for name in ('Ported', 'PortedNet'):
     m = re.search(r'static const std::uint32_t %s\[\]=\{(.*?)\};' % name, t, re.S)
     if m: cases |= set(re.findall(r'0x([0-9a-f]{6})u', m.group(1)))
 tr = set()
-for f in glob.glob('src/platform/*_tr.cpp'):
+for f in glob.glob('src/client/game/platform/*_tr.cpp'):
     tr |= set(re.findall(r'\{0x([0-9a-f]{6})u,[\w:]*F_', open(f, errors='replace').read()))
 # Only code addresses: an object / data address passed first to a call-named helper (thiscall
 # objects 7F9460 / 7DE418, the network singletons 83612C / 988EB4 ...) is not a callee.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emit src/platform/embedded_shader_data.cpp: the EXE-owned renderer data
+"""Emit src/client/game/platform/embedded_shader_data.cpp: the EXE-owned renderer data
 (shader fragments, state tables, constants) by PC address.
 
 PC 40E140 links vertex shaders from bytecode fragments selected through the
@@ -12,7 +12,7 @@ PC virtual addresses and resolved against these ranges, so the native linker
 reads exactly the words the PC reads. The generated file holds addresses only;
 the bytes come from the player's EXE image (system/exe_image).
 
-Usage: generate_shader_tables.py src/platform/embedded_shader_data.cpp
+Usage: generate_shader_tables.py src/client/game/platform/embedded_shader_data.cpp
 """
 import hashlib
 import struct

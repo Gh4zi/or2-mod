@@ -36,8 +36,8 @@ def kind_of(msg, code):
 
 
 def census(root=ROOT):
-    files = sorted(f for f in glob.glob(os.path.join(root, 'src/platform/*.cpp')) + glob.glob(os.path.join(root, 'src/platform/*.inc'))
-                   + glob.glob(os.path.join(root, 'src/driving/*.cpp')) if not any(s in f for s in SKIP))
+    files = sorted(f for f in glob.glob(os.path.join(root, 'src/client/game/platform/*.cpp')) + glob.glob(os.path.join(root, 'src/client/game/platform/*.inc'))
+                   + glob.glob(os.path.join(root, 'src/client/game/driving/*.cpp')) if not any(s in f for s in SKIP))
     rows = []
     for f in files:
         rel = os.path.relpath(f, root).replace('\\', '/')

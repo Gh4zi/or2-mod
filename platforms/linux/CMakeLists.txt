@@ -1,7 +1,7 @@
 # Linux port (linux/): the game as an x86-64 Linux program. Vulkan over the
-# D3D9 device (the back end in src/render/vulkan, shared with ps5/) in an SDL2 window, SDL2 audio,
+# D3D9 device (the back end in src/client/component/render/vulkan, shared with ps5/) in an SDL2 window, SDL2 audio,
 # keyboard and game controllers. See platforms/linux/README.md.
-# PECompact extraction is provided by src/ports/pecompact_memory.cpp,
+# PECompact extraction is provided by src/client/loader/ports/pecompact_memory.cpp,
 # compiled by the root CMake into outrun_native_runtime and outrun_driving.
 # Do not compile a second decoder into outrun_linux_core.
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
@@ -11,7 +11,7 @@ find_package(PkgConfig REQUIRED)
 find_program(OR2_GLSLANG glslangValidator REQUIRED)
 find_program(OR2_SPIRV_VAL spirv-val REQUIRED)
 find_program(OR2_SPIRV_OPT spirv-opt REQUIRED)
-set(OR2_VK_DIR "${PROJECT_SOURCE_DIR}/src/render/vulkan")
+set(OR2_VK_DIR "${PROJECT_SOURCE_DIR}/src/client/component/render/vulkan")
 set(OR2_LINUX_SHADERS "${CMAKE_CURRENT_BINARY_DIR}/generated/pc_vk_shaders.hpp")
 # Portable state keys, shared with PS5; no console driver binaries are included.
 set(OR2_VK_PIPELINE_STATES "${PROJECT_SOURCE_DIR}/platforms/ps5/title/vulkan_pipeline_states.zlib")
@@ -22,7 +22,7 @@ add_custom_command(OUTPUT "${OR2_LINUX_SHADERS}"
     DEPENDS "${PROJECT_SOURCE_DIR}/tools/compile_vulkan_shaders.py" "${PROJECT_SOURCE_DIR}/tools/fsr_vulkan_shaders.py" "${OR2_VK_PIPELINE_STATES}"
         "${OR2_VK_DIR}/vk_context.hpp" "${OR2_VK_DIR}/fxaa.frag" "${PROJECT_SOURCE_DIR}/platforms/switch/shaders/pc_ffp_fsh.glsl"
         "${PROJECT_SOURCE_DIR}/platforms/switch/shaders/pc_ps11_uber_fsh.glsl" "${PROJECT_SOURCE_DIR}/platforms/switch/shaders/pc_ps14_uber_fsh.glsl"
-        "${PROJECT_SOURCE_DIR}/platforms/switch/shaders/pc_vs_uber_vsh.glsl" "${PROJECT_SOURCE_DIR}/src/enhancements/fsr_build/frame_generation_stability.frag")
+        "${PROJECT_SOURCE_DIR}/platforms/switch/shaders/pc_vs_uber_vsh.glsl" "${PROJECT_SOURCE_DIR}/src/client/component/enhancements/fsr_build/frame_generation_stability.frag")
 # The typed renderer's native programs (the Switch's generated GLSL, checked in) as SPIR-V.
 set(OR2_LINUX_TYPED_SHADERS "${CMAKE_CURRENT_BINARY_DIR}/generated/vk_typed_shaders.hpp")
 file(GLOB OR2_TYPED_GLSL CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/platforms/switch/shaders/typed_*.glsl")
@@ -30,12 +30,12 @@ add_custom_command(OUTPUT "${OR2_LINUX_TYPED_SHADERS}"
     COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/compile_vulkan_typed_shaders.py" "${OR2_LINUX_TYPED_SHADERS}"
         --compiler "${OR2_GLSLANG}" --validator "${OR2_SPIRV_VAL}"
     DEPENDS "${PROJECT_SOURCE_DIR}/tools/compile_vulkan_typed_shaders.py" "${PROJECT_SOURCE_DIR}/platforms/switch/source/switch_typed_programs.inc" ${OR2_TYPED_GLSL})
-set(OR2_LINUX_VK_SOURCES "${OR2_VK_DIR}/vk_api.cpp" "${OR2_VK_DIR}/vk_context.cpp" "${OR2_VK_DIR}/vk_display.cpp" "${OR2_VK_DIR}/vk_d3d9.cpp" "${OR2_VK_DIR}/vk_typed.cpp" "${PROJECT_SOURCE_DIR}/src/render/d3d9_relay.cpp")
+set(OR2_LINUX_VK_SOURCES "${OR2_VK_DIR}/vk_api.cpp" "${OR2_VK_DIR}/vk_context.cpp" "${OR2_VK_DIR}/vk_display.cpp" "${OR2_VK_DIR}/vk_d3d9.cpp" "${OR2_VK_DIR}/vk_typed.cpp" "${PROJECT_SOURCE_DIR}/src/client/component/render/d3d9_relay.cpp")
 # Vulkan's sType-first aggregate initialization zeroes every remaining field.
 set_source_files_properties(${OR2_LINUX_VK_SOURCES} PROPERTIES COMPILE_OPTIONS "-Wno-missing-field-initializers")
 add_library(outrun_linux_core STATIC
     source/main.cpp source/renderer.cpp source/setup_display.cpp source/audio.cpp source/platform_api.cpp source/pack_http.cpp ${OR2_LINUX_VK_SOURCES}
-    "${PROJECT_SOURCE_DIR}/src/runtime/game_host.cpp" "${PROJECT_SOURCE_DIR}/src/client/component/input/dual_sense.cpp" "${PROJECT_SOURCE_DIR}/src/client/component/input/runtime_adapter.cpp"
+    "${PROJECT_SOURCE_DIR}/src/client/loader/runtime/game_host.cpp" "${PROJECT_SOURCE_DIR}/src/client/component/input/dual_sense.cpp" "${PROJECT_SOURCE_DIR}/src/client/component/input/runtime_adapter.cpp"
     "${OR2_LINUX_SHADERS}" "${OR2_LINUX_TYPED_SHADERS}")
 target_compile_features(outrun_linux_core PUBLIC cxx_std_20)
 target_include_directories(outrun_linux_core PUBLIC source "${OR2_VK_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/generated")
@@ -54,7 +54,7 @@ else()
     message(WARNING "FFmpeg development files not found: the Linux port builds without the title movie")
 endif()
 # Upscaling: AMD FSR 3.1 (and the archived FSR 4 INT8 network) through the shared
-# Vulkan adapter (src/enhancements, see FSR.md). Configure with -DOR2_FSR_VULKAN=ON
+# Vulkan adapter (src/client/component/enhancements, see FSR.md). Configure with -DOR2_FSR_VULKAN=ON
 # -DOR2_FSR_SDK_ROOT=work/deps/fsr/3.1 [-DOR2_FSR4_VULKAN=ON] after
 # tools/fetch_fsr_sources.py (and tools/setup_fsr_dxc.py for FSR 4).
 if(TARGET outrun_fsr31_vulkan)
@@ -64,7 +64,7 @@ if(TARGET outrun_fsr31_vulkan)
     # tools/fetch_dlss_sdk.py; libnvidia-ngx-dlss.so.<version> ships next to the program.
     set(OR2_DLSS_ROOT "" CACHE PATH "DLSS SDK subset (work/deps/dlss)")
     if(OR2_DLSS_ROOT)
-        target_sources(outrun_linux_core PRIVATE "${PROJECT_SOURCE_DIR}/src/enhancements/dlss_vulkan.cpp")
+        target_sources(outrun_linux_core PRIVATE "${PROJECT_SOURCE_DIR}/src/client/component/enhancements/dlss_vulkan.cpp")
         target_include_directories(outrun_linux_core PRIVATE "${OR2_DLSS_ROOT}/include")
         target_compile_definitions(outrun_linux_core PUBLIC OR2_DLSS_VULKAN=1 OR2_VK_DLSS=1)
         target_link_libraries(outrun_linux_core PUBLIC "${OR2_DLSS_ROOT}/lib/Linux_x86_64/libnvsdk_ngx.a" dl)
@@ -85,7 +85,7 @@ add_executable(test_linux_vulkan tests/test_vulkan.cpp)
 target_link_libraries(test_linux_vulkan PRIVATE outrun_linux_core)
 add_test(NAME linux_vulkan COMMAND test_linux_vulkan)
 set_tests_properties(linux_vulkan PROPERTIES LABELS "linux" SKIP_RETURN_CODE 77)
-# Typed renderer (src/render/vulkan/vk_typed.hpp): one model submission with a generated program, drawn off screen
+# Typed renderer (src/client/component/render/vulkan/vk_typed.hpp): one model submission with a generated program, drawn off screen
 # and read back, plus explicit refusals. No game data.
 add_executable(test_linux_vk_typed tests/test_vk_typed.cpp)
 target_link_libraries(test_linux_vk_typed PRIVATE outrun_linux_core)

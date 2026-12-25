@@ -417,7 +417,7 @@ def build(args):
     pc=PE(args.pc/'OR2006C2C.EXE');psp=ELF(args.boot)
     player,lods,graph,tableinfo=psp_car_tables(pc,psp)
     report=dict(table_proof=tableinfo,external_list_proof=prove_actor_external_lists(psp),files={});assets=[];hands=[];cube_keys={}
-    header=(ROOT/'src/platform/frontend_vehicle_data.hpp').read_text()
+    header=(ROOT/'src/client/game/platform/frontend_vehicle_data.hpp').read_text()
     import re
     names=re.findall(r'"(CARS/obj_plcar_[^"]+)"',header)
     assert len(names)==30

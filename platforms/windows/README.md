@@ -13,7 +13,7 @@ executable: it reads your own Steam game folder.
 
 The game folder holds the executable, `pc/`, `arcade/` (optional), `cache/` and
 what the game writes (`options.ini`, `savegame/`, the log); the layout is the
-same on every port (`src/platform/game_folder.hpp`). An older install, with the
+same on every port (`src/client/game/platform/game_folder.hpp`). An older install, with the
 executable directly in the Steam folder, still works.
 
 The first launch reads the original `OR2006C2C.EXE` (the supported Steam
@@ -77,7 +77,7 @@ not start falls back to Direct3D 11 for that launch; a switch to an API
 that does not start keeps the previous one. With Vulkan, UPSCALING
 offers AMD FSR 3.1 and the experimental FSR 4 INT8 (with frame generation at
 120 fps on a 120 Hz monitor) when the GPU supports them; see
-`src/enhancements/FSR.md`.
+`src/client/component/enhancements/FSR.md`.
 
 ## Build
 
@@ -98,7 +98,7 @@ Then, with the options it prints:
 The Vulkan renderer is built when the Vulkan SDK is installed (headers,
 glslang, SPIRV-Tools; the game loads `vulkan-1.dll` at run time), FSR with
 `-DOR2_FSR_VULKAN=ON -DOR2_FSR_SDK_ROOT=<sdk> [-DOR2_FSR4_VULKAN=ON]`
-(`src/enhancements/FSR.md`). Direct3D 12 needs only the Windows SDK
+(`src/client/component/enhancements/FSR.md`). Direct3D 12 needs only the Windows SDK
 (`-DOR2_WINDOWS_D3D12=OFF` leaves it out).
 
 The program is `work/build-windows/windows/Release/OutRun2006-Windows.exe` (with
@@ -123,8 +123,8 @@ program compiles and that the Direct3D 11 feature level is available.
 | `third_party/` | licences of the linked libraries |
 
 The graphics back ends are shared: Direct3D 11 with the Xbox port in
-`src/render/d3d11/`, Direct3D 12 in `src/render/d3d12/` (for the Xbox port
-later) and Vulkan with the PS5 and Linux ports in `src/render/vulkan/` (the
+`src/client/component/render/d3d11/`, Direct3D 12 in `src/client/component/render/d3d12/` (for the Xbox port
+later) and Vulkan with the PS5 and Linux ports in `src/client/component/render/vulkan/` (the
 Win32 surface comes from `window_win32.cpp`). Each has the D3D9 device with
 the GPU vertex path, point-sprite particles and the glare copies, a swap chain
 following the window and the 2D composition. The Direct3D shaders are the
@@ -140,14 +140,14 @@ recovered GLSL in `platforms/switch/shaders`, translated to HLSL at build time b
 
 ## Notices
 
-See `THIRD_PARTY_NOTICES.md` at the repository root.
+See `docs/THIRD_PARTY_NOTICES.md`.
 
 OutRun is a trademark of Sega. This project is not affiliated with or
 endorsed by Sega or Sumo Digital.
 
 This project is released under the MIT License (see `LICENSE`).
 
-It includes code adapted from [OutRun2006Tweaks](https://github.com/emoose/OutRun2006Tweaks) v0.6.1 (commit 08e5efb) by emoose, under the MIT License; other third-party components keep their own licenses (see `THIRD_PARTY_NOTICES.md`).
+It includes code adapted from [OutRun2006Tweaks](https://github.com/emoose/OutRun2006Tweaks) v0.6.1 (commit 08e5efb) by emoose, under the MIT License; other third-party components keep their own licenses (see `docs/THIRD_PARTY_NOTICES.md`).
 
 Feel free to reuse any part of this project in your own work. Please give proper credit where due.
 

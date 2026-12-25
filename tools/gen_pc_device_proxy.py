@@ -1,10 +1,10 @@
-"""Regenerates windows/source/pc_device_proxy.hpp from the virtual methods of
-src/platform/pc_d3d9.hpp. Run it after adding a virtual to PcD3D9Device: a missing
+"""Regenerates platforms/windows/source/pc_device_proxy.hpp from the virtual methods of
+src/client/game/platform/pc_d3d9.hpp. Run it after adding a virtual to PcD3D9Device: a missing
 forward silently answers the base default instead of the current device's."""
 import re
 import os
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-src = os.path.join(root, 'src', 'platform', 'pc_d3d9.hpp')
+src = os.path.join(root, 'src', 'client/game', 'platform', 'pc_d3d9.hpp')
 out = os.path.join(root, 'windows', 'source', 'pc_device_proxy.hpp')
 s = open(src).read()
 a = s.index('class PcD3D9Device {'); b = s.index('\n};', a)
@@ -39,7 +39,7 @@ header = '''#pragma once
 // fixed address over the current API's device, so the GRAPHICS API row of
 // Options > Settings can replace the device while the game runs (renderer.cpp
 // windows_renderer_switch_api moves the D3D9 objects into the new one).
-// Generated from the virtual methods of src/platform/pc_d3d9.hpp: every call
+// Generated from the virtual methods of src/client/game/platform/pc_d3d9.hpp: every call
 // goes to the current device; the sprite forwards to that device's sprite.
 #include "platform/pc_d3d9.hpp"
 namespace outrun::windows_runtime {
@@ -75,7 +75,7 @@ import sys
 if '--check' in sys.argv:   # CTest pc_device_proxy_current: the proxy as generated from today's PcD3D9Device
     have = open(out, newline='').read().replace('\r\n', '\n') if os.path.exists(out) else ''
     if have != text:
-        print('windows/source/pc_device_proxy.hpp is not generated from src/platform/pc_d3d9.hpp: run tools/gen_pc_device_proxy.py')
+        print('platforms/windows/source/pc_device_proxy.hpp is not generated from src/client/game/platform/pc_d3d9.hpp: run tools/gen_pc_device_proxy.py')
         sys.exit(1)
     print(len(lines), 'methods: current')
     sys.exit(0)

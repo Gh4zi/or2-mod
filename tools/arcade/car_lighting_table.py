@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# The arcade's car lighting as a table built into the game (src/enhancements/car_lighting_table.inc), so
+# The arcade's car lighting as a table built into the game (src/client/component/enhancements/car_lighting_table.inc), so
 # CAR LIGHTING Arcade works on the PC cars without the player's arcade data. Per PC car file, the
 # difference between the PC file and arcade_model.py pc_lighting's result: per object with a change, its
 # arcade colours appended after the PC's and its materials' arcade records (system offset, 0x58 bytes).
@@ -14,7 +14,7 @@ from arcade_model import convert, pc_lighting
 from arcade_model_table import load_table
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', '..', 'src', 'enhancements', 'car_lighting_table.inc')
+OUT = os.path.join(HERE, '..', '..', 'src', 'client/component', 'enhancements', 'car_lighting_table.inc')
 u32 = lambda b, o: struct.unpack_from('<I', b, o)[0]
 
 def diff(pc, out):

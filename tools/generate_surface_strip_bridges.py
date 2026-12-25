@@ -87,7 +87,7 @@ def generate(self_test=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, default=Path(__file__).resolve().parents[1] / 'src/platform/pc_surface_strip_bridge_table.hpp')
+    parser.add_argument('--output', type=Path, default=Path(__file__).resolve().parents[1] / 'src/client/game/platform/pc_surface_strip_bridge_table.hpp')
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--self-test', action='store_true')
     args = parser.parse_args()

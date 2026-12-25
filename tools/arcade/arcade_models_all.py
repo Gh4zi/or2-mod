@@ -3,7 +3,7 @@
 # arcade_model.py into <out>/<lower-case PC relative path> (the arcade_models/ folder layout):
 #   *_pmt.sz  <- <lower-case stem>_xmt.gz          (models + their textures)
 #   cs_*_bin.sz (course / environment / backdrop section lists) <- cs_*_bin.gz
-# Only the files of src/enhancements/arcade_model_table.inc (arcade_model_table.py: the arcade file with
+# Only the files of src/client/component/enhancements/arcade_model_table.inc (arcade_model_table.py: the arcade file with
 # its textures in the PC's order, or merged with the PC file). Collision (coli_*), placement (oso_*), splines and lighting files
 # stay the PC's.
 # With --pc-lighting, the PC car files with the arcade's lighting table instead (arcade_model.py

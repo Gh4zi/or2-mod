@@ -35,7 +35,7 @@ def strip_comments(t):
 
 def hits():
     out = []
-    for p in sorted(glob.glob(os.path.join(ROOT, 'src', 'platform', '*.cpp')) + glob.glob(os.path.join(ROOT, 'src', 'platform', '*.inc'))):
+    for p in sorted(glob.glob(os.path.join(ROOT, 'src', 'client/game', 'platform', '*.cpp')) + glob.glob(os.path.join(ROOT, 'src', 'client/game', 'platform', '*.inc'))):
         if p.endswith('_tr.cpp'): continue
         rel = os.path.relpath(p, ROOT).replace(chr(92), '/')
         t = strip_comments(open(p, errors='replace').read())

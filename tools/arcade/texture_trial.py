@@ -31,7 +31,7 @@ def bank(pc_game, arcade_data, stage, part, selection):
     if selection == 'pc':
         return pc
     table = load_table(str(Path(__file__).resolve().parents[2] /
-                           'src/enhancements/arcade_model_table.inc'))
+                           'src/client/component/enhancements/arcade_model_table.inc'))
     entry = table[f'stage/{stage}/{stem}_pmt.sz']
     if entry[0] != 'order':
         raise ValueError('This bank does not use the course conversion layout')

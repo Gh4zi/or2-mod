@@ -4,10 +4,11 @@ project(OutRunPS4 LANGUAGES C CXX)
 # (<bundle>/toolchain/orbis-sdk.cmake: OpenOrbis, the orbis-compat corrections,
 # the PS4 RADV driver). The shared engine and the PS5 port's application
 # (platforms/ps5/source) run over the PS4 platform layer of platforms/ps4/source. The Vulkan
-# renderer (src/render/vulkan) draws through RADV and presents a headless
+# renderer (src/client/component/render/vulkan) draws through RADV and presents a headless
 # surface that the driver's VideoOut WSI puts on screen; without OR2_PS4_VULKAN
 # the reference CPU renderer draws and SDL presents.
 get_filename_component(OR2_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
+include_directories("${OR2_ROOT}/src/client/game" "${OR2_ROOT}/src/client/loader" "${OR2_ROOT}/src/client/component" "${OR2_ROOT}/src/common")
 if(NOT PS4 OR NOT ORBIS_COMPAT_DIR)
     message(FATAL_ERROR "Use the orbis-sdk bundle's toolchain file (tools/setup_ps4_sdk.sh)")
 endif()
@@ -19,22 +20,22 @@ endif()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(OR2_PS4_LIB "${OO_PS4_TOOLCHAIN}/lib")
-file(GLOB OR2_ENGINE_SOURCES CONFIGURE_DEPENDS "${OR2_ROOT}/src/driving/*.cpp" "${OR2_ROOT}/src/platform/*.cpp" "${OR2_ROOT}/src/system/*.cpp" "${OR2_ROOT}/src/runtime/*.cpp" "${OR2_ROOT}/src/enhancements/*.cpp")
+file(GLOB OR2_ENGINE_SOURCES CONFIGURE_DEPENDS "${OR2_ROOT}/src/client/game/driving/*.cpp" "${OR2_ROOT}/src/client/game/platform/*.cpp" "${OR2_ROOT}/src/common/system/*.cpp" "${OR2_ROOT}/src/client/loader/runtime/*.cpp" "${OR2_ROOT}/src/client/component/enhancements/*.cpp")
 # Only targets using the JPEG capture path link libjpeg-turbo.
-list(REMOVE_ITEM OR2_ENGINE_SOURCES "${OR2_ROOT}/src/platform/render_capture_jpeg.cpp")
+list(REMOVE_ITEM OR2_ENGINE_SOURCES "${OR2_ROOT}/src/client/game/platform/render_capture_jpeg.cpp")
 # Optional Xbox bonus courses: include both shared modules on this platform.
-set(OR2_XBOX_BONUS_SOURCES "${OR2_ROOT}/src/platform/xbox_course_slot.cpp" "${OR2_ROOT}/src/enhancements/xbox_stages.cpp")
+set(OR2_XBOX_BONUS_SOURCES "${OR2_ROOT}/src/client/game/platform/xbox_course_slot.cpp" "${OR2_ROOT}/src/client/component/enhancements/xbox_stages.cpp")
 list(REMOVE_ITEM OR2_ENGINE_SOURCES ${OR2_XBOX_BONUS_SOURCES})
 list(APPEND OR2_ENGINE_SOURCES ${OR2_XBOX_BONUS_SOURCES})
 option(OR2_ENHANCEMENTS "Build the port enhancements (OFF: the original game)" ON)
-if(NOT OR2_ENHANCEMENTS)   # src/enhancements left out but the display layer (src/enhancements/config.hpp)
-    list(FILTER OR2_ENGINE_SOURCES EXCLUDE REGEX "/src/enhancements/[^/]+[.]cpp$")
-    list(APPEND OR2_ENGINE_SOURCES "${OR2_ROOT}/src/enhancements/video.cpp" "${OR2_ROOT}/src/enhancements/gpu_backend.cpp")
+if(NOT OR2_ENHANCEMENTS)   # src/client/component/enhancements left out but the display layer (src/client/component/enhancements/config.hpp)
+    list(FILTER OR2_ENGINE_SOURCES EXCLUDE REGEX "/src/client/component/enhancements/[^/]+[.]cpp$")
+    list(APPEND OR2_ENGINE_SOURCES "${OR2_ROOT}/src/client/component/enhancements/video.cpp" "${OR2_ROOT}/src/client/component/enhancements/gpu_backend.cpp")
 endif()
-add_library(outrun_ps4_engine STATIC ${OR2_ENGINE_SOURCES} "${OR2_ROOT}/src/asset_views.cpp" "${OR2_ROOT}/src/pc_pmt.cpp")
-include("${OR2_ROOT}/src/render/common_sources.cmake")
+add_library(outrun_ps4_engine STATIC ${OR2_ENGINE_SOURCES} "${OR2_ROOT}/src/client/game/asset_views.cpp" "${OR2_ROOT}/src/client/game/pc_pmt.cpp")
+include("${OR2_ROOT}/src/client/component/render/common_sources.cmake")
 target_sources(outrun_ps4_engine PRIVATE ${OR2_COMMON_RENDER_SOURCES})
-target_sources(outrun_ps4_engine PRIVATE "${OR2_ROOT}/src/ports/pecompact_memory.cpp")
+target_sources(outrun_ps4_engine PRIVATE "${OR2_ROOT}/src/client/loader/ports/pecompact_memory.cpp")
 target_include_directories(outrun_ps4_engine PUBLIC "${OR2_ROOT}/src" "${OR2_PS4_PORTS}/include" "${OO_PS4_TOOLCHAIN}/include/SDL2")
 if(OR2_ENHANCEMENTS)
     target_compile_definitions(outrun_ps4_engine PUBLIC OR2_ENHANCEMENTS=1)
@@ -56,7 +57,7 @@ set_target_properties(OutRun2006-PS4 PROPERTIES SUFFIX ".elf")
 if(OR2_PS4_VULKAN)
     # The Vulkan back end shared with the PS5 and Linux ports, as a windowed
     # port: the platform layer gives it the headless surface.
-    set(OR2_VK_DIR "${OR2_ROOT}/src/render/vulkan")
+    set(OR2_VK_DIR "${OR2_ROOT}/src/client/component/render/vulkan")
     set(OR2_PS4_VK_SOURCES "${OR2_VK_DIR}/vk_api.cpp" "${OR2_VK_DIR}/vk_context.cpp" "${OR2_VK_DIR}/vk_display.cpp" "${OR2_VK_DIR}/vk_d3d9.cpp")
     set_source_files_properties(${OR2_PS4_VK_SOURCES} PROPERTIES COMPILE_OPTIONS "-Wno-missing-field-initializers")
     target_sources(OutRun2006-PS4 PRIVATE ${OR2_PS4_VK_SOURCES})
@@ -75,13 +76,13 @@ if(OR2_PS4_VULKAN)
     add_custom_command(OUTPUT "${OR2_VK_HEADER}"
         COMMAND "${OR2_PYTHON}" "${OR2_ROOT}/tools/compile_vulkan_shaders.py" "${OR2_VK_HEADER}"
             --compiler "${OR2_GLSLANG}" --validator "${OR2_SPIRV_VAL}" --optimizer "${OR2_SPIRV_OPT}" ${OR2_VK_PROFILE_ARGS}
-        DEPENDS "${OR2_ROOT}/src/enhancements/fsr_build/frame_generation_stability.frag" "${OR2_VK_DIR}/vk_context.hpp" "${OR2_VK_DIR}/fxaa.frag"
+        DEPENDS "${OR2_ROOT}/src/client/component/enhancements/fsr_build/frame_generation_stability.frag" "${OR2_VK_DIR}/vk_context.hpp" "${OR2_VK_DIR}/fxaa.frag"
             "${OR2_ROOT}/tools/fsr_vulkan_shaders.py" "${OR2_ROOT}/tools/compile_vulkan_shaders.py"
             "${OR2_ROOT}/platforms/switch/shaders/pc_vs_uber_vsh.glsl"
             "${OR2_ROOT}/platforms/switch/shaders/pc_ffp_fsh.glsl" "${OR2_ROOT}/platforms/switch/shaders/pc_ps11_uber_fsh.glsl" "${OR2_ROOT}/platforms/switch/shaders/pc_ps14_uber_fsh.glsl" ${OR2_PS4_VK_PROFILE_CACHES})
-    # The render thread (src/render/d3d9_relay): D3D9 calls recorded on the game
+    # The render thread (src/client/component/render/d3d9_relay): D3D9 calls recorded on the game
     # thread and replayed with the pipelined present on its own thread (platforms/ps5/source).
-    target_sources(OutRun2006-PS4 PRIVATE "${OR2_VK_HEADER}" "${OR2_ROOT}/src/render/d3d9_relay.cpp")
+    target_sources(OutRun2006-PS4 PRIVATE "${OR2_VK_HEADER}" "${OR2_ROOT}/src/client/component/render/d3d9_relay.cpp")
     target_compile_definitions(OutRun2006-PS4 PRIVATE OR2_PS4_VULKAN=1 OR2_PS5_VULKAN=1 OR2_VK_WINDOW=1 OR2_PS5_RELAY=1)
     # The Vulkan headers RADV was built against (a mismatch is a silent struct-layout bug).
     target_include_directories(OutRun2006-PS4 PRIVATE "${OR2_VK_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/generated" "${ORBIS_MESA_SRC}/include")
