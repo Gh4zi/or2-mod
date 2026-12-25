@@ -2,6 +2,25 @@
 
 Work on `decomp` only. This branch started from `main` at `49c933ee8e1576b02e6d4befbc000a2eed6e5339`. Leave merging and release builds to the maintainer.
 
+## Required before calling any function complete
+
+**Every recovered PC function must match the original Steam build byte for byte over its full recorded address range.** This applies to existing verification work too. Keep earlier behavior-only results open until independently reproduced and byte matched. Use Lindbergh for leads only.
+
+1. Check the PC address and size in `tools/matching/data/functions.csv`. Put the matching implementation in `tools/matching/data/src/` and follow the existing symbol mapping conventions. Keep portable client integration distinct from the original compiler build.
+2. Use the matching toolchain (Visual C++ 13.10.3077 with whole-program optimization). From the repository root, replace `FUNCTION_NAME` with the mapped symbol and run these commands.
+
+```sh
+python tools/matching/mtool.py diff -v FUNCTION_NAME
+python tools/matching/mtool.py diff
+python tools/matching/mtool.py report
+```
+
+3. Check the actual output. Require an explicit `MATCH` at the expected PC address and size in both comparisons. The command can exit successfully on a mismatch or missing symbol. The full diff saves results for the report. Check for lost matches against the previous baseline.
+4. Verify the full byte count and zero differing bytes after resolving relocations through the verified symbol map. Validate any learned mappings independently. If the tool leaves any bytes unchecked, add a reproducible full-range check before claiming completion. Never mask differences, shorten ranges, copy original machine code into the implementation or weaken the matcher.
+5. Commit the verification scripts, tests and updated evidence with each function. Record the PC build hash, address, size, compiler flags, exact commands, compared bytes, differing bytes and coverage change. Retain behavior tests as a separate check.
+
+If even one byte differs, record the first differing offset and investigate. If blocked, push a clearly labeled **WIP** checkpoint with the reason and next step. Exclude it from completed functions and matched totals. Passing gameplay tests, a high similarity score or unavailable tools never waive this requirement.
+
 ## Priority for the next 72–120 hours
 
 Work continuously on `decomp` for 72 hours from the time you read this update. Continue to 120 hours total if actionable work remains and your session permits. Record the UTC start and latest checkpoint in [PROGRESS.md](PROGRESS.md). Move straight to the next function after each push. If blocked, document the missing evidence and choose another target. If interrupted, leave the exact next step for resumption.
