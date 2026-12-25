@@ -118,6 +118,7 @@ overflow); `collision_runner.cpp` is the native runner and
 ```sh
 # 5. Build the collision runner (same cl line as step 2, replacing
 #    drift_runner.cpp with collision_runner.cpp and /Fe:collision_runner.exe).
+#    Both compare_collision.py and compare_wall_response.py use it.
 
 # 6. Compare 1,580 deterministic cases (exit code 0 only on zero mismatches).
 python tools/matching/unicorn/compare_collision.py \
@@ -153,3 +154,66 @@ normals, and orthogonal/affine matrices. `impact` keeps `|dot| < 0.999`
 because the PC CRT `acos` error path enters the matherr machinery, which the
 oracle does not map; parallel walls are covered by the zero-wall case (the
 native routine returns the same indefinite NaN).
+
+## Batch 4 — wall response chain
+
+`collision_oracle.py` and `collision_runner.cpp` also drive the complete wall
+response chain through one shared 0x4000-byte context buffer (`CTX_*` offsets
+in `collision_oracle.py` mirror `namespace ctx` in `collision_runner.cpp`):
+
+| Region | PC globals |
+| --- | --- |
+| stage records (4 x 0x78) / descriptors / fallback | `[0x7D33BC]`, `[0x7D33C4]`, record `+0x14`, `[0x7D2DF4]` |
+| crush / friction entrapment tables | `0x5E0F20`, `0x5E1FA0` |
+| route choices / selection / save block | `0x7D39A0`, `[0x7D3188]`, `0x7DE418` (byte 0 = level) |
+| sound queue entries / cursors / control | `0x9563E8`, `0x9560C0` + `0x956124`, `0x79FCC7` |
+| stage property cache | `0x635F2C` / `0x635F30` |
+| rotation globals / slot / mode / clock / auto gates | `0x5E302C`, `0x5E3030`, `0x7DD138`, `0x780258`, `0x7F1938`, `0x836374`, `0x830394`, `0x8361B4` |
+| matrix stack | `0x89B564` (current), `0x89B568` (depth), `0x89B56C` (capacity) |
+
+`collision_oracle.py` adds an x87 model of the `D3DXMatrixRotationY` thunk
+(`0x4393DC`, stdcall 2 args) and patches the guest descriptor pointers at
+record `+0x14` before each run. The native runner reads the same context
+layout and calls the explicit native replacements (`WallReboundContext`,
+`PcStageViews`, `PcRouteContext`, `PcSoundQueue`, `PcMatrixStack`).
+
+```sh
+# 7. Compare 2,000 deterministic cases (exit code 0 only on zero mismatches).
+python tools/matching/unicorn/compare_wall_response.py \
+  --image unpacked_image.bin --runner collision_runner.exe
+```
+
+| Routine | PC address | Cases | Seed base | Expected output |
+| --- | --- | --- | --- | --- |
+| `pc_find_stage_record` | `0x0044C8D0` | 100 | 8000 | `stagefind: 100 cases, 0 mismatches` |
+| `pc_stage_number` | `0x0044DC50` | 100 | 8100 | `stagenum: 100 cases, 0 mismatches` |
+| `pc_stage_property` | `0x0044C940` | 100 | 8200 | `stageprop: 100 cases, 0 mismatches` |
+| `check_crush_entrapment_length` | `0x005036C0` | 150 | 8300 | `crush: 150 cases, 0 mismatches` |
+| `check_friction_entrapment_length` | `0x00503720` | 150 | 8400 | `frictioncheck: 150 cases, 0 mismatches` |
+| `pc_pack_route` | `0x004503D0` | 100 | 8500 | `pack: 100 cases, 0 mismatches` |
+| `pc_unpack_route` | `0x00450490` | 100 | 8600 | `unpack: 100 cases, 0 mismatches` |
+| `pc_save_route_progress` | `0x00456820` | 150 | 8700 | `saveroute: 150 cases, 0 mismatches` |
+| `pc_set_route_choice` | `0x00451140` | 200 | 8800 | `setchoice: 200 cases, 0 mismatches` |
+| `pc_get_route_choice` | `0x00451350` | 250 | 8900 | `getchoice: 250 cases, 0 mismatches` |
+| `pc_enqueue_sound` | `0x00424940` | 150 | 9000 | `enqueue: 150 cases, 0 mismatches` |
+| `calc_friction_status` | `0x00503BF0` | 200 | 9100 | `frictionstatus: 200 cases, 0 mismatches` |
+| `cw_rebound_status` | `0x00503A20` | 250 | 9200 | `reboundstatus: 250 cases, 0 mismatches` |
+| **Total** | | **2000** | | `total: 2000 cases, 0 mismatches` |
+
+Compared outputs, byte for byte:
+
+- `stagefind`, `stagenum`, `stageprop`, `pack`, `getchoice`: the return value
+  (PC pointer converted to a record index / raw `EAX`) and the full 0x4000-byte
+  context buffer.
+- `unpack`, `saveroute`, `setchoice`, `enqueue`: the full context buffer.
+- `crush`, `frictioncheck`: the return value, event buffer and context buffer.
+- `frictionstatus`, `reboundstatus`: the full 0x1000-byte event, 0x1000-byte
+  work buffer and 0x4000-byte context buffer (including matrix arena and
+  stack state).
+
+Inputs cover stage lookup hits/misses/duplicates/empty counts, entrapment
+table sentinels and boundary positions, route choice values, save-progress
+orderings, sound queue dedup/cursor wrap, zero and non-unit normals, zero
+tangent vectors, NaN-free special angles and the crush/assist/regular heading
+branches. Route indices stay in `0..15` and stage numbers in `0..63` so both
+the PC bytes and the native validation paths stay in their documented domain.
