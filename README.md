@@ -32,8 +32,6 @@ make -C build/host config=debug -j4
 build/host/bin/Debug/control-tests
 ```
 
-The host tests check controls and compile the Coast 2 Coast race fixes without launching the game.
-
 ## Source layout
 
 | Directory | Responsibility |
