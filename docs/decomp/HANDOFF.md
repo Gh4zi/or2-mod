@@ -49,4 +49,10 @@ Create these files alongside this handoff as evidence becomes available.
 
 ## Current handoff
 
-No new functions verified on this branch yet. Start with the road friction input described above.
+Batch 1 (road friction input to tire grip) reviewed against the PC Steam build on 2026-12-26.
+
+- Last reviewed routines: `GetRoadMu` `0x00500B30`, `assMuControl` `0x00518420`, `tire_grip` `0x00500C60` (Lindbergh `GetRoadMu`, `assMuControl`, `CalcTireGrip`), plus the `DrivingControl` `0x00502C90` call order. The road friction input was already implemented in `pc_wheel_dynamics.cpp` / `pc_road_mu.hpp` and matches the PC bytes; no production code changed.
+- Changed paths: `tools/tests/test_wheel_dynamics.cpp`, `docs/decomp/FUNCTION_MAP.md`, `docs/decomp/PROGRESS.md`, `docs/decomp/HANDOFF.md`.
+- Test results: `test_wheel_dynamics` built and passed locally on Windows/MSVC (`139422 checks passed; 4096 synthetic retained known-tail steps`). The Linux Premake suite, `control-tests`, the PC oracle and `mtool.py` byte matching were skipped; reasons are recorded in [PROGRESS.md](PROGRESS.md).
+- Uncertainties: no function is byte matched. The oracle's pinned unpacked Steam EXE (`5,828,096` bytes, `7c4e8ec6…`) was not available; the PC bytes were read from a stub-emulated image (`5,829,632` bytes, `8e564ef6…`). `induce_spin` and the full `DrivingControl` remain `candidate`. `tire_grip` follows the PC NaN-clamp form.
+- Next task: batch 2, drift transitions.
