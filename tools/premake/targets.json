@@ -512,6 +512,7 @@
     },
     "replay_wheels": {"files": ["tools/oracle/replay_wheels.cpp"], "links": ["outrun_driving"]},
     "test_wheel_dynamics": {"links": ["outrun_driving"]},
+    "test_drift_transitions": {"links": ["outrun_driving"]},
     "test_steering": {"links": ["outrun_driving"]},
     "test_driving_r007": {"links": ["outrun_driving"]},
     "test_suspension": {"links": ["outrun_driving"]},

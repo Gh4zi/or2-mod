@@ -146,6 +146,7 @@
   "host_nro_cache_only": {"command": ["bash", "{root}/tools/tests/host_nro_cache_only.sh", "{build}/host_nro", "{assets}"], "timeout": "1800"},
   "switch_renderer_start_loading": {"command": ["test_switch_renderer_r122", "{root}/runtime-data/switch/outrun2006/or2_frontend_preview.bin", "{root}/runtime-data/switch/outrun2006/or2_start_loading_preview.bin"]},
   "wheel_dynamics": {"command": ["test_wheel_dynamics"]},
+  "drift_transitions": {"command": ["test_drift_transitions"]},
   "steering_resistance": {"command": ["test_steering"]},
   "r007_driving_primitives": {"command": ["test_driving_r007"]},
   "suspension_tire_load": {"command": ["test_suspension"]},

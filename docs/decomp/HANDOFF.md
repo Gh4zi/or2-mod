@@ -49,10 +49,12 @@ Create these files alongside this handoff as evidence becomes available.
 
 ## Current handoff
 
-Batch 1 (road friction input to tire grip) reviewed against the PC Steam build on 2026-12-26.
+Batch 2 (drift transitions) reviewed against the PC Steam build on 2026-12-26.
 
-- Last reviewed routines: `GetRoadMu` `0x00500B30`, `assMuControl` `0x00518420`, `tire_grip` `0x00500C60` (Lindbergh `GetRoadMu`, `assMuControl`, `CalcTireGrip`), plus the `DrivingControl` `0x00502C90` call order. The road friction input was already implemented in `pc_wheel_dynamics.cpp` / `pc_road_mu.hpp` and matches the PC bytes; no production code changed.
-- Changed paths: `tools/tests/test_wheel_dynamics.cpp`, `docs/decomp/FUNCTION_MAP.md`, `docs/decomp/PROGRESS.md`, `docs/decomp/HANDOFF.md`.
-- Test results: `test_wheel_dynamics` built and passed locally on Windows/MSVC (`139422 checks passed; 4096 synthetic retained known-tail steps`). The Linux Premake suite, `control-tests`, the PC oracle and `mtool.py` byte matching were skipped; reasons are recorded in [PROGRESS.md](PROGRESS.md).
-- Uncertainties: no function is byte matched. The oracle's pinned unpacked Steam EXE (`5,828,096` bytes, `7c4e8ec6…`) was not available; the PC bytes were read from a stub-emulated image (`5,829,632` bytes, `8e564ef6…`). `induce_spin` and the full `DrivingControl` remain `candidate`. `tire_grip` follows the PC NaN-clamp form.
-- Next task: batch 2, drift transitions.
+- Last reviewed routines: `RearGripCtrl` `0x004A2FA0`, rear-grip curve helper `0x004A3260`, `SlipAngleCtrl` `0x004A3310`, `CorneringCtrl` `0x004A3950` (Lindbergh `RearGripCtrl 0x08062554`, `SlipAngleCtrl 0x0806289C`, `CorneringCtrl 0x080630FA`). All were already implemented in `pc_common_control.cpp` and match the PC bytes; no production code changed.
+- Changed paths: `tools/tests/test_drift_transitions.cpp` (new), `tools/premake/targets.json`, `tools/premake/cases.json`, `docs/decomp/FUNCTION_MAP.md`, `docs/decomp/PROGRESS.md`, `docs/decomp/HANDOFF.md`.
+- Test results: `test_drift_transitions` built and passed locally on Windows/MSVC (`drift transitions: 403 checks passed`). An Unicorn harness running the original PC bytes matched the native functions bit-for-bit over 1,440 synthetic cases (curve 300, `RearGripCtrl` 400, `SlipAngleCtrl` 580, `CorneringCtrl` 160). Linux Premake suite, `control-tests`, the repo PC oracle and `mtool.py` byte matching were skipped; reasons are in [PROGRESS.md](PROGRESS.md).
+- Uncertainties: no function is byte matched. The Lindbergh body comparison for these four routines was not done (symbols only). The Unicorn harness is a local scratch tool; only the derived vectors are committed.
+- Next task: batch 3, collision response.
+
+Previous batch: Batch 1 (road friction input to tire grip) — `GetRoadMu` `0x00500B30`, `assMuControl` `0x00518420`, `tire_grip` `0x00500C60` (Lindbergh `GetRoadMu`, `assMuControl`, `CalcTireGrip`), plus the `DrivingControl` `0x00502C90` call order; tests in `tools/tests/test_wheel_dynamics.cpp` (`139422 checks passed`).
