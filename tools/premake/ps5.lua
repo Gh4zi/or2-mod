@@ -8,6 +8,7 @@ project "OutRun2006-PS5"
         "platforms/ps5/source/setup_display.cpp", "platforms/ps5/source/pack_http.cpp", "src/client/component/input/*.cpp",
         "src/client/component/render/vulkan/*.cpp", "src/client/component/render/d3d9_relay.cpp"
     }
+    defines { "OR2_PS5_PAYLOAD=1" }
     if software then
         removefiles { "src/client/component/render/vulkan/*.cpp", "src/client/component/render/d3d9_relay.cpp" }
         return

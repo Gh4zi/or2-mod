@@ -57,6 +57,7 @@ jobs:
             premake5 --port="$port" gmake2
             test -s "build/$port/Makefile"
           done
+          grep -Fq -- '-DOR2_PS5_PAYLOAD=1' build/ps5/OutRun2006-PS5.make
           premake5 --port=ps5 --software gmake2
           premake5 --os=windows --port=windows vs2022
           premake5 --os=windows --port=xbox vs2022
