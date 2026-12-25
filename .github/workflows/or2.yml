@@ -116,6 +116,7 @@ jobs:
           premake5 --port=linux gmake2
           make -C build/linux config=release -j2
           tar -C build/linux/bin/Release -czf OR2-Mod-Linux.tar.gz OR2-Mod
+          python3 tools/verify_package.py OR2-Mod-Linux.tar.gz
       - uses: actions/upload-artifact@v4
         if: matrix.port == 'linux'
         with:
@@ -137,10 +138,11 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "ndk;27.2.12479018"
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           OR2_BUILD_JOBS=2 premake5 --port=android package
+          python3 tools/verify_package.py work/deliver/android/OR2-Mod-debug.apk
       - uses: actions/upload-artifact@v4
         if: matrix.port == 'android'
         with:
-          name: Android-debug
+          name: OR2-Mod-Android-debug
           path: work/deliver/android/OR2-Mod-debug.apk
           if-no-files-found: error
       - name: Build native PS5 ZIP
@@ -158,6 +160,7 @@ jobs:
             bash tools/setup_ps5_vulkan.sh --dependencies
             bash tools/build_ps5_vulkan.sh
           '
+          python3 tools/verify_package.py work/deliver/ps5/OutRun2006-PS5-vulkan-native.zip
       - uses: actions/upload-artifact@v4
         if: matrix.port == 'ps5'
         with:
@@ -182,6 +185,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd packages
-          for package in ./*; do test -s "$package"; done
+          diff -u <(printf '%s\n' OR2-Mod-Linux.tar.gz OR2-Mod-debug.apk OutRun2006-PS5-vulkan-native.zip | sort) \
+                  <(find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort)
+          for package in ./*; do test -f "$package" && test -s "$package" || exit 1; done
           sha256sum ./* > SHA256SUMS
+          sha256sum --check SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes ./*
