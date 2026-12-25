@@ -53,7 +53,7 @@ elseif port == "ps5" then
     includedirs { media .. "/include", media .. "/include/SDL2" }
     if not software then includedirs { required("OR2_RADV_ROOT") .. "/include" } end
     defines { "OR2_PS5=1", "OR2_X87_FAST=1", "OR2_HAVE_VORBIS=1", "OUTRUN_WITH_FFMPEG=1" }
-    buildoptions { "-ffp-contract=off", "-fno-fast-math", "-ffunction-sections", "-fdata-sections" }
+    buildoptions { "-fexceptions", "-fcxx-exceptions", "-frtti", "-ffp-contract=off", "-fno-fast-math", "-ffunction-sections", "-fdata-sections" }
     if os.getenv("OR2_GAMEPLAY_DIAGNOSTICS") == "ON" then defines { "OR2_GAMEPLAY_DIAGNOSTICS=1" } end
     defines { os.getenv("OR2_ENHANCEMENTS") == "OFF" and "OR2_ENHANCEMENTS=0" or "OR2_ENHANCEMENTS=1" }
     dofile("tools/premake/engine.lua")()

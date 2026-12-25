@@ -47,6 +47,8 @@ jobs:
           CFLAGS=-Wno-error=implicit-function-declaration make -f Bootstrap.mak linux
           echo "$PWD/bin/release" >> "$GITHUB_PATH"
       - name: Check Premake project generation without platform SDKs
+        env:
+          OR2_PROJECT_CHECK: "1"
         run: |
           export DEVKITPRO="$RUNNER_TEMP/devkitpro" OR2_PS4_SDK="$RUNNER_TEMP/orbis"
           export OR2_PS4_PORTS="$RUNNER_TEMP/ports" OR2_VITA_FFMPEG="$RUNNER_TEMP/ffmpeg"

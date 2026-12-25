@@ -5,6 +5,7 @@ return function(port, out)
     local src = "platforms/" .. (android and "linux" or port) .. "/source"
     local gen = out .. "/generated"
     local function generate(command)
+        if os.getenv("OR2_PROJECT_CHECK") == "1" then return end
         if not os.isdir(gen) then os.mkdir(gen) end
         local result = os.execute(command)
         assert(result == true or result == 0, "Shader generation failed: " .. command)
