@@ -261,6 +261,9 @@
     "test_d3dx_cpu_profiles": {"links": ["outrun_driving"]},
     "test_d3dx_reference": {"options": ["-ffp-contract=off", "-fno-fast-math"]},
     "test_gpu_free_ranges": {},
+    "test_cpu_attribution_render": {"runtime": true},
+    "test_render_capture_jpeg": {"files": ["tools/tests/test_render_capture_jpeg.cpp", "src/client/game/platform/render_capture_jpeg.cpp"], "links": ["outrun_native_runtime", "jpeg"], "optional": "OR2_TEST_JPEG"},
+    "test_title_movie": {"files": ["tools/tests/test_title_movie.cpp", "src/common/system/title_movie.cpp"], "defines": ["OUTRUN_WITH_FFMPEG"], "links": ["avformat", "avcodec", "swscale", "swresample", "avutil"], "optional": "OR2_TEST_RETAIL_MOVIE"},
     "test_render_capture": {"runtime": true},
     "test_environment_blend": {"links": ["outrun_driving"]},
     "outrun_native_runtime": {
@@ -603,6 +606,18 @@
     "test_display_aspect": {"runtime": true},
     "test_camera_interpolation": {"runtime": true},
     "test_d3d9_relay": {"files": ["tools/tests/test_d3d9_relay.cpp", "src/client/component/render/d3d9_relay.cpp"], "links": ["outrun_native_runtime", "pthread"]},
+    "test_gameplay_wireframe": {"runtime": true},
+    "test_static_material_control": {"runtime": true},
+    "test_static_material_control_cpu": {"runtime": true},
+    "test_static_material_control_scene": {"runtime": true},
+    "test_identity_world_visibility_cpu": {"runtime": true},
+    "test_flat_node_preparation": {"runtime": true},
+    "test_flat_node_preparation_cpu": {"runtime": true},
+    "test_prepared_recipe_transport": {"runtime": true, "files": ["tools/tests/test_prepared_recipe_transport.cpp", "src/client/component/render/d3d9_relay.cpp"]},
+    "test_prepared_recipe_cpu": {"runtime": true, "files": ["tools/tests/test_prepared_recipe_cpu.cpp", "src/client/component/render/d3d9_relay.cpp"]},
+    "test_switch_prepared_recipe_transport": {"runtime": true, "includes": ["platforms/switch/source", "tools/tests/support/switch_relay_owner_stub", "src/client/loader/runtime"], "files": ["tools/tests/test_switch_prepared_recipe_transport.cpp", "platforms/switch/source/switch_d3d9_relay.cpp"], "defines": ["__SWITCH__", "OUTRUN_SWITCH_STUB", "OR2_SWITCH_RELAY_TEST_BACKEND=\"switch_relay_test_backend.hpp\""]},
+    "test_switch_native_course_transport": {"runtime": true, "includes": ["platforms/switch/source", "tools/tests/support/switch_relay_owner_stub", "src/client/loader/runtime"], "files": ["tools/tests/test_switch_native_course_transport.cpp", "platforms/switch/source/switch_d3d9_relay.cpp"], "defines": ["__SWITCH__", "OUTRUN_SWITCH_STUB", "OR2_SWITCH_RELAY_TEST_BACKEND=\"switch_relay_test_backend.hpp\""]},
+    "test_switch_native_course_replay": {"runtime": true, "includes": ["platforms/switch/source"]},
     "test_surface_batch_transport": {"files": ["tools/tests/test_surface_batch_transport.cpp", "src/client/component/render/d3d9_relay.cpp"], "links": ["outrun_native_runtime", "pthread"]},
     "test_switch_relay_index_lifecycle": {
       "files": [

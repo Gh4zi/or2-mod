@@ -9,6 +9,9 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'tools/premake'
+INPUTS = ('OR2_EXE', 'OR2_PC_ASSET_ROOT', 'OR2_ARCADE_ASSET_ROOT', 'OR2_XBOX_ASSET_ROOT',
+          'OR2_ARCADE_ELF', 'OR2_HEADLIGHT_ORACLE', 'OR2_RETAIL_TITLE')
+OPTIONS = ('OR2_TEST_JPEG', 'OR2_TEST_RETAIL_MOVIE', 'OR2_GAMEPLAY_DIAGNOSTICS')
 
 
 def projects():
@@ -21,11 +24,12 @@ def cases():
 
 def configure(build, settings):
     build.mkdir(parents=True, exist_ok=True)
-    config = {key: os.environ.get(key, default) for key, default in (
-        ('OR2_ENHANCEMENTS', 'ON'), ('OR2_X87_FAST', 'OFF'),
-        ('OR2_EXE', ''), ('OR2_PC_ASSET_ROOT', ''))}
+    defaults = dict.fromkeys(INPUTS, '')
+    defaults.update(dict.fromkeys(OPTIONS, 'OFF'))
+    defaults.update(OR2_ENHANCEMENTS='ON', OR2_X87_FAST='OFF')
+    config = {key: os.environ.get(key, value) for key, value in defaults.items()}
     config.update(settings)
-    for key in ('OR2_EXE', 'OR2_PC_ASSET_ROOT'):
+    for key in INPUTS:
         if config[key]:
             config[key] = str(Path(config[key]).resolve())
     subprocess.run(['premake5', '--suite', 'gmake2'], cwd=ROOT, check=True,
@@ -38,6 +42,7 @@ def run(build, names, output):
     env = {**os.environ, **config}
     values = dict(root=ROOT, build=build, python=sys.executable, cxx=env.get('CXX', 'c++'),
                   assets=config['OR2_PC_ASSET_ROOT'], exe=config['OR2_EXE'])
+    values.update({key: config.get(key, '') for key in INPUTS})
     registry = cases()
     targets = projects()
     report = ET.Element('testsuite', name='OR2')
@@ -47,6 +52,15 @@ def run(build, names, output):
         case = ET.SubElement(report, 'testcase', name=name)
         if ('{assets}' in str(spec) and not values['assets']) or ('{exe}' in str(spec) and not values['exe']):
             ET.SubElement(case, 'skipped', message='Missing game files')
+            continue
+        missing = [key for key in INPUTS if '{' + key + '}' in str(spec) and not values[key]]
+        option = targets.get(spec['command'][0], {}).get('optional')
+        if option and config.get(option) != 'ON':
+            missing.append(option + '=ON')
+        if 'fixture' in spec and not Path(spec['fixture'].format_map(values)).is_file():
+            missing.append(spec['fixture'])
+        if missing:
+            ET.SubElement(case, 'skipped', message='Requires ' + ', '.join(missing))
             continue
         cmd = [arg.format_map(values) for arg in spec['command']]
         if cmd[0] in targets:

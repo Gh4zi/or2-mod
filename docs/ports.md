@@ -245,13 +245,49 @@ Run Premake from the repository root after setting up the target SDK.
 
 Build Linux with `make -C build/linux config=release`. On Windows, open the generated solution and select Release. For the Xbox desktop test client use `premake5 --port=xbox vs2022`. The PS5 software diagnostic uses `premake5 --port=ps5 --software package`.
 
+### Build verification
+
+The [baseline push](https://github.com/Gh4zi/OR2-Mod/actions/runs/51862002456) predates the release filter fix. Device testing and tag publication are separate from these checks.
+
+| Target | Command and evidence | Open checks |
+| --- | --- | --- |
+| Host | `premake5 gmake2`, Debug control and nine workflow regression cases passed in WSL | Extended suite requires owned inputs |
+| Linux | `premake5 --port=linux gmake2`, Release [archive](https://github.com/Gh4zi/OR2-Mod/actions/runs/51862002456/artifacts/17879331177) | Optional FSR and DLSS parity |
+| Android | `premake5 --port=android package`, [debug APK](https://github.com/Gh4zi/OR2-Mod/actions/runs/51862002456/artifacts/17880065031) | ARM64 device |
+| PS5 | `bash tools/build_ps5_vulkan.sh`, [native ZIP from run 29](https://github.com/Gh4zi/OR2-Mod/actions/runs/51852738142/artifacts/17876109050) | Software ELF, FSR and console |
+| Windows and Xbox | `python deps/msvc.py windows` passed with VS2022 ClangCL. Windows FXAA passed | Full clients and Xbox UWP package |
+| macOS | `sh platforms/mac/tools/build-dependencies.sh` uses pinned static packages | Apple Silicon, Metal, app signing |
+| PS4 and Switch | `premake5 --port=ps4 package` or `--port=switch package` | Native packaging and hardware validation |
+| Vita | `premake5 --vita-tests --platform-tests=video_settings_check gmake2` passed 16 checks after compiling and running below | Full overlay fails at `pc_glare.cpp.patch` |
+
+Run `make -C build/vita-tests config=release -j2` and then
+`build/vita-tests/video_settings_check build/vita-tests/scratch`. Omit the selector
+to generate all Vita checks, including those that require the patched sources.
+
+Run `python3 tools/check_build_system.py` from the repository root. Twelve legacy
+recipes remain for comparison until native build and feature parity is proven.
+The PS4 SDK linker script is a required input. The guard rejects new project
+files and build-script calls. The Linux registry covers 358 of the 359 expanded
+root test names. The remaining Windows FXAA comparison runs separately with
+`premake5 --port=windows --platform-tests=fxaa vs2022` and
+`msbuild build/windows-tests/OR2-Mod.sln /p:Configuration=Release`, then
+`build/windows-tests/bin/Release/test_fxaa_gpu.exe`.
+
 ### Extended Linux regression suite
 
     export OR2_EXE="/path/to/OR2006C2C.EXE"
     export OR2_PC_ASSET_ROOT="/path/to/game"
-    python3 tools/suite.py configure build/tests
+    OR2_GAMEPLAY_DIAGNOSTICS=ON python3 tools/suite.py configure build/tests
     make -C build/tests config=release -j4
     python3 tools/suite.py run build/tests
+
+Use a fresh directory when changing diagnostics. Wireframe, CPU attribution
+and prepared transport checks exercise diagnostic isolation. For optional media
+tests set `OR2_TEST_JPEG=ON` with libjpeg-turbo or `OR2_TEST_RETAIL_MOVIE=ON`
+with FFmpeg and `OR2_RETAIL_TITLE` pointing to the owned title movie before
+configuration. Set `OR2_ARCADE_ASSET_ROOT`, `OR2_XBOX_ASSET_ROOT`, `OR2_ARCADE_ELF`
+and `OR2_HEADLIGHT_ORACLE` for the corresponding optional data checks.
+The ARM64 x87 test requires `g++-aarch64-linux-gnu` and `qemu-user`.
 
 For a quick check, build the `test_control` target and pass `reconstructed_control` after the build directory in the run command. The runner writes `results.xml` and marks cases with missing asset arguments as skipped. Original-code comparison tests require the unpacked executable and Linux x86-64.
 

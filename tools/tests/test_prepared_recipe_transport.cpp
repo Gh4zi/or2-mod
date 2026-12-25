@@ -9,11 +9,20 @@
 #include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
+#ifdef _WIN32
 #include <malloc.h>
+#endif
 #include <mutex>
 #include <new>
 #include <stdexcept>
 namespace allocation_proof {
+void aligned_free(void* p)noexcept{
+#ifdef _WIN32
+    _aligned_free(p);
+#else
+    std::free(p);
+#endif
+}
 thread_local bool forbidden{};
 std::atomic<unsigned> rejected{};
 void check(){if(forbidden){++rejected;throw std::bad_alloc();}}
@@ -24,12 +33,21 @@ void operator delete(void* p)noexcept{std::free(p);}
 void operator delete[](void* p)noexcept{std::free(p);}
 void operator delete(void* p,std::size_t)noexcept{std::free(p);}
 void operator delete[](void* p,std::size_t)noexcept{std::free(p);}
-void* operator new(std::size_t bytes,std::align_val_t alignment){allocation_proof::check();if(void* p=_aligned_malloc(bytes?bytes:1,std::size_t(alignment)))return p;throw std::bad_alloc();}
+void* operator new(std::size_t bytes,std::align_val_t alignment){
+    allocation_proof::check();
+#ifdef _WIN32
+    if(void* p=_aligned_malloc(bytes?bytes:1,std::size_t(alignment)))return p;
+#else
+    void* p=nullptr;
+    if(posix_memalign(&p,std::size_t(alignment),bytes?bytes:1)==0)return p;
+#endif
+    throw std::bad_alloc();
+}
 void* operator new[](std::size_t bytes,std::align_val_t alignment){return ::operator new(bytes,alignment);}
-void operator delete(void* p,std::align_val_t)noexcept{_aligned_free(p);}
-void operator delete[](void* p,std::align_val_t)noexcept{_aligned_free(p);}
-void operator delete(void* p,std::size_t,std::align_val_t)noexcept{_aligned_free(p);}
-void operator delete[](void* p,std::size_t,std::align_val_t)noexcept{_aligned_free(p);}
+void operator delete(void* p,std::align_val_t)noexcept{allocation_proof::aligned_free(p);}
+void operator delete[](void* p,std::align_val_t)noexcept{allocation_proof::aligned_free(p);}
+void operator delete(void* p,std::size_t,std::align_val_t)noexcept{allocation_proof::aligned_free(p);}
+void operator delete[](void* p,std::size_t,std::align_val_t)noexcept{allocation_proof::aligned_free(p);}
 using namespace outrun::platform;
 using namespace outrun::render;
 namespace {

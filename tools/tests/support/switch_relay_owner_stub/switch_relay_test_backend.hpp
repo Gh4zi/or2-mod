@@ -4,6 +4,8 @@
 #include "platform/pc_soft_d3d9.hpp"
 #include "platform/pc_surface_index_validation_cache.hpp"
 #include "switch_native_course.hpp"
+#include "switch_native_pass_write_guard.hpp"
+struct DkImage;
 #include <map>
 #include <vector>
 namespace outrun::switch_runtime {
@@ -12,6 +14,20 @@ inline std::atomic<bool> g_bloom_fusion_frame{false};   // (switch_d3d9.hpp: the
 inline std::atomic<std::uint64_t> g_pc_device_worker_ticks{};
 class SwitchD3D9Device:public platform::PcSoftD3D9Device {
 public:
+    // This software fixture has no GPU query pool, native pass holder or reflection images.
+    SwitchNativePassWriteGuard write_guard;
+    using Predicate=SwitchNativePassWriteGuard::Predicate;
+    void native_pass_set_source_write_guard(void* ctx,Predicate ready,Predicate known)noexcept{
+        write_guard.attach(ctx,ready,known);
+    }
+    void native_pass_clear_source_write_guard(void* ctx)noexcept{write_guard.detach(ctx);}
+    bool native_pass_source_write_known()const noexcept{return write_guard.known();}
+    void native_pass_source_writes_closed()noexcept{}
+    bool native_pass_buffer_will_change(std::uint32_t)noexcept{return false;}
+    bool native_query_namespace_empty()const noexcept{return true;}
+    bool requires_native_renderer()const noexcept{return false;}
+    std::array<std::uint32_t,2> retain_reflection_images(const DkImage&,const DkImage&,
+            std::uint32_t,std::shared_ptr<const void>){return {};}
     SwitchD3D9Device():PcSoftD3D9Device(8,8){}
     std::uint32_t next_handle()const{return handles_.load()+1u;}
     static bool prepare_texture_file(const platform::PcTextureFileRequest&,platform::PcDdsTexture&,std::string&){return false;}

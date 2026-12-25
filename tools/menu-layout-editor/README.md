@@ -1,6 +1,6 @@
 # In-race menu layout editor
 
-Open `work/Menu-Layout-Editor.cmd`. The workbench opens in your browser and runs entirely on localhost. Python 3 with Pillow and the `menu_layout_preview` CMake target are required. It uses your own retail data; generated textures and previews remain under `work/menu-layout-editor/`.
+Open `work/Menu-Layout-Editor.cmd`. The workbench opens in your browser and runs entirely on localhost. Python 3 with Pillow and the `menu_layout_preview` Premake target are required. It uses your own retail data; generated textures and previews remain under `work/menu-layout-editor/`.
 
 The preview uses the game's native window, font, animated row, arrow and slider renderers, with the project's custom controller artwork. Platform proposals read option values and units from the shared game menu model; the output refresh field controls display-dependent choices. Renderer profiles describe capabilities without probing console hardware. Configuration entries are rebinding actions and show no invented controller assignments. The separate Menu lettering editor covers annotated frontend sprite text.
 
@@ -72,11 +72,12 @@ The current baseline follows the user's saved PS5 organization, labels and geome
 
 ## Building and paths
 
-From a configured enhancement-enabled desktop CMake build:
+From the repository root on Linux:
 
 ```sh
-cmake --build work/arcade-report/lasv-dev-build --config Release --target menu_layout_preview
-python tools/menu-layout-editor/server.py
+python3 tools/suite.py configure build/tests
+make -C build/tests config=release menu_layout_preview
+python3 tools/menu-layout-editor/server.py --preview-exe "$PWD/build/tests/menu_layout_preview"
 ```
 
 The server accepts `--data`, `--exe-data`, `--preview-exe` and `--port` overrides for another checkout or owned data location. Defaults resolve relative to the repository. The native preview is an offline utility; it does not start, control or replace the game executable.
