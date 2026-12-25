@@ -5,7 +5,7 @@ Every code section of every library member becomes a byte pattern with its
 relocation fields as wildcards. A hit is only accepted when the symbols it
 defines and references agree with the addresses already established by other
 hits (large unique hits seed the table), so short look-alike stubs cannot be
-mistaken for one another. Writes matching/lib_matches.csv
+mistaken for one another. Writes tools/matching/data/lib_matches.csv
 (va,size,library,member,symbol).
 """
 import argparse, os, re, struct, sys

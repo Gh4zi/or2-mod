@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Mark a function as a parked attempt: `// NONMATCHING: reason` above it.
 
-usage: park.py FUN_xxxxxx "reason"   (searches every source under matching/src)
+usage: park.py FUN_xxxxxx "reason"   (searches every source under tools/matching/data/src)
 """
 import os, re, sys
 

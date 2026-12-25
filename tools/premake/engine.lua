@@ -1,6 +1,8 @@
-return function()
-project "outrun_ps5_engine"
-    kind "StaticLib"
+return function(inline)
+    if not inline then
+        project "outrun_ps5_engine"
+        kind "StaticLib"
+    end
     files {
         "src/driving/*.cpp", "src/platform/*.cpp", "src/system/*.cpp", "src/runtime/*.cpp",
         "src/asset_views.cpp", "src/pc_pmt.cpp", "src/ports/pecompact_memory.cpp",

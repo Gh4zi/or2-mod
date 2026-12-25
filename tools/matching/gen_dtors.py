@@ -7,7 +7,7 @@ Shapes handled:
 
 Classes are named after their vtable (C_5c1868). The script also records the
 decorated names it relies on (destructor, vtable, scalar deleting destructor)
-in matching/symbols_dtors.csv, which mtool.py reads with symbols.csv.
+in tools/matching/data/symbols_dtors.csv, which mtool.py reads with symbols.csv.
 """
 import os, re, sys
 

@@ -312,7 +312,11 @@ int or2_linux_main(int argc,char** argv){
     outrun::linux_runtime::pack_http_install();   // DOWNLOAD PACK (enhancements/pack_download.hpp)
     outrun::enhancements::arcade_set_worker_setup([]{(void)setpriority(PRIO_PROCESS,0,19);
         // the last CPU only, when there are spare ones (the game and render threads are not pinned)
-        const long n=sysconf(_SC_NPROCESSORS_ONLN);if(n>2){cpu_set_t set;CPU_ZERO(&set);CPU_SET(int(n-1),&set);(void)pthread_setaffinity_np(pthread_self(),sizeof set,&set);}});
+#if !defined(__ANDROID__)
+        const long n=sysconf(_SC_NPROCESSORS_ONLN);
+        if(n>2){cpu_set_t set;CPU_ZERO(&set);CPU_SET(int(n-1),&set);(void)pthread_setaffinity_np(pthread_self(),sizeof set,&set);}
+#endif
+    });
     bool render_profile=false;
     rt::GameHost diag{};
     LinuxAudioOutput audio;

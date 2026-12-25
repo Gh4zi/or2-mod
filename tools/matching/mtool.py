@@ -4,7 +4,7 @@
 The game code was built with Visual C++ .NET 2003 (13.10.3077) using whole
 program optimisation (/GL + /LTCG), so a single function cannot be judged in
 isolation: callees decide calling conventions and inlining. This tool builds
-every source under matching/src together, exactly like the original link,
+every source under tools/matching/data/src together, exactly like the original link,
 into a throw-away DLL, then compares each function of that DLL with the
 original EXE, instruction by instruction, with relocations resolved through
 the symbol map instead of being blindly masked.
@@ -14,7 +14,7 @@ Commands:
   diff [names...]        build, then compare (all mapped functions by default)
   show NAME              side-by-side listing of one function
   report                 progress counts (functions and bytes matched)
-  import-functions CSV   refresh matching/functions.csv from a function table
+  import-functions CSV   refresh tools/matching/data/functions.csv from a function table
 
 Environment:
   OR2_EXE      path of the unpacked Steam EXE (reference bytes, never copied)
@@ -28,7 +28,7 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 import coff  # noqa: E402
 
-MDIR = os.path.join(ROOT, 'matching')
+MDIR = os.path.join(HERE, 'data')
 WORK = os.path.join(ROOT, 'work', 'matching')
 BUILD = os.path.join(WORK, 'build')
 
@@ -159,7 +159,7 @@ class PE:
 # ------------------------------------------------------------ symbol tables
 
 def load_symbols():
-    """matching/symbols*.csv: va,name (decorated names as they appear in objs)."""
+    """tools/matching/data/symbols*.csv: va,name (decorated names as they appear in objs)."""
     m = {}
     for p in sorted(glob.glob(os.path.join(MDIR, 'symbols*.csv'))):
         with open(p, newline='') as f:
@@ -349,7 +349,7 @@ def build(verbose=False, defines=(), bdir=None):
 
 
 def unaliased_globals():
-    """matching/globals_unaliased.txt: globals the original optimiser treated as never
+    """tools/matching/data/globals_unaliased.txt: globals the original optimiser treated as never
     address-taken (it keeps them in registers across calls and stores). All other
     globals get address-taken definitions."""
     # OR2_UNALIASED_FILE: experiment with another list without touching the shared one

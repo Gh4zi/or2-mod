@@ -121,8 +121,14 @@ bool writable(const std::string& folder){
     std::FILE* f=std::fopen(probe.c_str(),"wb");if(!f)return false;std::fclose(f);std::remove(probe.c_str());return true;
 }
 std::string executable_folder(){
+#if defined(__ANDROID__)
+    const char* path=SDL_AndroidGetExternalStoragePath();
+    if(!path || !*path)throw std::runtime_error(SDL_GetError());
+    return path;
+#else
     std::error_code ec;const auto path=std::filesystem::read_symlink("/proc/self/exe",ec);
     return ec?std::string():path.parent_path().string();
+#endif
 }
 }
 bool application_initialize(std::string& error){

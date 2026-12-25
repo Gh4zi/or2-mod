@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Write C++ for the one-instruction game functions (getters, constant returns,
-empty bodies, tail calls into library code) into matching/src/game/trivial.cpp.
+empty bodies, tail calls into library code) into tools/matching/data/src/game/trivial.cpp.
 
 Only exact, unambiguous shapes are generated; everything else is left for
 hand decompilation. Run `mtool.py diff` afterwards: the generated code is only

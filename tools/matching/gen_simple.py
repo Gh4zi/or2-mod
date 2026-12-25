@@ -6,8 +6,8 @@
   push esi; mov esi,ecx; call DTOR; ...   -> scalar deleting destructor
   push esi; mov esi,ecx; call BASE; vtable; one field -> derived constructor
 
-into matching/src/game/getters.cpp and matching/src/game/deleting_dtors.cpp
-(symbols for the generated classes go to matching/symbols_simple.csv).
+into tools/matching/data/src/game/getters.cpp and tools/matching/data/src/game/deleting_dtors.cpp
+(symbols for the generated classes go to tools/matching/data/symbols_simple.csv).
 Run `mtool.py diff` afterwards and drop what does not match.
 """
 import os, re, sys

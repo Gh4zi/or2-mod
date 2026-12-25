@@ -208,11 +208,11 @@ The option keys are listed in `src/enhancements/tweaks.cpp`.
 | `src/render` | Direct3D 9 relay and the shared Vulkan, Direct3D 12 and Direct3D 11 renderers (Windows, Linux, PS5, Xbox) |
 | `src/enhancements` | port additions kept apart from the reconstructed game: extra Options > Settings rows (aspect ratio, resolution, anti-aliasing, frame rate), vibration, arcade textures; each platform lists what it supports (`enhancements_*.cpp` in its `source/`) |
 | `assets/enhancements/buttons/custom` | project-made controller button artwork; the only bundled enhancement images |
-| `matching/` | matching decompilation: sources the original compiler turns back into the game's exact bytes (see its `README.md`) |
+| `tools/matching/data/` | matching decompilation: sources the original compiler turns back into the game's exact bytes (see its `README.md`) |
 | `platforms/` | One directory per platform |
 | `tests/` | unit and regression tests (CTest) |
 | `tools/` | EXE image tools, leak check, x86 translator, decompilation tracking, generators, build and package scripts |
-| `images/` | screenshots |
+| `docs/images/` | screenshots |
 
 Each platform folder has `source/` (platform code), `tests/`, `tools/`,
 `third_party/` where needed, its build file and a `README.md` on how to
