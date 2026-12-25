@@ -1,0 +1,50 @@
+name: OR2-Mod
+on:
+  workflow_dispatch:
+    inputs:
+      ps5:
+        description: Build the experimental PS5 Vulkan ZIP after host checks
+        required: true
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build Premake 5
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y uuid-dev
+          git clone --depth 1 --branch v5.0.0-beta2 https://github.com/premake/premake-core "$RUNNER_TEMP/premake"
+          cd "$RUNNER_TEMP/premake"
+          test "$(git rev-parse HEAD)" = a96fe76fe35d23307420af3f6afca1295eda46ab
+          CFLAGS=-Wno-error=implicit-function-declaration make -f Bootstrap.mak linux
+          echo "$PWD/bin/release" >> "$GITHUB_PATH"
+      - name: Compile race code and run host checks
+        run: |
+          premake5 gmake2
+          make -C build/host config=debug -j2
+          build/host/bin/Debug/control-tests
+      - name: Build native PS5 ZIP
+        if: inputs.ps5
+        run: |
+          docker run --rm -v "$(command -v premake5):/usr/local/bin/premake5:ro" -v "$PWD:/repo" -w /repo ubuntu:26.04 bash -ec '
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-get install -y git ca-certificates
+            bash tools/setup_ps5_sdk.sh --dependencies
+            bash tools/setup_ps5_vulkan.sh --dependencies
+            bash tools/build_ps5_vulkan.sh
+          '
+      - uses: actions/upload-artifact@v4
+        if: inputs.ps5
+        with:
+          name: OR2-Mod-PS5
+          path: work/deliver/ps5/OutRun2006-PS5-vulkan-native.zip
+          if-no-files-found: error
