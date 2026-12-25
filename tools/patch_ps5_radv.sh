@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Applies ps5/third_party/radv-patches to the RADV source that
+# Applies platforms/ps5/third_party/radv-patches to the RADV source that
 # tools/setup_ps5_vulkan.sh built, rebuilds the archive and records the
 # patches in its PROVENANCE.txt. Patches already applied are skipped.
 set -euo pipefail
@@ -13,7 +13,7 @@ install="$driver/.deps/native/radv-release"
 ninja=${NINJA:-$(command -v ninja || echo "$HOME/.local/bin/ninja")}
 export PATH="$driver/.deps/work/radv-clc-bin:$PATH"
 changed=0
-for patch in "$root"/ps5/third_party/radv-patches/*.patch;do
+for patch in "$root"/platforms/ps5/third_party/radv-patches/*.patch;do
     if patch -d "$source_tree" -p1 -R --dry-run -s -f < "$patch" > /dev/null 2>&1;then continue;fi
     patch -d "$source_tree" -p1 -s < "$patch"
     printf 'patch: %s\n' "$(basename "$patch")" >> "$install/PROVENANCE.txt"

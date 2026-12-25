@@ -4,9 +4,9 @@ import argparse
 import hashlib
 
 ROOT = Path(__file__).resolve().parents[1]
-UPSTREAM = ROOT / "switch/shaders/third_party/Fxaa3_11.h"
+UPSTREAM = ROOT / "platforms/switch/shaders/third_party/Fxaa3_11.h"
 UPSTREAM_SHA256 = "4834fada78774fc55726adeb717c53ca7324b66820df08ef773515cafb148aef"
-TARGET = ROOT / "switch/shaders/fxaa_console_fsh.glsl"
+TARGET = ROOT / "platforms/switch/shaders/fxaa_console_fsh.glsl"
 
 
 def console_source(oracle=False):

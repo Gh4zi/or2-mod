@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(OutRunSwitch_r155 LANGUAGES CXX)
+project(OR2-Mod LANGUAGES CXX)
 
 # One portable in-memory decoder for Switch, Mac, PS5, Xbox, Windows, Linux and host tools.
 set(OR2_PECOMPACT_SOURCE src/ports/pecompact_memory.cpp)
@@ -68,7 +68,7 @@ set(OR2_PC_EXECUTABLE "${OR2_DEFAULT_PC_EXE}" CACHE FILEPATH "Owned PC executabl
 set(OR2_XBOX_ASSET_ROOT "" CACHE PATH "Optional owned game folder holding xbox/data2.cvm for bonus-course tests")
 set(OR2_GENERATED_ASSET_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/runtime-data/switch/outrun2006" CACHE PATH "External generated test packs")
 # The runtime contexts live on the game thread's stack: the Windows game links a 16 MB stack
-# (windows/CMakeLists.txt), the tests get the same instead of the 1 MB Windows default.
+# (platforms/windows/CMakeLists.txt), the tests get the same instead of the 1 MB Windows default.
 if(WIN32)
     add_link_options($<$<LINK_LANGUAGE:CXX>:/STACK:16777216>)
 endif()
@@ -561,7 +561,7 @@ add_executable(test_switch_sampler_key tests/test_switch_sampler_key.cpp)
 target_compile_features(test_switch_sampler_key PRIVATE cxx_std_17)
 add_test(NAME switch_sampler_key COMMAND test_switch_sampler_key)
 add_executable(test_switch_up_viewport tests/test_switch_up_viewport.cpp)
-target_include_directories(test_switch_up_viewport PRIVATE switch/source)
+target_include_directories(test_switch_up_viewport PRIVATE platforms/switch/source)
 target_compile_features(test_switch_up_viewport PRIVATE cxx_std_17)
 add_test(NAME switch_up_viewport COMMAND test_switch_up_viewport)
 add_executable(test_surface_batch_family tests/test_surface_batch_family.cpp)
@@ -702,10 +702,10 @@ target_link_libraries(test_frontend_profiles PRIVATE outrun_native_runtime)
 add_test(NAME frontend_profiles COMMAND test_frontend_profiles)
 
 if(NOT MSVC)
-  add_executable(test_switch_audio tests/test_switch_audio.cpp switch/source/switch_audio.cpp)
+  add_executable(test_switch_audio tests/test_switch_audio.cpp platforms/switch/source/switch_audio.cpp)
   target_link_libraries(test_switch_audio PRIVATE outrun_native_runtime)
   target_compile_definitions(test_switch_audio PRIVATE OR2_AUDIO_DEVICE_TEST)
-  target_include_directories(test_switch_audio PRIVATE tests/support/audio_stub switch/source)
+  target_include_directories(test_switch_audio PRIVATE tests/support/audio_stub platforms/switch/source)
   target_compile_features(test_switch_audio PRIVATE cxx_std_17)
   add_test(NAME switch_audio_queue COMMAND test_switch_audio
     "${OR2_PC_ASSET_ROOT}/Sound/MENU.pak")
@@ -796,9 +796,9 @@ add_test(NAME switch_vehicle_pose_filter COMMAND test_vehicle_pose_filter)
 
 # r096: compile and execute the __SWITCH__ branch against a tiny libnx API stub.
 # This is a syntax/API-shape gate only; a real NRO still requires devkitA64/libnx.
-add_executable(test_switch_platform_stub tests/test_switch_platform_stub.cpp src/platform/runtime_platform.cpp switch/source/switch_clock.cpp)
+add_executable(test_switch_platform_stub tests/test_switch_platform_stub.cpp src/platform/runtime_platform.cpp platforms/switch/source/switch_clock.cpp)
 target_compile_definitions(test_switch_platform_stub PRIVATE __SWITCH__)
-target_include_directories(test_switch_platform_stub PRIVATE src switch/source tests/support/switch_stub)
+target_include_directories(test_switch_platform_stub PRIVATE src platforms/switch/source tests/support/switch_stub)
 target_compile_features(test_switch_platform_stub PRIVATE cxx_std_17)
 if(MSVC)
   target_compile_options(test_switch_platform_stub PRIVATE /W4)
@@ -814,7 +814,7 @@ add_test(NAME switch_platform_compile_contract COMMAND test_switch_platform_stub
 # The Switch entry checks and host_nro use libnx BSD sockets, POSIX headers and the Linux
 # system Vorbis: Linux host only (the Windows port has its own entry and tests).
 if(NOT WIN32)
-add_library(test_switch_entry_compile OBJECT switch/source/main.cpp)
+add_library(test_switch_entry_compile OBJECT platforms/switch/source/main.cpp)
 target_compile_definitions(test_switch_entry_compile PRIVATE __SWITCH__)
 target_include_directories(test_switch_entry_compile PRIVATE src tests/support/switch_stub)
 target_compile_features(test_switch_entry_compile PRIVATE cxx_std_17)
@@ -867,9 +867,9 @@ add_executable(test_switch_entry_link
   src/platform/music_load_queue.cpp
   src/platform/pc_sound.cpp
   src/platform/frontend_text.cpp src/platform/frontend_glyph_render.cpp src/platform/frontend_images.cpp
-  switch/source/main.cpp switch/source/switch_clock.cpp switch/source/switch_network.cpp switch/source/switch_async_log.cpp
-  switch/source/switch_audio.cpp
-  switch/source/switch_renderer.cpp
+  platforms/switch/source/main.cpp platforms/switch/source/switch_clock.cpp platforms/switch/source/switch_network.cpp platforms/switch/source/switch_async_log.cpp
+  platforms/switch/source/switch_audio.cpp
+  platforms/switch/source/switch_renderer.cpp
   src/platform/native_runtime.cpp
   src/platform/xbox_course_slot.cpp
   src/platform/native_car_select.cpp
@@ -905,7 +905,7 @@ target_sources(test_switch_entry_link PRIVATE src/platform/race_end_modes.cpp sr
 target_sources(test_switch_entry_link PRIVATE src/platform/native_race_effects.cpp src/platform/race_scene_effects.cpp src/platform/race_particles.cpp src/platform/race_particles_data.cpp src/platform/race_particles_init.cpp src/platform/race_particles_cars.cpp src/platform/race_particles_effects.cpp src/platform/race_particles_draw.cpp) # scn-efc
 target_sources(test_switch_entry_link PRIVATE src/platform/race_manager_runtime.cpp) # race manager (event 359) binding
 target_sources(test_switch_entry_link PRIVATE src/platform/frontend_title_widgets.cpp src/platform/frontend_list.cpp src/platform/frontend_window.cpp)
-target_sources(test_switch_entry_link PRIVATE src/enhancements/video.cpp src/enhancements/settings_rows.cpp src/enhancements/menu_runtime.cpp src/enhancements/gpu_backend.cpp src/enhancements/frame_rate.cpp src/enhancements/hud_widescreen.cpp src/enhancements/performance_overlay.cpp src/enhancements/gameplay_debug_overlay.cpp src/enhancements/language.cpp src/enhancements/boot_logos.cpp src/enhancements/tweaks.cpp src/enhancements/vibration.cpp src/enhancements/vibration_calc.cpp src/enhancements/hud_toggle.cpp src/enhancements/cd_switcher.cpp src/enhancements/button_icons.cpp src/enhancements/enhancements_menu.cpp src/enhancements/view_editor.cpp src/enhancements/pad_layout.cpp src/enhancements/ui_text.cpp src/enhancements/node_lists.cpp src/enhancements/draw_distance.cpp src/enhancements/sky_glow.cpp src/enhancements/texture_packs.cpp src/enhancements/pack_download.cpp src/enhancements/pack_http_client.cpp src/enhancements/arcade_models.cpp src/enhancements/xbox_stages.cpp src/enhancements/music_wav.cpp src/enhancements/music_flac.cpp src/enhancements/online_extras.cpp switch/source/enhancements_switch.cpp)
+target_sources(test_switch_entry_link PRIVATE src/enhancements/video.cpp src/enhancements/settings_rows.cpp src/enhancements/menu_runtime.cpp src/enhancements/gpu_backend.cpp src/enhancements/frame_rate.cpp src/enhancements/hud_widescreen.cpp src/enhancements/performance_overlay.cpp src/enhancements/gameplay_debug_overlay.cpp src/enhancements/language.cpp src/enhancements/boot_logos.cpp src/enhancements/tweaks.cpp src/enhancements/vibration.cpp src/enhancements/vibration_calc.cpp src/enhancements/hud_toggle.cpp src/enhancements/cd_switcher.cpp src/enhancements/button_icons.cpp src/enhancements/enhancements_menu.cpp src/enhancements/view_editor.cpp src/enhancements/pad_layout.cpp src/enhancements/ui_text.cpp src/enhancements/node_lists.cpp src/enhancements/draw_distance.cpp src/enhancements/sky_glow.cpp src/enhancements/texture_packs.cpp src/enhancements/pack_download.cpp src/enhancements/pack_http_client.cpp src/enhancements/arcade_models.cpp src/enhancements/xbox_stages.cpp src/enhancements/music_wav.cpp src/enhancements/music_flac.cpp src/enhancements/online_extras.cpp platforms/switch/source/enhancements_switch.cpp)
 # race robots ROB01/ROB03
 target_sources(test_switch_entry_link PRIVATE src/platform/race_robots.cpp src/platform/race_robots_data.cpp src/platform/race_robots_runtime.cpp src/platform/race_translated.cpp src/platform/race_modes.cpp src/platform/race_course_passes.cpp src/platform/race_variant_owners.cpp src/platform/pc_input_devices.cpp src/platform/pc_network.cpp src/runtime/game_host.cpp src/platform/pc_network_tr.cpp src/platform/frontend_lists_tr.cpp src/platform/race_network_cars_tr.cpp src/platform/requests_tr.cpp src/platform/bulk_tr.cpp src/platform/bulk_fallback.cpp src/platform/bulk_native.cpp src/system/network_bsd.cpp src/platform/translated_crt.cpp src/platform/race_sound_runtime.cpp src/platform/rob_motion_tables.cpp src/platform/rob_motion.cpp src/platform/object_db.cpp src/platform/rob_disp.cpp src/platform/rob_disp_data.cpp src/platform/rob_osage.cpp src/platform/rob_motion_engine.cpp src/platform/rob_flag.cpp src/platform/pc_shadow_volume.cpp)
 target_sources(test_switch_entry_link PRIVATE src/platform/frontend_license_owners.cpp
@@ -919,7 +919,7 @@ if(MSVC)
 else()
   target_compile_options(test_switch_entry_link PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off -fno-fast-math -fno-rtti)
 endif()
-# Host run of the real switch/source/main.cpp with a scripted controller
+# Host run of the real platforms/switch/source/main.cpp with a scripted controller
 # (tests/support/switch_host/switch.h). Not a ctest: it needs the retail tree.
 get_target_property(OR2_ENTRY_SOURCES test_switch_entry_link SOURCES)
 add_executable(host_nro ${OR2_ENTRY_SOURCES})
@@ -949,9 +949,9 @@ set_tests_properties(host_nro_cache_only PROPERTIES LABELS "integration;retail" 
 endif()   # NOT WIN32 (Switch entry checks, host_nro)
 add_executable(test_switch_renderer_r122
   tests/test_switch_renderer_r122.cpp
-  switch/source/switch_renderer.cpp)
+  platforms/switch/source/switch_renderer.cpp)
 target_compile_definitions(test_switch_renderer_r122 PRIVATE OUTRUN_SWITCH_STUB)
-target_include_directories(test_switch_renderer_r122 PRIVATE src switch/source)
+target_include_directories(test_switch_renderer_r122 PRIVATE src platforms/switch/source)
 target_compile_features(test_switch_renderer_r122 PRIVATE cxx_std_17)
 target_link_libraries(test_switch_renderer_r122 PRIVATE outrun_native_runtime)
 add_test(NAME switch_renderer_start_loading COMMAND test_switch_renderer_r122
@@ -1281,9 +1281,9 @@ add_test(NAME retail_world_r151 COMMAND test_retail_world_r151
 # retail_start_r151: retired, it tested the hand-written 49BA80 stages replaced by scene_owner_49ba80
 add_executable(test_switch_descriptor_layout_r150
   tests/test_switch_descriptor_layout_r150.cpp
-  switch/source/switch_renderer.cpp)
+  platforms/switch/source/switch_renderer.cpp)
 target_compile_definitions(test_switch_descriptor_layout_r150 PRIVATE OUTRUN_SWITCH_STUB)
-target_include_directories(test_switch_descriptor_layout_r150 PRIVATE src switch/source)
+target_include_directories(test_switch_descriptor_layout_r150 PRIVATE src platforms/switch/source)
 target_compile_features(test_switch_descriptor_layout_r150 PRIVATE cxx_std_17)
 target_link_libraries(test_switch_descriptor_layout_r150 PRIVATE outrun_native_runtime)
 if(MSVC)
@@ -1309,9 +1309,9 @@ add_test(NAME frontend_missions COMMAND test_frontend_missions)
 target_link_libraries(test_frontend_fixed_choice PRIVATE outrun_native_runtime)
 add_test(NAME frontend_fixed_choice COMMAND test_frontend_fixed_choice)
 
-add_executable(test_frontend_menu_render tests/test_frontend_menu_render.cpp switch/source/switch_renderer.cpp)
+add_executable(test_frontend_menu_render tests/test_frontend_menu_render.cpp platforms/switch/source/switch_renderer.cpp)
 target_compile_definitions(test_frontend_menu_render PRIVATE OUTRUN_SWITCH_STUB)
-target_include_directories(test_frontend_menu_render PRIVATE switch/source)
+target_include_directories(test_frontend_menu_render PRIVATE platforms/switch/source)
 target_link_libraries(test_frontend_menu_render PRIVATE outrun_native_runtime)
 add_test(NAME frontend_menu_render COMMAND test_frontend_menu_render
   ${OR2_GENERATED_ASSET_ROOT}/or2_frontend_preview.bin
@@ -1326,9 +1326,9 @@ add_test(NAME frontend_menu_start COMMAND test_frontend_menu_render
 set_tests_properties(frontend_menu_start PROPERTIES ENVIRONMENT OR2_CAR_SELECT_START=1)
 
 add_executable(test_retail_gpu_cache_r153 tests/test_retail_gpu_cache_r153.cpp
-  switch/source/switch_renderer.cpp)
+  platforms/switch/source/switch_renderer.cpp)
 target_compile_definitions(test_retail_gpu_cache_r153 PRIVATE OUTRUN_SWITCH_STUB)
-target_include_directories(test_retail_gpu_cache_r153 PRIVATE switch/source)
+target_include_directories(test_retail_gpu_cache_r153 PRIVATE platforms/switch/source)
 target_link_libraries(test_retail_gpu_cache_r153 PRIVATE outrun_native_runtime)
 add_test(NAME retail_gpu_cache_r153 COMMAND test_retail_gpu_cache_r153
   ${OR2_GENERATED_ASSET_ROOT}/or2_loader_assets.bin
@@ -1475,9 +1475,9 @@ set_tests_properties(d3d9_relay_query_fixed_sync d3d9_relay_query_fixed_async d3
 add_executable(test_surface_batch_transport tests/test_surface_batch_transport.cpp src/render/d3d9_relay.cpp)
 target_link_libraries(test_surface_batch_transport PRIVATE outrun_native_runtime Threads::Threads)
 add_test(NAME surface_batch_transport COMMAND test_surface_batch_transport)
-add_executable(test_switch_relay_index_lifecycle tests/test_switch_relay_index_lifecycle.cpp switch/source/switch_d3d9_relay.cpp)
+add_executable(test_switch_relay_index_lifecycle tests/test_switch_relay_index_lifecycle.cpp platforms/switch/source/switch_d3d9_relay.cpp)
 target_compile_definitions(test_switch_relay_index_lifecycle PRIVATE __SWITCH__ OR2_SWITCH_RELAY_TEST_BACKEND="switch_relay_test_backend.hpp")
-target_include_directories(test_switch_relay_index_lifecycle PRIVATE switch/source tests/support/switch_relay_owner_stub)
+target_include_directories(test_switch_relay_index_lifecycle PRIVATE platforms/switch/source tests/support/switch_relay_owner_stub)
 target_link_libraries(test_switch_relay_index_lifecycle PRIVATE outrun_native_runtime Threads::Threads)
 add_test(NAME switch_relay_index_lifecycle COMMAND test_switch_relay_index_lifecycle)
 set_tests_properties(switch_relay_index_lifecycle PROPERTIES TIMEOUT 15)
@@ -1532,20 +1532,20 @@ add_executable(test_prepared_recipe_cpu tests/test_prepared_recipe_cpu.cpp src/r
 target_link_libraries(test_prepared_recipe_cpu PRIVATE outrun_native_runtime Threads::Threads)
 add_test(NAME prepared_recipe_cpu COMMAND test_prepared_recipe_cpu "${OR2_PC_ASSET_ROOT}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/support/prepared_recipe_queue.bin")
 set_tests_properties(prepared_recipe_cpu PROPERTIES TIMEOUT 90)
-add_executable(test_switch_prepared_recipe_transport tests/test_switch_prepared_recipe_transport.cpp switch/source/switch_d3d9_relay.cpp)
+add_executable(test_switch_prepared_recipe_transport tests/test_switch_prepared_recipe_transport.cpp platforms/switch/source/switch_d3d9_relay.cpp)
 target_compile_definitions(test_switch_prepared_recipe_transport PRIVATE __SWITCH__ OUTRUN_SWITCH_STUB OR2_SWITCH_RELAY_TEST_BACKEND="switch_relay_test_backend.hpp")
-target_include_directories(test_switch_prepared_recipe_transport PRIVATE switch/source tests/support/switch_relay_owner_stub src src/runtime)
+target_include_directories(test_switch_prepared_recipe_transport PRIVATE platforms/switch/source tests/support/switch_relay_owner_stub src src/runtime)
 target_link_libraries(test_switch_prepared_recipe_transport PRIVATE outrun_native_runtime Threads::Threads)
 add_test(NAME switch_prepared_recipe_transport COMMAND test_switch_prepared_recipe_transport)
 set_tests_properties(switch_prepared_recipe_transport PROPERTIES TIMEOUT 60)
-add_executable(test_switch_native_course_transport tests/test_switch_native_course_transport.cpp switch/source/switch_d3d9_relay.cpp)
+add_executable(test_switch_native_course_transport tests/test_switch_native_course_transport.cpp platforms/switch/source/switch_d3d9_relay.cpp)
 target_compile_definitions(test_switch_native_course_transport PRIVATE __SWITCH__ OUTRUN_SWITCH_STUB OR2_SWITCH_RELAY_TEST_BACKEND="switch_relay_test_backend.hpp")
-target_include_directories(test_switch_native_course_transport PRIVATE switch/source tests/support/switch_relay_owner_stub src src/runtime)
+target_include_directories(test_switch_native_course_transport PRIVATE platforms/switch/source tests/support/switch_relay_owner_stub src src/runtime)
 target_link_libraries(test_switch_native_course_transport PRIVATE outrun_native_runtime Threads::Threads)
 add_test(NAME switch_native_course_transport COMMAND test_switch_native_course_transport)
 set_tests_properties(switch_native_course_transport PROPERTIES TIMEOUT 60)
 add_executable(test_switch_native_course_replay tests/test_switch_native_course_replay.cpp)
-target_include_directories(test_switch_native_course_replay PRIVATE switch/source)
+target_include_directories(test_switch_native_course_replay PRIVATE platforms/switch/source)
 target_link_libraries(test_switch_native_course_replay PRIVATE outrun_native_runtime)
 add_test(NAME switch_native_course_replay COMMAND test_switch_native_course_replay)
 endif()
@@ -1569,23 +1569,23 @@ target_link_libraries(test_d3d9_resource_lifetime PRIVATE outrun_native_runtime)
 add_test(NAME d3d9_resource_lifetime COMMAND test_d3d9_resource_lifetime)
 # macOS port (mac/): Metal renderer over the D3D9 device, SDL2 window/audio/input.
 if(APPLE)
-    add_subdirectory(mac)
+    add_subdirectory(platforms/mac)
 endif()
 if(OR2_XBOX)
-    add_subdirectory(xbox)
+    add_subdirectory(platforms/xbox)
 endif()
 # Windows port (windows/): Win32 + Direct3D 11, clang-cl. Linux port (linux/):
 # SDL2 + Vulkan. See their README.md.
 option(OR2_WINDOWS "Build the Windows port (windows/)" OFF)
 if(OR2_WINDOWS)
-    add_subdirectory(windows)
+    add_subdirectory(platforms/windows)
 endif()
 option(OR2_LINUX "Build the Linux port (linux/)" OFF)
 if(OR2_NATIVE_RENDERER AND (OR2_XBOX OR NOT (OR2_WINDOWS OR OR2_LINUX)))
     message(FATAL_ERROR "OR2_NATIVE_RENDERER requires a Windows or Linux Vulkan build")
 endif()
 if(OR2_LINUX)
-    add_subdirectory(linux)
+    add_subdirectory(platforms/linux)
 endif()
 
 # Tests read the EXE-owned tables from the player's decompressed Steam
@@ -1593,9 +1593,9 @@ endif()
 set(OR2_EXE "" CACHE FILEPATH "Decompressed Steam OR2006C2C.EXE (or OR2006C2C.cache) used by the tests")
 
 # PS5 port (ps5/): host checks of its platform adapters; the console title is
-# built by ps5/title (tools/build_ps5.sh, tools/build_ps5_vulkan.sh).
+# built by platforms/ps5/title (tools/build_ps5.sh, tools/build_ps5_vulkan.sh).
 if(NOT APPLE)
-    add_subdirectory(ps5)
+    add_subdirectory(platforms/ps5)
 endif()
 
 # or2setup: prepares the OR2006C2C.EXE image cache on a PC or a Mac.
@@ -1747,8 +1747,8 @@ if(OR2_ENHANCEMENTS)
     add_test(NAME video_options_commit COMMAND test_video_options_commit)
 endif()
 
-add_executable(test_switch_video tests/test_switch_video.cpp switch/source/enhancements_switch.cpp)
-target_include_directories(test_switch_video PRIVATE switch/source)
+add_executable(test_switch_video tests/test_switch_video.cpp platforms/switch/source/enhancements_switch.cpp)
+target_include_directories(test_switch_video PRIVATE platforms/switch/source)
 target_link_libraries(test_switch_video PRIVATE outrun_native_runtime)
 add_test(NAME switch_video_profiles COMMAND test_switch_video)
 

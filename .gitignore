@@ -49,7 +49,7 @@ __pycache__/
 *.bik
 *.ogg
 *.dds
-!ps5/sce_sys/*.dds
+!platforms/ps5/sce_sys/*.dds
 *.at9
 Cache/
 SaveGame/
@@ -73,3 +73,5 @@ AGENTS.md
 # Optional owned Xbox disc images must never be published.
 *.[cC][vV][mM]
 !build_scripts/
+
+/hd_packs.txt

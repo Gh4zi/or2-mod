@@ -4,8 +4,8 @@ import argparse
 import hashlib
 
 root = Path(__file__).resolve().parents[1]
-source = root / "switch/shaders/fxaa_fsh.glsl"
-target = root / "switch/shaders/fxaa_early_fsh.glsl"
+source = root / "platforms/switch/shaders/fxaa_fsh.glsl"
+target = root / "platforms/switch/shaders/fxaa_early_fsh.glsl"
 text = source.read_text()
 needle = "    const float lMax=max(lM,max(max(lNW,lNE),max(lSW,lSE)));"
 assert text.count(needle) == 1

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Translate the retained pixel shaders and the vertex uber shader (switch/shaders GLSL) to HLSL.
+"""Translate the retained pixel shaders and the vertex uber shader (platforms/switch/shaders GLSL) to HLSL.
 
 Only the already generated expressions are rewritten, as for the Metal
-build (mac/tools/generate_metal_shaders.py). Unknown layout or constructs
+build (platforms/mac/tools/generate_metal_shaders.py). Unknown layout or constructs
 fail the build instead of inventing a translation. No retail EXE is needed.
 
 Usage: generate_hlsl_shaders.py <out.hpp>      header for the D3D11 device
@@ -199,15 +199,15 @@ def translate_vertex(source, fsr=False):
 def programs():
     files = [('ffp', 'pc_ffp_fsh.glsl'), ('ps11', 'pc_ps11_uber_fsh.glsl'), ('ps14', 'pc_ps14_uber_fsh.glsl')]
     for name, file in files:
-        yield name, translate(name, (root / 'switch/shaders' / file).read_text())
+        yield name, translate(name, (root / 'platforms/switch/shaders' / file).read_text())
     for name, file in files:   # transparency_supersampling: alpha-tested draws with MSAA
-        yield name + '_ss', translate(name, (root / 'switch/shaders' / file).read_text(), sample=True)
+        yield name + '_ss', translate(name, (root / 'platforms/switch/shaders' / file).read_text(), sample=True)
     for name, file in files:   # temporal upscaling: the scene's motion, depth and reactivity targets
-        yield name + '_fsr', translate(name, (root / 'switch/shaders' / file).read_text(), fsr=True)
+        yield name + '_fsr', translate(name, (root / 'platforms/switch/shaders' / file).read_text(), fsr=True)
 
 
 def main():
-    vs = (root / 'switch/shaders/pc_vs_uber_vsh.glsl').read_text()
+    vs = (root / 'platforms/switch/shaders/pc_vs_uber_vsh.glsl').read_text()
     if len(sys.argv) == 3 and sys.argv[1] == '--dump':
         out = Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
         for name, text in programs():

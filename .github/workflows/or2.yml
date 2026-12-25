@@ -1,5 +1,9 @@
 name: OR2-Mod
 on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
   workflow_dispatch:
     inputs:
       ps5:
@@ -17,6 +21,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check all platform guides and build entry points
+        run: |
+          set -eu
+          for port in linux mac switch ps4 ps5 vita windows xbox; do
+            test -s "platforms/$port/README.md"
+            case "$port" in
+              switch) test -s platforms/switch/Makefile ;;
+              ps4|ps5) test -s "platforms/$port/title/CMakeLists.txt" ;;
+              *) test -s "platforms/$port/CMakeLists.txt" ;;
+            esac
+          done
+          for script in tools/*.sh; do bash -n "$script"; done
       - name: Build Premake 5
         run: |
           sudo apt-get update
@@ -32,7 +48,7 @@ jobs:
           make -C build/host config=debug -j2
           build/host/bin/Debug/control-tests
       - name: Build native PS5 ZIP
-        if: inputs.ps5
+        if: inputs.ps5 || github.event_name == 'push'
         run: |
           docker run --rm -v "$(command -v premake5):/usr/local/bin/premake5:ro" -v "$PWD:/repo" -w /repo ubuntu:26.04 bash -ec '
             export DEBIAN_FRONTEND=noninteractive
@@ -43,8 +59,29 @@ jobs:
             bash tools/build_ps5_vulkan.sh
           '
       - uses: actions/upload-artifact@v4
-        if: inputs.ps5
+        if: inputs.ps5 || github.event_name == 'push'
         with:
           name: OR2-Mod-PS5
           path: work/deliver/ps5/OutRun2006-PS5-vulkan-native.zip
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: OR2-Mod-*
+          path: packages
+          merge-multiple: true
+      - name: Prepare a draft for hardware verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd packages
+          for package in ./*; do test -s "$package"; done
+          sha256sum ./* > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes ./*

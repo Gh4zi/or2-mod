@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The typed renderer's native programs for Vulkan (PC / PS5): the SAME generated GLSL as the Switch
-(switch/shaders/typed_*_{vsh,fsh}.glsl, table switch/source/switch_typed_programs.inc, both written by
+(platforms/switch/shaders/typed_*_{vsh,fsh}.glsl, table platforms/switch/source/switch_typed_programs.inc, both written by
 tools/generate_switch_typed_shaders.py), adapted to Vulkan's descriptor sets and clip convention, compiled to SPIR-V,
 validated, and embedded compressed (zlib) in OUTPUT_HEADER for src/render/vulkan/vk_typed.cpp.
 
@@ -25,8 +25,8 @@ parser.add_argument('--compiler', default='glslangValidator')
 parser.add_argument('--validator', default='spirv-val')
 args = parser.parse_args()
 root = Path(__file__).resolve().parent.parent
-shaders = root / 'switch/shaders'
-table_path = root / 'switch/source/switch_typed_programs.inc'
+shaders = root / 'platforms/switch/shaders'
+table_path = root / 'platforms/switch/source/switch_typed_programs.inc'
 row_pattern = re.compile(r'\{0x([0-9a-f]{8})u,"romfs:/shaders/(typed_\w+)\.dksh","romfs:/shaders/(typed_\w+)\.dksh",(?:"romfs:/shaders/(typed_\w+)\.dksh"|nullptr)\}')
 
 

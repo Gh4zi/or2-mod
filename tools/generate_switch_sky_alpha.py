@@ -3,8 +3,8 @@ from pathlib import Path
 import argparse
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'switch/shaders/pc_ps14_uber_fsh.glsl'
-OUTPUT = ROOT / 'switch/shaders/pc_sky_alpha_fsh.glsl'
+SOURCE = ROOT / 'platforms/switch/shaders/pc_ps14_uber_fsh.glsl'
+OUTPUT = ROOT / 'platforms/switch/shaders/pc_sky_alpha_fsh.glsl'
 
 
 def generate(source):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile the recovered GLSL (switch/shaders) to Vulkan SPIR-V for the shared
+"""Compile the recovered GLSL (platforms/switch/shaders) to Vulkan SPIR-V for the shared
 Vulkan back end (src/render/vulkan: PS5 and Linux ports); no game files needed."""
 import argparse
 import re
@@ -18,7 +18,7 @@ parser.add_argument('--pipeline-states', type=Path, help='Portable pipeline keys
 args = parser.parse_args()
 root = Path(__file__).resolve().parent.parent
 backend = root / 'src/render/vulkan'
-shaders = root / 'switch/shaders'
+shaders = root / 'platforms/switch/shaders'
 args.output.parent.mkdir(parents=True, exist_ok=True)
 sources = {}
 for name, source_name in [('ffp', 'pc_ffp_fsh.glsl'), ('ps11', 'pc_ps11_uber_fsh.glsl'), ('ps14', 'pc_ps14_uber_fsh.glsl')]:

@@ -14,7 +14,7 @@ out=${OR2_PS4_OUTPUT_ROOT:-"$root/work/deliver/ps4"}
 title_id=ORCC20060
 content_id=IV0000-${title_id}_00-OUTRUN2006C2C000
 version=1.00
-cmake -S "$root/ps4/title" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+cmake -S "$root/platforms/ps4/title" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_TOOLCHAIN_FILE="$bundle/toolchain/orbis-sdk.cmake" -DOR2_PS4_PORTS="$ports" -DOR2_PS4_VULKAN="${OR2_PS4_VULKAN:-ON}" -DOR2_PS4_VK_PROFILE_CACHES="${OR2_PS4_VK_PROFILE_CACHES:-}"
 cmake --build "$build" -j "${OR2_BUILD_JOBS:-16}"
 
@@ -26,10 +26,10 @@ export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 OO_PS4_TOOLCHAIN="$toolchain"
 pkg="$build/pkg"
 rm -rf "$pkg";mkdir -p "$pkg/sce_sys"
 "$bin/create-fself" -in="$build/OutRun2006-PS4.elf" -out="$build/OutRun2006-PS4.oelf" --eboot "$pkg/eboot.bin" --paid 0x3800000000000011
-cp "$root/ps5/sce_sys/icon0.png" "$pkg/sce_sys/icon0.png"
-# The backgrounds (tools/make_icons.ps1 from bg.png), when present.
+cp "$root/platforms/ps5/sce_sys/icon0.png" "$pkg/sce_sys/icon0.png"
+# The backgrounds (dotnet run --project tools/artwork from bg.png), when present.
 for asset in pic0.png pic1.png;do
-    if [[ -f $root/ps4/sce_sys/$asset ]];then cp "$root/ps4/sce_sys/$asset" "$pkg/sce_sys/";fi
+    if [[ -f $root/platforms/ps4/sce_sys/$asset ]];then cp "$root/platforms/ps4/sce_sys/$asset" "$pkg/sce_sys/";fi
 done
 sfo="$pkg/sce_sys/param.sfo"
 "$bin/PkgTool.Core" sfo_new "$sfo"
@@ -48,7 +48,7 @@ entry VERSION Utf8 8 "$version"
     && "$bin/create-gp4" -out pkg.gp4 --content-id="$content_id" --files "$files")
 mkdir -p "$out"
 cp "$pkg/eboot.bin" "$out/eboot.bin"
-cp "$root/ps4/README.md" "$out/README.md"
-# The package itself is built on Windows (tools/build_ps4_pkg.ps1): the
+cp "$root/platforms/ps4/README.md" "$out/README.md"
+# The package itself is built on Windows (bash tools/console.sh ps4 package): the
 # toolchain's Linux PkgTool needs an OpenSSL 1.x that current Ubuntu lacks.
 printf 'PS4 package tree: %s\n' "$pkg"

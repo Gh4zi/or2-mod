@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """Specialised PC shaders for the Switch backend.
 
-The uber shaders (switch/shaders/pc_{vs,ps11,ps14}_uber_*.glsl, from
+The uber shaders (platforms/switch/shaders/pc_{vs,ps11,ps14}_uber_*.glsl, from
 tools/generate_pc_shaders.py) run any created D3D9 shader: its blob list is
 read from a uniform and dispatched through a switch over every EXE blob, up to
 16 times per vertex/pixel. On the console GPU that costs ~57 ms per race frame
 (measured 2026-10-01: 13 fps, fence wait 57 ms). For every program listed in
 tools/pc_spec_programs.txt or the shared PC/arcade draw catalogue, this script writes a shader that calls the blob
 functions of that program directly (same function bodies, same epilogue), and
-switch/source/pc_spec_shaders.inc, the table SwitchD3D9Device uses to pick
+platforms/switch/source/pc_spec_shaders.inc, the table SwitchD3D9Device uses to pick
 it; programs not listed keep the uber shader.
 
 The specialised shaders are only bound outside the console diagnostic modes, so
 they carry none of the uber shaders' diagnostic branches (alpha_test.w,
 clip_fix.w).
 
-Draw-state variants (switch/source/pc_spec_variants.inc), one per state of the
+Draw-state variants (platforms/switch/source/pc_spec_variants.inc), one per state of the
 shipped draw catalogue (src/platform/pc_draw_catalogue.inc, tools/draw_catalogue.py),
 all loaded with the device at launch:
   * pixel programs with the alpha-test function, the fog mode and the 2D / cube
@@ -37,8 +37,8 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, 'switch', 'shaders')
-INC = os.path.join(ROOT, 'switch', 'source')
+SRC = os.path.join(ROOT, 'platforms', 'switch', 'shaders')
+INC = os.path.join(ROOT, 'platforms', 'switch', 'source')
 CATALOGUE = os.path.join(ROOT, 'src', 'platform', 'pc_draw_catalogue.inc')
 KINDS = {'vs': ('pc_vs_uber_vsh.glsl', 'vsh', 0), 'ps11': ('pc_ps11_uber_fsh.glsl', 'fsh', 1),
          'ps14': ('pc_ps14_uber_fsh.glsl', 'fsh', 2)}
@@ -46,9 +46,9 @@ KINDS = {'vs': ('pc_vs_uber_vsh.glsl', 'vsh', 0), 'ps11': ('pc_ps11_uber_fsh.gls
 
 def input_fingerprint():
     paths = ['tools/generate_pc_spec_shaders.py', 'tools/pc_spec_programs.txt',
-             'src/platform/pc_draw_catalogue.inc', 'switch/shaders/pc_ffp_vsin_fsh.glsl',
-             'switch/shaders/pc_ffp_fsh.glsl']
-    paths += ['switch/shaders/' + value[0] for value in KINDS.values()]
+             'src/platform/pc_draw_catalogue.inc', 'platforms/switch/shaders/pc_ffp_vsin_fsh.glsl',
+             'platforms/switch/shaders/pc_ffp_fsh.glsl']
+    paths += ['platforms/switch/shaders/' + value[0] for value in KINDS.values()]
     digest = hashlib.sha256()
     for relative in paths:
         digest.update(relative.encode() + b'\0')

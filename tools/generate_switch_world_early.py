@@ -14,7 +14,7 @@ def generate(text):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--check',action='store_true');args=p.parse_args()
     for source,target in PAIRS:
-        target=ROOT/'switch/shaders'/target;expected=generate((ROOT/'switch/shaders'/source).read_text())
+        target=ROOT/'platforms/switch/shaders'/target;expected=generate((ROOT/'platforms/switch/shaders'/source).read_text())
         if args.check:
             if not target.is_file() or target.read_text()!=expected:raise SystemExit('Stale world-early shader: '+str(target))
         else:target.write_text(expected)

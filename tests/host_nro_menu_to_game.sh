@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs the real switch/source/main.cpp (host_nro) with a scripted pad from a
+# Runs the real platforms/switch/source/main.cpp (host_nro) with a scripted pad from a
 # fresh save through license creation, the menus, car, transmission and music
 # into START and requires mode 16 (GAME). Usage: host_nro_menu_to_game.sh HOST_NRO RETAIL_DIR
 set -eu

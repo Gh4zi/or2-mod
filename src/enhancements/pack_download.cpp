@@ -164,6 +164,7 @@ std::vector<PackListEntry> pack_list_parse(const std::string& text){
     }
     return out;
 }
+// Built-in catalog for new installs. Keep the writable user list in the game folder.
 const char* pack_list_default(){
     return "# HD packs offered by ENHANCEMENTS > GRAPHICS > HD PACK (\"<name> (download)\"), each downloaded\n"
            "# into packs/<name>/ and then chosen. One \"name = url\" line each: an https link to a .zip, or\n"
@@ -200,7 +201,12 @@ void load_list(){
     {std::ifstream in(path,std::ios::binary);if(in)text.assign(std::istreambuf_iterator<char>(in),{});}
     if(text.empty()){
         text=pack_list_default();
-        std::ofstream o(path,std::ios::binary|std::ios::trunc);o<<text;
+        // An unreadable custom catalog must never be truncated.
+        std::error_code error;
+        if(!fs::exists(path,error) && !error){
+            std::ofstream out(path,std::ios::binary|std::ios::app);
+            if(out && out.tellp()==0)out<<text;
+        }
     }
     g_list=pack_list_parse(text);
 }

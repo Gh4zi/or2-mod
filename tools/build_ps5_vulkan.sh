@@ -2,7 +2,7 @@
 # The native PS5 title: the shared Vulkan renderer over the pinned RADV driver.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
-python3 "$root/tools/ps5_presentation.py" --check "$root/ps5/sce_sys"
+python3 "$root/tools/ps5_presentation.py" --check "$root/platforms/ps5/sce_sys"
 base=${OR2_PS5_TOOL_ROOT:-"$HOME/.local/share/outrun-ps5"}
 driver="$base/vulkan/PS5_Vulkan"
 sdk="$driver/.deps/native/ps5-payload-sdk"
@@ -54,14 +54,14 @@ if [[ $system == premake ]]; then
         IFS=';' read -ra caches <<< "${OR2_PS5_VK_PROFILE_CACHES:-}"
         for cache in "${caches[@]}"; do profiles+=(--profile-cache "$cache"); done
         python3 tools/compile_vulkan_shaders.py "$root/$gen/pc_vk_shaders.hpp" "${common[@]}" \
-            --optimizer "$(command -v spirv-opt)" --pipeline-states ps5/title/vulkan_pipeline_states.zlib "${profiles[@]}"
+            --optimizer "$(command -v spirv-opt)" --pipeline-states platforms/ps5/title/vulkan_pipeline_states.zlib "${profiles[@]}"
         python3 tools/compile_vulkan_typed_shaders.py "$root/$gen/vk_typed_shaders.hpp" "${common[@]}"
         premake5 --ps5 gmake2
         make -C build/ps5 config=release clean
         make -C build/ps5 config=release -j "${OR2_BUILD_JOBS:-4}" CXX="sh $driver/tooling/prospero-clang18" AR=llvm-ar
     )
 else
-"$sdk/bin/prospero-cmake" -S "$root/ps5/title" -B "$archive" -G Ninja \
+"$sdk/bin/prospero-cmake" -S "$root/platforms/ps5/title" -B "$archive" -G Ninja \
     -DCMAKE_BUILD_TYPE=Release -DOR2_PS5_VULKAN=ON \
     -DOR2_PS5_NATIVE_ARCHIVE=ON -DOR2_PS5_RADV_ROOT="$radv" -DOR2_PS5_MEDIA_ROOT="$media" \
     -DOR2_PS5_VK_PROFILE_CACHES="${OR2_PS5_VK_PROFILE_CACHES:-}" \
@@ -80,10 +80,10 @@ LD
 cc(){ PS5_PAYLOAD_SDK="$sdk" sh "$driver/tooling/prospero-clang18" "$@"; }
 diagnostic_cflags=()
 if [[ ${OR2_GAMEPLAY_DIAGNOSTICS:-OFF} == ON ]];then diagnostic_cflags+=(-DOR2_GAMEPLAY_DIAGNOSTICS=1);fi
-cc -std=c++20 -O2 -DOR2_PS5_VULKAN=1 "${diagnostic_cflags[@]}" -I"$root/src" -ffunction-sections -fdata-sections -c "$root/ps5/source/native_entry.cpp" -o "$app/obj/main.o"
+cc -std=c++20 -O2 -DOR2_PS5_VULKAN=1 "${diagnostic_cflags[@]}" -I"$root/src" -ffunction-sections -fdata-sections -c "$root/platforms/ps5/source/native_entry.cpp" -o "$app/obj/main.o"
 cc -std=c++20 -O2 -fno-exceptions -fno-rtti -c "$driver/tooling/native/app_crt.cpp" -o "$app/obj/app_crt.o"
 cc -std=c++20 -O2 -fno-exceptions -fno-rtti -c "$driver/tooling/native/app_cpp_runtime.cpp" -o "$app/obj/app_cpp_runtime.o"
-cc -std=c11 -O2 -c "$root/ps5/source/vk_native_media.c" -o "$app/obj/media.o"
+cc -std=c11 -O2 -c "$root/platforms/ps5/source/vk_native_media.c" -o "$app/obj/media.o"
 for spec in 'libSceAgc agc_canary_link_stub' 'libSceAgcDriver agc_driver_canary_link_stub';do
     read -r library source <<< "$spec"
     cc -std=c11 -O2 -fPIC -c "$driver/vendor/ps5/sdk/stubs/$source.c" -o "$app/obj/$library.o"
@@ -136,20 +136,20 @@ param['attribute3']=param.get('attribute3',0)|0x40|0x40000
 param['localizedParameters']['en-US']['titleName']='OutRun 2006: Coast 2 Coast'
 with open(sys.argv[2],'w') as f:json.dump(param,f,indent=2);f.write('\n')
 PY
-# The launcher music: our own ps5/sce_sys/snd0.at9 (ATRAC9, 48 kHz stereo) when present.
+# The launcher music: our own platforms/ps5/sce_sys/snd0.at9 (ATRAC9, 48 kHz stereo) when present.
 # Never the driver's sample sound: without ours the launcher stays silent.
 rm -f "$title/sce_sys/snd0.at9"
-if [[ -f $root/ps5/sce_sys/snd0.at9 ]];then cp "$root/ps5/sce_sys/snd0.at9" "$title/sce_sys/";fi
+if [[ -f $root/platforms/ps5/sce_sys/snd0.at9 ]];then cp "$root/platforms/ps5/sce_sys/snd0.at9" "$title/sce_sys/";fi
 for asset in icon0.png pic0.dds pic1.dds;do
-    if [[ -f $root/ps5/sce_sys/$asset ]];then
-        cp "$root/ps5/sce_sys/$asset" "$title/sce_sys/"
+    if [[ -f $root/platforms/ps5/sce_sys/$asset ]];then
+        cp "$root/platforms/ps5/sce_sys/$asset" "$title/sce_sys/"
     else
-        echo "Missing PS5 title artwork: $root/ps5/sce_sys/$asset (run tools/make_icons.ps1)" >&2;exit 2
+        echo "Missing PS5 title artwork: $root/platforms/ps5/sce_sys/$asset (run dotnet run --project tools/artwork)" >&2;exit 2
     fi
 done
 # Optional launch foreground. It stays transparent; it is not a home-screen title logo.
 for asset in pic2.png pic2.dds;do
-    if [[ -f $root/ps5/sce_sys/$asset ]];then cp "$root/ps5/sce_sys/$asset" "$title/sce_sys/";fi
+    if [[ -f $root/platforms/ps5/sce_sys/$asset ]];then cp "$root/platforms/ps5/sce_sys/$asset" "$title/sce_sys/";fi
 done
 "$tool" self --inspect --file "$title/eboot.bin" > "$app/inspect.txt"
 "$tool" self --inspect --file "$title/sce_module/libc.prx" >> "$app/inspect.txt"
@@ -160,11 +160,11 @@ else
     rm -f "$title/goal-render.flag" "$out/vulkan/PPSA99106/goal-render.flag"
 fi
 cp -a "$title" "$out/vulkan/"
-cp "$root/ps5/README.md" "$out/vulkan/"
+cp "$root/platforms/ps5/README.md" "$out/vulkan/"
 cp "$driver/LICENSE" "$out/vulkan/licenses/PS5_Vulkan-LICENSE"
 cp "$base/vulkan/PS5_Mesa/docs/license.rst" "$out/vulkan/licenses/Mesa-license.rst"
 cp "$base/vulkan/PS5_PayloadSDK/LICENSE" "$out/vulkan/licenses/PS5-platform-LICENSE"
-cp "$root/ps5/third_party/README.md" "$out/vulkan/THIRD_PARTY.md"
+cp "$root/platforms/ps5/third_party/README.md" "$out/vulkan/THIRD_PARTY.md"
 if [[ $enhancements != OFF ]];then
     cp "$root/assets/enhancements/fonts/OFL.txt" "$out/vulkan/licenses/OutRun-font-OFL.txt"
 fi

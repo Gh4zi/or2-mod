@@ -4,7 +4,7 @@ import argparse
 import hashlib
 
 ROOT = Path(__file__).resolve().parents[1]
-UPSTREAM = ROOT / "switch/shaders/third_party/Fxaa3_11.h"
+UPSTREAM = ROOT / "platforms/switch/shaders/third_party/Fxaa3_11.h"
 UPSTREAM_SHA256 = "4834fada78774fc55726adeb717c53ca7324b66820df08ef773515cafb148aef"
 
 
@@ -69,7 +69,7 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     for preset in (10, 12):
-        target = ROOT / f"switch/shaders/fxaa_quality{preset}_fsh.glsl"
+        target = ROOT / f"platforms/switch/shaders/fxaa_quality{preset}_fsh.glsl"
         source = quality_source(preset)
         if args.check:
             if not target.is_file() or target.read_text() != source:

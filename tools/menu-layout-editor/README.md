@@ -74,7 +74,7 @@ The current baseline follows the user's saved PS5 organization, labels and geome
 
 From a configured enhancement-enabled desktop CMake build:
 
-```powershell
+```sh
 cmake --build work/arcade-report/lasv-dev-build --config Release --target menu_layout_preview
 python tools/menu-layout-editor/server.py
 ```

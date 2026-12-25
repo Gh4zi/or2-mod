@@ -12,7 +12,7 @@ def description(root=ROOT):
     for row in rows:
         assert row['constants']in[0,128]and not row['tail']
         assert re.fullmatch(r'pc_spec_ps14_%d_k%x_fsh.dksh'%(row['spec'],row['key']),row['module'])
-        shader=root/'switch/shaders'/row['module'].replace('.dksh','.glsl')
+        shader=root/'platforms/switch/shaders'/row['module'].replace('.dksh','.glsl')
         assert hashlib.sha256(shader.read_bytes()).hexdigest()==row['source_sha256'],f'Uncertified shader source: {shader}'
         assert len(bytes.fromhex(row['native_sha256']))==32
     return data
@@ -21,7 +21,7 @@ def outputs(root=ROOT):
     for row in rows:
         digest=','.join(str(n)for n in bytes.fromhex(row['native_sha256']))
         lines.append('{%du,%du,%du,{%s},{%du,false,true}},'%(row['spec'],row['key'],row['bytes'],digest,row['constants']))
-    source=root/'switch/source/pc_spec_variants.inc';text=source.read_text();found=[0]*len(rows)
+    source=root/'platforms/switch/source/pc_spec_variants.inc';text=source.read_text();found=[0]*len(rows)
     for line in text.splitlines():
         match=re.fullmatch(r'(\{([0-3]),(\d+),(\d+),\d+,(nullptr|"[^"]+"))\},',line)
         if not match:
@@ -32,12 +32,12 @@ def outputs(root=ROOT):
             for i,row in enumerate(rows):
                 if int(spec)==row['spec']and int(key)==row['key']and path=='"romfs:/shaders/'+row['module']+'"':slot=i;found[i]+=1;break
     assert all(n==1 for n in found),f'Missing or duplicate certified catalogue identity: {found}'
-    return {root/'switch/source/switch_pixel_uniform_usage.inc':'\n'.join(lines)+'\n'}
+    return {root/'platforms/switch/source/switch_pixel_uniform_usage.inc':'\n'.join(lines)+'\n'}
 def verify_native(compiler,output,root=ROOT):
     data=description(root);assert hashlib.sha256(compiler.read_bytes()).hexdigest()==data['compiler_sha256'],'Uncertified compiler identity'
     output.mkdir(parents=True,exist_ok=True);records=[]
     for row in data['modules']:
-        shader=root/'switch/shaders'/row['module'].replace('.dksh','.glsl');module=output/row['module'];tgsi=module.with_suffix('.tgsi')
+        shader=root/'platforms/switch/shaders'/row['module'].replace('.dksh','.glsl');module=output/row['module'];tgsi=module.with_suffix('.tgsi')
         cmd=[str(compiler),'-s','frag','-t',str(tgsi),'-o',str(module),str(shader)];run=subprocess.run(cmd,capture_output=True,text=True)
         log=module.with_suffix('.log');log.write_text(run.stdout+run.stderr);assert run.returncode==0,run.stdout+run.stderr
         assert module.stat().st_size==row['bytes']and hashlib.sha256(module.read_bytes()).hexdigest()==row['native_sha256']

@@ -1,3 +1,5 @@
+# OR2-Mod platform guide
+
 ## What you need from your game
 
 - The folder of your OutRun 2006: Coast 2 Coast installation (Steam).
@@ -23,7 +25,7 @@ installs (the Steam game at the root) keep working.
 | Linux | the program in its folder, the Steam game in `pc/` | a Vulkan 1.1 driver, SDL2, FFmpeg, libvorbis |
 | macOS (Apple silicon) | the application in the game folder (or chosen at launch) | nothing |
 | Nintendo Switch | the NRO in its folder on the SD card, the Steam game in `pc/` | Homebrew Menu in full-memory mode |
-| PS5 / PS4 (homebrew) | see `ps5/README.md`; PS4: `/data/OutRun2006` | a jailbroken console |
+| PS5 / PS4 (homebrew) | see `platforms/ps5/README.md`; PS4: `/data/OutRun2006` | a jailbroken console |
 | PS Vita / PS TV | `ux0:data/outrun2/` | the system's shader compiler (below) |
 | Xbox One / Series | `LocalState\OutRun2006`, the Steam game in its `pc` | Developer Mode |
 
@@ -39,9 +41,9 @@ cannot build its shaders.
 Optional: `ALL.PSP` from your own US PSP edition (v1.03,
 `PSP_GAME/USRDIR/ALL.PSP`), copied to the same folder, feeds the experimental
 native PSP stage renderer (Palm Beach only, off by default; settings and
-limits in `vita/NATIVE_PSP.md`). The
+limits in `platforms/vita/NATIVE_PSP.md`). The
 arcade textures and models below are off by default on the Vita (not tested
-there). Status and controls: `vita/README.md`.
+there). Status and controls: `platforms/vita/README.md`.
 
 ## Optional files from other versions
 
@@ -99,7 +101,9 @@ making them: `tools/arcade/README.md`.
 the verges at the first Coast 2 Coast checkpoint, the Bay Area hillside seam,
 and the arcade Palm Beach wall corner.
 
-**HD texture packs.** Packs made for OutRun2006Tweaks (for example the HD GUI
+**HD texture packs.** The download catalog is compiled into `src/enhancements/pack_download.cpp`. The game creates `hd_packs.txt` in its writable folder on first use and reads existing custom lists there.
+
+ Packs made for OutRun2006Tweaks (for example the HD GUI
 Pack) work as they are. Put each pack in `packs/<name>/textures/load/`, or keep
 it as `packs/<name>.zip`, then choose it in **ENHANCEMENTS > GRAPHICS > HD PACK**.
 The older layout below still works: copy the pack's `textures` folder into the
@@ -205,21 +209,21 @@ The option keys are listed in `src/enhancements/tweaks.cpp`.
 | `src/enhancements` | port additions kept apart from the reconstructed game: extra Options > Settings rows (aspect ratio, resolution, anti-aliasing, frame rate), vibration, arcade textures; each platform lists what it supports (`enhancements_*.cpp` in its `source/`) |
 | `assets/enhancements/buttons/custom` | project-made controller button artwork; the only bundled enhancement images |
 | `matching/` | matching decompilation: sources the original compiler turns back into the game's exact bytes (see its `README.md`) |
-| `windows/`, `linux/`, `switch/`, `mac/`, `ps5/`, `ps4/`, `vita/`, `xbox/` | one folder per platform, same layout in each |
+| `platforms/` | One directory per platform |
 | `tests/` | unit and regression tests (CTest) |
 | `tools/` | EXE image tools, leak check, x86 translator, decompilation tracking, generators, build and package scripts |
 | `images/` | screenshots |
 
 Each platform folder has `source/` (platform code), `tests/`, `tools/`,
 `third_party/` where needed, its build file and a `README.md` on how to
-build and install it. Shader sources are in `switch/shaders`; the
+build and install it. Shader sources are in `platforms/switch/shaders`; the
 Mac, PS5, Linux, Windows and Xbox builds generate their shaders from them
-(Metal, SPIR-V, HLSL). `ps5/title` builds the PS5 native title,
-`ps5/sce_sys` holds its tile and backgrounds, `xbox/package` the UWP
+(Metal, SPIR-V, HLSL). `platforms/ps5/title` builds the PS5 native title,
+`platforms/ps5/sce_sys` holds its tile and backgrounds, `platforms/xbox/package` the UWP
 manifest and logos.
 
-`icon.png` and `bg.png` are the project's icon and background.
-`tools/make_icons.ps1` derives each platform's images from them, at the
+`assets/branding/icon.png` and `assets/branding/bg.png` are the project's icon and background.
+`dotnet run --project tools/artwork` derives each platform's images from them, at the
 size and format each one expects: the Switch NRO icon, the PS5 tile and
 backgrounds, the Xbox package logos and the Mac application icon.
 
@@ -227,14 +231,14 @@ backgrounds, the Xbox package logos and the Mac application icon.
 
 | Platform | Command | Details |
 | --- | --- | --- |
-| Windows | `cmake` with `-DOR2_WINDOWS=ON` (Visual Studio 2026, ClangCL) | `windows/README.md` |
-| Linux | `cmake` with `-DOR2_LINUX=ON` (SDL2, Vulkan) | `linux/README.md` |
-| Nintendo Switch | `make -C switch` | `switch/README.md` |
-| macOS | `cmake --preset mac-full` | `mac/README.md` |
-| PS5 | `Build-PS5.ps1` (Windows + WSL; makes the `.pkg`) | `ps5/README.md` |
-| PS4 | `tools/build_ps4.sh` (WSL, OpenOrbis; `Build-PS4.ps1` from Windows) | `ps4/README.md` |
-| PS Vita | `cmake` with the VitaSDK toolchain | `vita/README.md` |
-| Xbox | `cmake` with `-DOR2_XBOX=ON` (Visual Studio 2026, UWP) | `xbox/README.md` |
+| Windows | `cmake` with `-DOR2_WINDOWS=ON` (Visual Studio 2026, ClangCL) | `platforms/windows/README.md` |
+| Linux | `cmake` with `-DOR2_LINUX=ON` (SDL2, Vulkan) | `platforms/linux/README.md` |
+| Nintendo Switch | `make -C platforms/switch` | `platforms/switch/README.md` |
+| macOS | `cmake --preset mac-full` | `platforms/mac/README.md` |
+| PS5 | `bash tools/console.sh ps5` (Ubuntu or WSL with .NET 10, makes the `.pkg`) | `platforms/ps5/README.md` |
+| PS4 | `bash tools/console.sh ps4` (WSL, OpenOrbis) | `platforms/ps4/README.md` |
+| PS Vita | `cmake` with the VitaSDK toolchain | `platforms/vita/README.md` |
+| Xbox | `cmake` with `-DOR2_XBOX=ON` (Visual Studio 2026, UWP) | `platforms/xbox/README.md` |
 
 Linux host (runner and tests):
 

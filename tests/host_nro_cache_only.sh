@@ -1,5 +1,5 @@
 #!/bin/bash
-# The real switch/source/main.cpp (host_nro) without OR2_EXE: the EXE image comes
+# The real platforms/switch/source/main.cpp (host_nro) without OR2_EXE: the EXE image comes
 # from the first-launch preparation (the decompressed EXE next to the game) and
 # then from its cache only. The context's copies of EXE tables at the first race
 # frame (OR2_HOST_EXE_STATE) and every frame's draws must match the run with

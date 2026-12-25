@@ -13,8 +13,8 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VENDOR = ROOT / "switch/shaders/third_party"
-SHADERS = ROOT / "switch/shaders"
+VENDOR = ROOT / "platforms/switch/shaders/third_party"
+SHADERS = ROOT / "platforms/switch/shaders"
 
 
 def verify():
@@ -128,7 +128,7 @@ def main():
     notices += (VENDOR/"Fxaa3_11.h").read_text().split("/*============================================================================",1)[0]
     notices += "\n\nSMAA\n\n"+(VENDOR/"SMAA-LICENSE.txt").read_text()
     notices += "\n\nCMAA2\nCopyright (c) 2018 Intel Corporation\n\n"+(VENDOR/"CMAA2-LICENSE.txt").read_text()
-    license_path = ROOT/"switch/romfs/licenses/antialiasing.txt"
+    license_path = ROOT/"platforms/switch/romfs/licenses/antialiasing.txt"
     if args.check:
         assert license_path.read_text()==notices,"Stale packaged AA notices"
     else:

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Native programs of the Switch typed renderer (switch/source/switch_typed_frame.hpp).
+"""Native programs of the Switch typed renderer (platforms/switch/source/switch_typed_frame.hpp).
 
 The typed renderer replaces the D3D9 compatibility route: no register array, no blob list in a uniform, no per-draw
 constant upload. Each native program keeps the retail arithmetic exactly (the translated EXE fragments of
-switch/shaders/pc_{vs,ps11,ps14}_uber_*.glsl, specialised for one fragment list as tools/generate_pc_spec_shaders.py
+platforms/switch/shaders/pc_{vs,ps11,ps14}_uber_*.glsl, specialised for one fragment list as tools/generate_pc_spec_shaders.py
 does), and every constant register read is replaced by the NAMED field it carries in the typed records
-(work/codex-cpu-review/typed-renderer-proposal/semantic-input-map.json; GPU layout switch/source/switch_typed_abi.hpp):
+(work/codex-cpu-review/typed-renderer-proposal/semantic-input-map.json; GPU layout platforms/switch/source/switch_typed_abi.hpp):
 the pass block, the instance's transform / colour row / palette / texture-coordinate records, the material.
 A register without a known semantic in the program's family is a generation error, never a zero or an alias.
 
@@ -17,7 +17,7 @@ exactly as typed_program_key (switch_typed_resources.cpp). Two pairs under one k
 descriptor misses a bit. The lines come from the material catalogue audit (the common producer's MaterialDesc for
 every material of the banks, next to the retail program the compatibility route built for it), not from a census.
 
-Outputs: switch/shaders/typed_KEY_{vsh,fsh}.glsl and the Switch program, compact model and uniform usage tables.
+Outputs: platforms/switch/shaders/typed_KEY_{vsh,fsh}.glsl and the Switch program, compact model and uniform usage tables.
 
     python3 tools/generate_switch_typed_shaders.py OR2006C2C.EXE [CATALOGUE]
 
@@ -36,15 +36,15 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import generate_pc_shaders as pcs          # noqa: E402  (EXE image, blob parser, dcl tables)
 import generate_pc_spec_shaders as spec    # noqa: E402  (blob-list specialisation, diagnostics stripping)
 
-SHADERS = os.path.join(ROOT, 'switch', 'shaders')
-INC = os.path.join(ROOT, 'switch', 'source', 'switch_typed_programs.inc')
-UNIFORM_USAGE = os.path.join(ROOT, 'switch', 'source', 'switch_typed_uniform_usage.inc')
+SHADERS = os.path.join(ROOT, 'platforms', 'switch', 'shaders')
+INC = os.path.join(ROOT, 'platforms', 'switch', 'source', 'switch_typed_programs.inc')
+UNIFORM_USAGE = os.path.join(ROOT, 'platforms', 'switch', 'source', 'switch_typed_uniform_usage.inc')
 PROGRAMS = os.path.join(ROOT, 'tools', 'switch_typed_programs.txt')
 EFFECTS = os.path.join(ROOT, 'tools', 'switch_typed_effects.txt')
 COMPACT_PROGRAMS = os.path.join(ROOT, 'tools', 'switch_typed_compact_programs.txt')
-COMPACT_INC = os.path.join(ROOT, 'switch', 'source', 'switch_typed_compact_programs.inc')
+COMPACT_INC = os.path.join(ROOT, 'platforms', 'switch', 'source', 'switch_typed_compact_programs.inc')
 STATE_PROGRAMS = os.path.join(ROOT, 'tools', 'switch_typed_state_variants.txt')
-STATE_INC = os.path.join(ROOT, 'switch', 'source', 'switch_typed_state_programs.inc')
+STATE_INC = os.path.join(ROOT, 'platforms', 'switch', 'source', 'switch_typed_state_programs.inc')
 
 
 def publish_text(path, text):

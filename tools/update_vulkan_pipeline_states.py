@@ -32,7 +32,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('profiles', nargs='+', type=Path)
     parser.add_argument('--output', type=Path, default=Path(__file__).resolve().parents[1]
-                        / 'ps5/title/vulkan_pipeline_states.zlib')
+                        / 'platforms/ps5/title/vulkan_pipeline_states.zlib')
     args = parser.parse_args()
     data = zlib.decompress(args.output.read_bytes())
     magic, size, count = struct.unpack_from('<8sII', data)

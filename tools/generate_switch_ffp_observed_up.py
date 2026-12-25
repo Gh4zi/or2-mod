@@ -31,7 +31,7 @@ def outputs():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     description = ROOT / "tools/pc_ffp_observed_up_states.json"
-    source = ROOT / "switch/shaders/pc_ffp_fsh.glsl"
+    source = ROOT / "platforms/switch/shaders/pc_ffp_fsh.glsl"
     digest = hashlib.sha256()
     for path in (Path(__file__), generator, description, source):
         digest.update(path.read_bytes())
@@ -43,8 +43,8 @@ def outputs():
     rows = [banner.rstrip()]
     for key in keys:
         rows.append("{" + ",".join(map(str, key)) + "},")
-    return {ROOT / "switch/shaders/pc_ffp_observed_up_fsh.glsl": banner + text,
-            ROOT / "switch/source/pc_ffp_observed_up_states.inc": "\n".join(rows) + "\n"}
+    return {ROOT / "platforms/switch/shaders/pc_ffp_observed_up_fsh.glsl": banner + text,
+            ROOT / "platforms/switch/source/pc_ffp_observed_up_states.inc": "\n".join(rows) + "\n"}
 
 
 if __name__ == "__main__":

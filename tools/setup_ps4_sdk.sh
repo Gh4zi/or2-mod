@@ -19,7 +19,7 @@ fetch(){
 }
 fetch orbis-sdk-v1.tar.gz f4f079a4df334b46a76996f895283904283d6a006f97102aafaa53d4ecfc9622 \
     https://github.com/orbis-ports/orbis-porting-kit/releases/download/orbis-sdk-v1/orbis-sdk-v1.tar.gz
-# The same OpenOrbis release, for its Windows PkgTool.Core (tools/build_ps4_pkg.ps1):
+# The same OpenOrbis release, for its Windows PkgTool.Core (bash tools/console.sh ps4 package):
 # the bundle carries the Linux one, which needs an OpenSSL 1.x current Ubuntu lacks.
 fetch openorbis-v0.5.4-llvm-18.tar.gz 3c7cd5bb593ca74fa1c13fd59f3938dc0fc07985167f7275063019e63abe4526 \
     https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz

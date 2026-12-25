@@ -4,8 +4,8 @@ import argparse
 import hashlib
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "switch/shaders/fxaa_early_fsh.glsl"
-TARGET = ROOT / "switch/shaders/fxaa_tight_fsh.glsl"
+SOURCE = ROOT / "platforms/switch/shaders/fxaa_early_fsh.glsl"
+TARGET = ROOT / "platforms/switch/shaders/fxaa_tight_fsh.glsl"
 
 
 def tight_source():
