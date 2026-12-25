@@ -119,6 +119,12 @@ void frontend_license_reset_4471a0(PcLicense& p,std::uint32_t random_value){
     for(auto o:{0x14u,0x1cu,0x20u,0x24u,0xc4u,0xc8u,0xdcu,0xe0u,0xf0u,0xf8u,
                 0x100u,0x104u,0x108u,0x10cu,0x114u,0x11cu})d(o,0);
     for(auto o:{0x18u,0xccu,0xd0u,0xd4u})d(o,10);
+    if(enhancements::tweak_on(enhancements::Tweak::AllowCharacterSelection)){
+        // Reuse the per-license seed without consuming gameplay RNG.
+        d(0x20,random_value%6u);
+        d(0x1c,(random_value/6u)%26u);
+        d(0x18,(random_value/156u)%12u);
+    }
     d(0xc0,0x3f000000);d(0xd8,2);d(0xe4,1);d(0xf4,1);
     for(auto o:{0xe8u,0xe9u,0xeau,0xedu,0xeeu})p[o]=0;
     p[0xeb]=4;p[0xec]=1;p[0]=0;

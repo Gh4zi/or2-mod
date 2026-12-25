@@ -30,6 +30,7 @@ namespace {
 // The on / off rows and their tweak (tweaks.hpp; the options.ini key is tweak_key).
 struct TweakRow { Row row; Tweak tweak; };
 constexpr TweakRow TweakRows[]{
+    {Row::CharacterSelection,Tweak::AllowCharacterSelection},{Row::MalePassengers,Tweak::AllowMalePassengers},
     {Row::DirectSteering,Tweak::SteeringCurveBypass},{Row::HudToggle,Tweak::HudToggle},
     {Row::Horn,Tweak::AllowHorn},{Row::CdSwitcher,Tweak::CdSwitcher},{Row::MenuWrap,Tweak::MenuSelectionWrap},{Row::SkipLogos,Tweak::SkipLogos},
     {Row::CustomView,Tweak::CustomView},{Row::LookAround,Tweak::LookAround},
@@ -157,6 +158,7 @@ const char* enhancements_row_label(Row r){
     case Row::TrafficShadows:return "TRAFFIC SHADOWS";
     case Row::GlowQuality:return "BLOOM QUALITY";
     case Row::SunStrength:return "SUN STRENGTH";case Row::GlowStrength:return "BLOOM STRENGTH";case Row::SmallObjects:return "SMALL OBJECTS";
+    case Row::CharacterSelection:return "CHARACTER SELECT";case Row::MalePassengers:return "MALE PASSENGERS";
     case Row::JpClarissa:return "JP CLARISSA";case Row::DrawDistance:return "DRAW DISTANCE";
     case Row::ReflectionFaces:return "REFLECTION FACES";case Row::ReflectionSize:return "CAR REFLECTIONS";case Row::XboxLighting:return "LIGHTING";case Row::PspStages:return "PSP STAGES";case Row::RenderWorker:return "RENDER CORE";case Row::Textures:return "TEXTURES";case Row::HdPack:return "HD PACK";case Row::Models:return "MODELS";case Row::CarLighting:return "CAR LIGHTING";case Row::ForkAnimations:return "FORK ANIMATIONS";
     case Row::WideCulling:return "WIDE CULLING";case Row::LensFlare:return "LENS FLARE";case Row::SunFlare:return "SUN FLARE";case Row::Particles:return "PARTICLES";
@@ -204,7 +206,7 @@ std::vector<Row> enhancements_rows(Page p,bool race){
 #if !defined(OR2_VITA)
 #endif
         break;
-    case Page::Game:r={Row::HudToggle,Row::MenuWrap,Row::SkipLogos,Row::ForkAnimations,Row::OutRunMiles,Row::NoTimer,Row::UnlockCars,Row::UnlockCourses,
+    case Page::Game:r={Row::HudToggle,Row::CharacterSelection,Row::MalePassengers,Row::MenuWrap,Row::SkipLogos,Row::ForkAnimations,Row::OutRunMiles,Row::NoTimer,Row::UnlockCars,Row::UnlockCourses,
                        Row::C2cManual,Row::Holly2,Row::Upnp,Row::HideOnlineText,Row::OnlineChat,Row::ServerNotices};
         if(platform::DevSwitches)r.push_back(Row::DebugCourse);   // a test tool: not in shipped builds (r4dius 2026-11-01)
         break;
@@ -260,7 +262,7 @@ std::vector<std::string> enhancements_page_keys(Page p){
                                 "disable_vehicle_lods","lod_bias","small_object_range","psp_stage_pack","render_worker"};
     case Page::Camera:return {"smooth_view_blend","custom_view","custom_view_height","custom_view_distance","custom_view_pitch","custom_view_fov",
                               "look_around"};
-    case Page::Game:return {"hud_toggle","menu_selection_wrap","skip_logos","random_highway_anim_sets","show_outrun_miles",
+    case Page::Game:return {"hud_toggle","allow_character_selection","allow_male_passengers","menu_selection_wrap","skip_logos","random_highway_anim_sets","show_outrun_miles",
                             "disable_countdown_timer","unlock_all_cars","unlock_all_courses","c2c_manual_default","holly_course_2","upnp","hide_online_text","online_chat","server_notifications",
                             "debug_course"};
     case Page::Fixes:return {"screen_edge_cull_fix","lens_flare_path_fix","sun_flare","particle_rendering_fix","double_side_shading_fix",

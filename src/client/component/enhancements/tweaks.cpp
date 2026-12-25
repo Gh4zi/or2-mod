@@ -46,7 +46,7 @@ const void* g_rendering_models_owner{}; // main-thread model commit owner
 struct Entry {const char* key;bool on;};
 // The defaults (also written to options.ini by tweaks_write_missing).
 std::array<Entry,std::size_t(Tweak::Count)> defaults(){
-    return {{{"screen_edge_cull_fix",!OnVita},{"skip_logos",true},{"protect_login_data",true},{"lens_flare_path_fix",true},{"sky_glow",!OnVita},{"car_base_shadow",true},{"particle_rendering_fix",true},{"double_side_shading_fix",true},{"hi_def_characters",!OnVita},{"restore_jp_clarissa",true},{"vibration",true},{"file_load_slice_fix",true},{"pegasus_clop_fix",true},{"right_bunki_anim_fix",true},{"z_precision_fix",true},{"stable_draw_sort",true},{"steering_curve_bypass",true},{"random_highway_anim_sets",true},{"music_wav",true},{"disable_stage_culling",false},{"disable_vehicle_lods",false},{"menu_selection_wrap",false},{"fireworks_fix",true},{"hud_toggle",true},{"tv_camera",false},{"extra_views",false},{"custom_view",true},{"cd_switcher",true},{"sun_flare",!OnVita},{"xbox_lighting",!OnVita},{"allow_horn",true},{"smooth_view_blend",true},{"psp_stage_pack",false},{"arcade_textures",!OnVita},{"arcade_models",!OnVita},{"render_worker",false},{"look_around",true},{"show_outrun_miles",true},{"disable_countdown_timer",false},{"c2c_manual_default",false},{"hide_online_text",true},{"cd_switcher_title",true},{"cd_switcher_shuffle",false},{"holly_course_2",true},{"upnp",true},{"server_notifications",true},{"online_chat",true},{"unlock_all_cars",false},{"unlock_all_courses",false},{"log_file",false},{"car_lighting_pc",OnVita},{"water_mipmaps",true},{"scenery_behind_fix",true},{"arcade_hud",OnSwitch},{"water_backdrop_fix",true},{"course_geometry_fixes",true},{"course_texture_fixes",false},{"traffic_shadows",OnSwitch||!Light},{"reflection_freeze_fix",true}}};
+    return {{{"screen_edge_cull_fix",!OnVita},{"skip_logos",true},{"protect_login_data",true},{"lens_flare_path_fix",true},{"sky_glow",!OnVita},{"car_base_shadow",true},{"particle_rendering_fix",true},{"double_side_shading_fix",true},{"hi_def_characters",!OnVita},{"restore_jp_clarissa",true},{"vibration",true},{"file_load_slice_fix",true},{"pegasus_clop_fix",true},{"right_bunki_anim_fix",true},{"z_precision_fix",true},{"stable_draw_sort",true},{"steering_curve_bypass",true},{"random_highway_anim_sets",true},{"music_wav",true},{"disable_stage_culling",false},{"disable_vehicle_lods",false},{"menu_selection_wrap",false},{"fireworks_fix",true},{"hud_toggle",true},{"tv_camera",false},{"extra_views",false},{"custom_view",true},{"cd_switcher",true},{"sun_flare",!OnVita},{"xbox_lighting",!OnVita},{"allow_horn",true},{"smooth_view_blend",true},{"psp_stage_pack",false},{"arcade_textures",!OnVita},{"arcade_models",!OnVita},{"render_worker",false},{"look_around",true},{"show_outrun_miles",true},{"disable_countdown_timer",false},{"c2c_manual_default",false},{"hide_online_text",true},{"cd_switcher_title",true},{"cd_switcher_shuffle",false},{"holly_course_2",true},{"upnp",true},{"server_notifications",true},{"online_chat",true},{"unlock_all_cars",false},{"unlock_all_courses",false},{"log_file",false},{"car_lighting_pc",OnVita},{"water_mipmaps",true},{"scenery_behind_fix",true},{"arcade_hud",OnSwitch},{"water_backdrop_fix",true},{"course_geometry_fixes",true},{"course_texture_fixes",false},{"traffic_shadows",OnSwitch||!Light},{"reflection_freeze_fix",true},{"allow_character_selection",false},{"allow_male_passengers",false}}};
 }
 std::array<Entry,std::size_t(Tweak::Count)>& table(){static auto t=defaults();return t;}
 std::string trim(std::string s){
@@ -471,10 +471,16 @@ std::uint32_t jp_clarissa(std::uint32_t set){return set==6u?5u:set==8u?7u:set;} 
 }
 namespace {
 std::uint32_t chrset(std::uint32_t set,bool driver,bool hd,bool jp){
-    if(!driver&&jp)set=jp_clarissa(set);
+    if(jp&&(!driver||set==6u||set==8u))set=jp_clarissa(set);
     if(!hd)return set;
-    if(driver)return set==11u?12u:set;                         // CHR_DR_M00 -> MH00
-    return set==9u?10u:set==5u?7u:set==6u?8u:set;              // L00 -> LH00, G00 -> GH00, G00_USA -> GH00_USA
+    // Character sets identify the model, independent of which seat it occupies.
+    switch(set){
+    case 5u:return 7u;
+    case 6u:return 8u;
+    case 9u:return 10u;
+    case 11u:return 12u;
+    default:return set;
+    }
 }
 bool g_chr_variants[2]{};   // driver, passenger
 }

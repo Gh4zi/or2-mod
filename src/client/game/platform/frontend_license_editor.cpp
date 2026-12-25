@@ -1,3 +1,4 @@
+#include "enhancements/tweaks.hpp"
 #include "frontend_license_editor.hpp"
 #include <algorithm>
 #include <cstring>
@@ -50,16 +51,17 @@ void name_result(Bytes b,PcLicense& p,Calls& c,unsigned result){
 }
 void menu_4ddc50(Bytes b,PcLicense& p,int action,Calls& c){
     const auto item=b.u32(0x3c);
+    const bool characters=enhancements::tweak_on(enhancements::Tweak::AllowCharacterSelection);
     auto select=[&](unsigned next){b.put32(0x3c,next);highlight(b,c,next+4);};
     if(item==0){
         if(action==0){b.put32(0x38,2);keyboard_open(b,c);}
-        else if(action==4)select(2); // PC deliberately skips item 1 from name.
+        else if(action==4)select(characters?1:2);
     }else if(item==1){
         if(action==0){b.put32(0x38,3);auto f=b.u32(0x40)+1;c.ui(0x2cc,0x440072,f,f,4);}
         else if(action==2)select(0);else if(action==4)select(2);
     }else if(item==2){
         if(action==0){b.put32(0x38,4);auto f=b.u32(0x44)+1;c.ui(0x36c,0x440074,f,f,4);}
-        else if(action==2)select(0);else if(action==4||action==5)select(3);
+        else if(action==2)select(characters?1:0);else if(action==4||action==5)select(3);
     }else if(item==3){
         if(action==0){b.put32(0x38,5);auto f=b.u32(0x48)+1;c.ui(0x40c,0x440071,f,f,4);}
         else if(action==2||action==3)select(2);else if(action==4)select(4);
@@ -81,6 +83,7 @@ bool license_editor_init_4dd7c0(Bytes b,PcLicense& p,LicenseEditorServices& s){
     const Bytes active(p.data(),p.size());b.put32(0x38,0);
     b.put32(0x40,active.u32(0x20));b.put32(0x44,active.u32(0x1c));b.put32(0x48,active.u32(0x18));
     for(unsigned i=0;i<16;++i)b.put8(0x1186+i,p[i]);
+    if(enhancements::tweak_on(enhancements::Tweak::AllowCharacterSelection))b.put8(0x1196,active.u8(0x20));
     b.put32(0x1198,active.u32(0x1c));b.put32(0x119c,active.u32(0x18));
     b.put8(0x1184,0);b.put8(0x1185,0);return true;
 }
@@ -134,7 +137,9 @@ bool license_editor_tick_4de2b0(Bytes b,PcLicense& p,LicenseEditorServices& s,st
             if(std::memcmp(p.data(),"MILESANDMILES",14)==0){
                 Bytes active(p.data(),p.size());active.putf(0x24,active.f32(0x24)+1000000.0f);p[0x3f4]|=2;
             }else if(std::memcmp(p.data(),"ENTIRETY",9)==0)frontend_license_unlock_447360(p);
-            Bytes active(p.data(),p.size());active.put32(0x1c,b.u32(0x1198));active.put32(0x18,b.u32(0x119c));
+            Bytes active(p.data(),p.size());
+            if(enhancements::tweak_on(enhancements::Tweak::AllowCharacterSelection))active.put32(0x20,b.u8(0x1196));
+            active.put32(0x1c,b.u32(0x1198));active.put32(0x18,b.u32(0x119c));
             p[0x3f4]|=2;for(unsigned i=0;i<16;++i)p[i]=b.u8(0x1186+i);
             exit_setup(b,c);
         }else menu_4ddc50(b,p,input,c);

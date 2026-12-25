@@ -1,3 +1,8 @@
+#include "enhancements/tweaks.hpp"
+#include <cmath>
+#include <string>
+#include <unordered_map>
+#include <vector>
 #include "platform/rob_motion_engine.hpp"
 #include "driving/pc_d3dx.hpp"
 #include "driving/pc_matrix_stack.hpp"
@@ -155,17 +160,69 @@ struct Engine {
         ch.keys=std::uint16_t(n);
         if(n>=2u)rewind_522be0(ch);
     }
+    // Driving and passenger clips use different bone orders. Decode in
+    // clip order, even for a joint that has no counterpart on this model.
+    std::vector<int> joint_targets(std::uint32_t set,int count){
+        if(count<=0||count>512||!enhancements::tweak_on(enhancements::Tweak::AllowCharacterSelection))return {};
+        const auto clip=m.u32(set+8);
+        if((clip!=2&&clip!=3)||!m.mapped(0x84d974u,4))return {};
+        const auto file=m.u32(0x84d974u);
+        if(!file||!m.mapped(file,64)||m.u32(file+8)<64)return {};
+        const auto source=file+16u*clip,target=file+16u*(5u-clip);
+        const auto src=file+m.u32(source+8),dst=file+m.u32(target+8);
+        const unsigned n=m.u16(source+2);
+        if(dst!=m.u32(set+0x18)||m.u16(target+2)!=count||!n||n>512||
+           !m.mapped(src,n*56u)||!m.mapped(dst,count*56u))return {};
+        auto name=[&](std::uint32_t rec){
+            std::string result;
+            const auto start=file+m.u32(rec);
+            for(unsigned j=0;j<128&&m.mapped(start+j,1);++j){
+                const auto ch=m.u8(start+j);
+                if(!ch)return result;
+                result+=char(ch);
+            }
+            return std::string{};
+        };
+        std::unordered_map<std::string,int> index;
+        for(int j=0;j<count;++j){
+            auto key=name(dst+j*56u);
+            if(!key.empty())index.emplace(key,j);
+        }
+        std::vector<int> targets(n,-1);
+        for(unsigned i=0;i<n;++i){
+            const auto from=src+i*56u;
+            const auto match=index.find(name(from));
+            if(match==index.end())continue;
+            const auto to=dst+match->second*56u;
+            // A leaf joint with incompatible rest axes keeps its bind pose.
+            bool compatible=true;
+            if(!m.u32(to+0x30))for(unsigned k=0x18;k<0x24;k+=4)
+                if(std::fabs(f(from+k)-f(to+k))>1.57079633f)compatible=false;
+            if(compatible)targets[i]=match->second;
+        }
+        return targets;
+    }
     // 522F70(set, bones, -): per bone its channel mask from the 8/16-bit table.
     void channels_522f70(std::uint32_t set,std::uint32_t bones){
         const std::int32_t n=std::int16_t(m.u16(set+0x10));
         const bool wide=(m.u8(set+0x16)&2u)!=0u;
         std::uint32_t c16=wide?m.u32(set+0x38):0u,c8=wide?0u:m.u32(set+0x3c);
         static constexpr std::uint32_t Mask[9]={0x20,0x10,0x8,0x4,0x2,0x1,0x100,0x80,0x40};
-        for(std::int32_t i=0;i<n;++i){
+        const auto targets=joint_targets(set,n);
+        if(!targets.empty())for(int j=0;j<n;++j)
+            for(unsigned k=0;k<9;++k)bone(bones+j*sizeof(MotionBone)).channels[k].keys=0;
+        const int source_count=targets.empty()?n:int(targets.size());
+        for(int i=0;i<source_count;++i){
             std::uint32_t mask=0;
             if(wide){if(std::uint32_t(i)==m.u16(c16)){mask=m.u16(c16+2);c16+=4u;}}
             else{if(std::uint32_t(i)==m.u8(c8)){mask=m.u8(c8+1);c8+=2u;}}
-            MotionBone& b=bone(bones+std::uint32_t(i)*sizeof(MotionBone));
+            const int target=targets.empty()?i:targets[i];
+            if(target<0){
+                MotionChannel unused{};
+                for(unsigned k=0;k<9;++k)channel_522ee0(mask&Mask[k],set,unused);
+                continue;
+            }
+            MotionBone& b=bone(bones+std::uint32_t(target)*sizeof(MotionBone));
             for(unsigned k=0;k<9;++k)channel_522ee0(mask&Mask[k],set,b.channels[k]);
         }
     }

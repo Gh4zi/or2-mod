@@ -357,6 +357,12 @@ bool run(NativeRuntimeContext& c,std::uint32_t work,driving::PcMatrixStack& matr
         case 0x505340u:{   // [6AF268 + (3a + b)*4] (EXE .data table)
             static const PcAddressView exe=[]{PcAddressView v;v.add_exe();return v;}();
             std::uint32_t v{};if(!exe.u32(0x6af268u+(k.args[0]*3u+k.args[1])*4u,v)){++r.missing[k.pc];throw RobotMissing(k.pc);}
+            if(k.args[0]>=3u&&k.args[0]<6u&&k.args[1]<3u&&
+               enhancements::tweak_on(enhancements::Tweak::AllowCharacterSelection)&&
+               !enhancements::tweak_on(enhancements::Tweak::AllowMalePassengers)){
+                const auto step=k.args[1]==2u?2u:1u;
+                v=3u+(k.args[0]-3u+step)%3u;
+            }
             runtime_attribution_count(r.routed,k.pc);return v;}
         case 0x5148d0u:{runtime_attribution_count(r.routed,k.pc);PcRaceContext inner{r.memory,matrices,service,nullptr};rob_disp_hand_gu_5148d0(inner,k.args[0]);return 0u;}
         case 0x5148f0u:{runtime_attribution_count(r.routed,k.pc);PcRaceContext inner{r.memory,matrices,service,nullptr};rob_disp_hand_pa_5148f0(inner,k.args[0]);return 0u;}

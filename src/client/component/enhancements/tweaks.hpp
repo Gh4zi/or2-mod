@@ -44,6 +44,8 @@
 //                            the light direction: cutscene characters and some stage models
 //                            shaded wrong. On: 40E140 links the one-side fragments 73F044 /
 //                            73F048 (61FB48 / 61FC88) for them. 0 = the PC
+//   allow_character_selection=0  enable the six-character grid in Edit License
+//   allow_male_passengers=0      use the original partner table with female drivers
 //   hi_def_characters=1      the in-car characters use the detailed sets the PC keeps for the
 //                            mode-3 race (654860 records): driver Alberto 11 -> 12 (487EE0's
 //                            6549B0[0] and 487F41), passenger Jennifer 9 -> 10 (6549C8[3],
@@ -130,7 +132,7 @@
 #include <vector>
 
 namespace outrun::enhancements {
-enum class Tweak : std::uint8_t { ScreenEdgeCullFix, SkipLogos, ProtectLoginData, LensFlarePathFix, SkyGlow, CarBaseShadow, ParticleRenderingFix, DoubleSideShadingFix, HiDefCharacters, RestoreJpClarissa, Vibration, FileLoadSliceFix, PegasusClopFix, RightBunkiAnimFix, ZPrecisionFix, StableDrawSort, SteeringCurveBypass, RandomHighwayAnimSets, MusicWav, DisableStageCulling, DisableVehicleLods, MenuSelectionWrap, FireworksFix, HudToggle, TvCamera, ExtraViews, CustomView, CdSwitcher, SunFlare, XboxLighting, AllowHorn, SmoothViewBlend, PspStagePack, ArcadeTextures, ArcadeModels, RenderWorker, LookAround, OutRunMiles, NoCountdown, C2cManual, HideOnlineText, CdSwitcherTitle, CdSwitcherShuffle, HollyCourse2, Upnp, ServerNotifications, OnlineChat, UnlockAllCars, UnlockAllCourses, LogFile, CarLightingPc, WaterMipmaps, SceneryBehindFix, ArcadeHud, WaterBackdropFix, CourseGeometryFixes, CourseTextureFixes, TrafficShadows, ReflectionFreezeFix, Count };
+enum class Tweak : std::uint8_t { ScreenEdgeCullFix, SkipLogos, ProtectLoginData, LensFlarePathFix, SkyGlow, CarBaseShadow, ParticleRenderingFix, DoubleSideShadingFix, HiDefCharacters, RestoreJpClarissa, Vibration, FileLoadSliceFix, PegasusClopFix, RightBunkiAnimFix, ZPrecisionFix, StableDrawSort, SteeringCurveBypass, RandomHighwayAnimSets, MusicWav, DisableStageCulling, DisableVehicleLods, MenuSelectionWrap, FireworksFix, HudToggle, TvCamera, ExtraViews, CustomView, CdSwitcher, SunFlare, XboxLighting, AllowHorn, SmoothViewBlend, PspStagePack, ArcadeTextures, ArcadeModels, RenderWorker, LookAround, OutRunMiles, NoCountdown, C2cManual, HideOnlineText, CdSwitcherTitle, CdSwitcherShuffle, HollyCourse2, Upnp, ServerNotifications, OnlineChat, UnlockAllCars, UnlockAllCourses, LogFile, CarLightingPc, WaterMipmaps, SceneryBehindFix, ArcadeHud, WaterBackdropFix, CourseGeometryFixes, CourseTextureFixes, TrafficShadows, ReflectionFreezeFix, AllowCharacterSelection, AllowMalePassengers, Count };
 enum class TransparencyAa : std::uint8_t { Off, Sample };
 // The per-sample alpha test where the device has sample shading, else the original pixel alpha
 // test (exposure_alpha: Sky Glow's materials, kept as a parameter for the callers).
