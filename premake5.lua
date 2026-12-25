@@ -10,11 +10,26 @@ newoption {
         {"switch", "Nintendo Switch SDK"}, {"vita", "PlayStation Vita SDK"}
     }
 }
+newoption { trigger = "suite", description = "Generate the extended Linux test projects" }
+newoption { trigger = "vita-tests", description = "Generate Vita checks on Linux" }
+newoption { trigger = "platform-tests", description = "Build a desktop platform test instead of the client", value = "NAME" }
 local port = _OPTIONS.port or (_OPTIONS.ps5 and "ps5" or "host")
 newoption { trigger = "software", description = "Build the PS5 diagnostic ELF" }
 local software = _OPTIONS.software
 if software and port ~= "ps5" then error("--software requires --port=ps5") end
 local out = "build/" .. port .. (software and "-software" or "")
+if _OPTIONS.suite then
+    assert(port == "host", "--suite requires the host target")
+    out = os.getenv("OR2_TEST_BUILD") or "build/tests"
+end
+if _OPTIONS["vita-tests"] then
+    assert(port == "host" and not _OPTIONS.suite, "Use --vita-tests on its own")
+    out = "build/vita-tests"
+end
+if _OPTIONS["platform-tests"] then
+    assert(port == "windows" or port == "mac" or port == "linux", "Select a desktop --port")
+    out = "build/" .. port .. "-tests"
+end
 local sdk = { ps4 = "bash tools/console.sh ps4", switch = "bash tools/switch.sh",
               vita = "bash tools/vita.sh" }
 newaction {
@@ -43,7 +58,13 @@ workspace "OR2-Mod"
     filter "configurations:Release"
         optimize "Speed"
     filter {}
-if sdk[port] then
+if _OPTIONS["vita-tests"] then
+    local ok = os.execute("python3 platforms/vita/opt/apply_patches.py . build/vita-tests/opt")
+    assert(ok == true or ok == 0, "Vita overlay failed")
+    dofile("tools/premake/tests.lua")(out, "vita-tests")
+elseif _OPTIONS.suite then
+    dofile("tools/premake/tests.lua")(out)
+elseif sdk[port] then
     dofile("tools/premake/console.lua")(port, out)
 elseif port == "ps5" then
     local function required(name)
@@ -56,10 +77,20 @@ elseif port == "ps5" then
     buildoptions { "-fexceptions", "-fcxx-exceptions", "-frtti", "-ffp-contract=off", "-fno-fast-math", "-ffunction-sections", "-fdata-sections" }
     if os.getenv("OR2_GAMEPLAY_DIAGNOSTICS") == "ON" then defines { "OR2_GAMEPLAY_DIAGNOSTICS=1" } end
     defines { os.getenv("OR2_ENHANCEMENTS") == "OFF" and "OR2_ENHANCEMENTS=0" or "OR2_ENHANCEMENTS=1" }
+    local fsr = not software and os.getenv("OR2_PS5_FSR") == "ON" and os.getenv("OR2_ENHANCEMENTS") ~= "OFF"
+    if fsr then
+        defines { "OR2_PS5_FSR=1", "OR2_VK_FSR=1" }
+        if os.getenv("OR2_PS5_FSR4") == "ON" then defines { "OR2_FSR4_VULKAN=1" } end
+        if os.getenv("OR2_FSR_FRAMEGEN") == "ON" then defines { "OR2_FSR_FRAMEGEN=1" } end
+        dofile("tools/premake/fsr.lua")(out)
+    end
     dofile("tools/premake/engine.lua")()
     dofile("tools/premake/ps5.lua")(software)
 elseif port ~= "host" then
     dofile("tools/premake/client.lua")(port, out)
+    if _OPTIONS["platform-tests"] then
+        dofile("tools/premake/platform-tests.lua")(port, _OPTIONS["platform-tests"])
+    end
 else
     project "control-tests"
         kind "ConsoleApp"

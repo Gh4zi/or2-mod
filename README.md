@@ -31,7 +31,7 @@ Use Premake 5 beta 2 from the repository root. Install the dependencies in the p
 - Windows — `premake5 --port=windows vs2022`. Build the Release configuration with ClangCL.
 - Android, macOS and consoles — `premake5 --port=NAME package`. Use the [target names and SDK guides](docs/ports.md#building).
 
-The new projects are experimental. Platform SDK tools handle packaging. CMake remains available for legacy builds and the extended test suite.
+Premake generates the client and [extended Linux test projects](docs/ports.md#extended-linux-regression-suite). Platform SDK tools handle packaging.
 
 Run the host checks on Linux.
 

@@ -28,28 +28,23 @@ limit for UWP games on Xbox One.
 ## Build (Windows)
 
 Visual Studio 2026 with *Desktop development with C++*, *Universal Windows
-Platform development* and *C++ Clang tools*, Python 3, CMake and an MSYS2
+Platform development* and *C++ Clang tools*, Python 3, Premake 5 beta 2 and an MSYS2
 bash with make. The libraries linked into the package (zlib, Ogg/Vorbis and
 a minimal LGPL FFmpeg for the title movie) are built at pinned versions by:
 
     python deps/msvc.py xbox --out <deps>
 
-`<deps-options>` below stands for the options it prints:
-`-DZLIB_INCLUDE_DIR=<deps>/zlib/include -DZLIB_LIBRARY=<deps>/zlib/lib/zlibstatic.lib
--DOR2_XBOX_VORBIS_ROOT=<deps>/vorbis -DOR2_XBOX_FFMPEG_ROOT=<deps>/ffmpeg`.
+Set `OR2_MSVC_DEPS` to the absolute dependency directory.
 
 The PC configuration (clang-cl) builds the engine, the Xbox platform code
 and the PC test program:
 
-    cmake -S . -B work/build-xbox-pc -G "Visual Studio 18 2026" -A x64 -T ClangCL -DOR2_XBOX=ON <deps-options>
-    cmake --build work/build-xbox-pc --config Release --target OutRunXboxPC
+    premake5 --port=xbox vs2022
+    msbuild build/xbox/OR2-Mod.sln /p:Configuration=Release
 
-The UWP configuration uses MSVC (Visual Studio has no clang-cl toolset for
-UWP projects): it compiles only `source/window_uwp.cpp` and links the PC
-configuration's libraries into the package:
+For UWP use the packaging script from the repository root.
 
-    cmake -S . -B work/build-xbox -G "Visual Studio 18 2026" -A x64 -DOR2_XBOX=ON         -DCMAKE_SYSTEM_NAME=WindowsStore -DCMAKE_SYSTEM_VERSION=10.0         -DOR2_XBOX_ENGINE_DIR=<path to work/build-xbox-pc> <deps-options>
-    cmake --build work/build-xbox --config Release --target OutRunXbox
+    premake5 --port=xbox package
 
 The package is written to `work/build-xbox/platforms/xbox/AppPackages/OutRunXbox/` (`.msix`,
 unsigned, with `Dependencies/x64/Microsoft.VCLibs.x64.14.00.appx`).

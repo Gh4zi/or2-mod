@@ -82,26 +82,20 @@ offers AMD FSR 3.1 and the experimental FSR 4 INT8 (with frame generation at
 ## Build
 
 Visual Studio 2026 with *Desktop development with C++* and *C++ Clang
-tools*, Python 3, CMake and an MSYS2 bash with make. The static libraries
+tools*, Python 3, Premake 5 beta 2 and an MSYS2 bash with make. The static libraries
 (zlib, Ogg/Vorbis and a minimal LGPL FFmpeg for the title movie) are built at
 pinned versions by:
 
     python deps/msvc.py windows --out <deps>
 
-Then, with the options it prints:
+Then set `OR2_MSVC_DEPS` to the absolute dependency directory.
 
-    cmake -S . -B work/build-windows -G "Visual Studio 18 2026" -A x64 -T ClangCL -DOR2_WINDOWS=ON
-          -DZLIB_INCLUDE_DIR=<deps>/zlib/include -DZLIB_LIBRARY=<deps>/zlib/lib/zlibstatic.lib
-          -DOR2_WINDOWS_VORBIS_ROOT=<deps>/vorbis -DOR2_WINDOWS_FFMPEG_ROOT=<deps>/ffmpeg
-    cmake --build work/build-windows --config Release --target OutRun2006-Windows test_windows_platform
+    premake5 --port=windows vs2022
+    msbuild build/windows/OR2-Mod.sln /p:Configuration=Release
 
-The Vulkan renderer is built when the Vulkan SDK is installed (headers,
-glslang, SPIRV-Tools; the game loads `vulkan-1.dll` at run time), FSR with
-`-DOR2_FSR_VULKAN=ON -DOR2_FSR_SDK_ROOT=<sdk> [-DOR2_FSR4_VULKAN=ON]`
-(`src/client/component/enhancements/FSR.md`). Direct3D 12 needs only the Windows SDK
-(`-DOR2_WINDOWS_D3D12=OFF` leaves it out).
+The Premake project targets Direct3D 11.
 
-The program is `work/build-windows/platforms/windows/Release/OutRun2006-Windows.exe` (with
+The program is `build/windows/bin/Release/OR2-Mod.exe` (with
 its `.pdb`, to name the function of a crash address written in
 `crash.txt`). `test_windows_platform` checks that every generated HLSL
 program compiles and that the Direct3D 11 feature level is available.

@@ -247,14 +247,19 @@ Build Linux with `make -C build/linux config=release`. On Windows, open the gene
 
 ### Extended Linux regression suite
 
-    cmake -S . -B build -G Ninja -DOR2_EXE=<your OR2006C2C.EXE> \
-        -DOR2_PC_ASSET_ROOT=<your game folder>
-    cmake --build build
-    ctest --test-dir build
+    export OR2_EXE="/path/to/OR2006C2C.EXE"
+    export OR2_PC_ASSET_ROOT="/path/to/game"
+    python3 tools/suite.py configure build/tests
+    make -C build/tests config=release -j4
+    python3 tools/suite.py run build/tests
 
-Tests that need the game files take them from these two settings.
+For a quick check, build the `test_control` target and pass `reconstructed_control` after the build directory in the run command. The runner writes `results.xml` and marks cases with missing asset arguments as skipped. Original-code comparison tests require the unpacked executable and Linux x86-64.
 
 ## Leak check
 
 `tools/leak_check.py <your OR2006C2C.EXE> <built binary> --allow tools/leak_check_allow.txt`
 verifies that no byte run of the original executable is compiled into a binary.
+
+### Desktop checks
+
+Use `premake5 --port=linux --platform-tests=vulkan gmake2` to generate an offscreen Vulkan test in `build/linux-tests`. The other Linux check is `vk_typed`. Windows supports `platform`, `transparency`, `appearance_transition` and `hlsl_cache_shutdown`. macOS supports `metal`, `metal_d3d9`, `game_display`, `sdl` and `codecs`. Generate one check at a time and use the same build tools as the client.

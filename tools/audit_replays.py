@@ -19,7 +19,7 @@ def run(name,cmd,extra=None,timeout=180):
  row={'name':name,'returncode':code,'status':'passed' if code==0 else 'failed','command':[str(x) for x in cmd],'log':str(log)};rows.append(row)
  print(name+': '+row['status'],flush=True);return code==0
 recipes=[('snapshot-out','wheels','replay_wheels'),('spline-snapshot-out','spline','test_course_spline_golden'),('course-query-snapshot-out','query','test_course_query_golden'),('world-snapshot-out','world','test_course_world_golden'),('ground-snapshot-out','ground','test_ground_golden'),('wall-snapshot-out','wall','test_wall_geometry_golden'),('wall-response-snapshot-out','response','test_wall_response_golden'),('wall-rebound-snapshot-out','rebound','test_wall_rebound_golden'),('crash-snapshot-out','crash','test_crash_golden'),('crash-entry-snapshot-out','entry','test_crash_entry_golden')]
-if run('build',['cmake','--build',build,'--target',*(x[2] for x in recipes),'test_race_manager_replay','-j'+str(a.jobs)],timeout=900):
+if run('build',['make', '-C', build, 'config=release', *(x[2] for x in recipes),'test_race_manager_replay','-j'+str(a.jobs)],timeout=900):
  selectors={'wheels':'all','spline':'course_spline_all','query':'course_query_all','world':'course_world_all','ground':'ground_all','wall':'wall_geometry_all','response':'wall_response_all','rebound':'wall_rebound_all','crash':'crash_all','entry':'crash_entry_all'}
  for cw in ('037f','027f','007f'):
   for flag,stem,target in recipes:

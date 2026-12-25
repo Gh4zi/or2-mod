@@ -242,7 +242,7 @@ Host tests only persist a cache when `OR2_PS5_VK_CACHE` names a writable file.
 
 To reduce first-encounter and MSAA pipeline compilation, pass a semicolon-separated
 list of local runtime cache files in `OR2_PS5_VK_PROFILE_CACHES` (environment for
-`build_ps5_vulkan.sh`, CMake cache variable for host builds). The shader generator
+`build_ps5_vulkan.sh`, environment variable for host builds). The shader generator
 freezes the observed program constants and removes dead code with `spirv-opt`
 during the build using render states and program IDs. Keep raw runtime profiles
 in `work`. The bundled catalogue contains pipeline keys only. Unknown programs link direct
@@ -311,20 +311,14 @@ The bounded `[ps5-vk-workers]` report includes draw counts per worker and the
 game thread's wait time. Local synthetic CPU timings do not establish a
 console gameplay speedup.
 
-Host validation uses the same adapter and a real Vulkan device, with an
-offscreen display instead of VideoOut:
+The Linux host suite checks PS5 input, storage, resources and exit handling.
 
 ```sh
-cmake -S platforms/ps5/title -B work/ps5/build-vulkan-host -G Ninja \
-  -DOR2_PS5_HOST_TEST=ON -DOR2_PS5_VULKAN=ON -DCMAKE_BUILD_TYPE=Release
-cmake --build work/ps5/build-vulkan-host -j 4
-VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation \
-  ctest --test-dir work/ps5/build-vulkan-host --output-on-failure
+python3 tools/suite.py configure build/tests
+make -C build/tests config=release test_ps5_input test_ps5_resources test_ps5_storage test_ps5_native_storage test_ps5_native_exit
+python3 tools/suite.py run build/tests ps5_input_game_boundary ps5_renderer_resources ps5_user_storage ps5_native_storage_paths ps5_native_shell_exit
 ```
 
-Set `OR2_EXE` to your supported EXE/cache to include the recovered vertex and PS 1.1/1.4
-bytecode tests. The tests compare geometry and pixels against the CPU reference and cover
-reflection lifetimes, mip updates, display orientation and antialiasing.
 Host checks and a successful native title build do not establish console
 compatibility or complete gameplay; hardware testing is still pending.
 

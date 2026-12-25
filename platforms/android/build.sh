@@ -12,12 +12,10 @@ if [[ ! -d $out/SDL/.git ]]; then
     git clone --depth 1 --branch release-2.30.12 https://github.com/libsdl-org/SDL.git "$out/SDL"
 fi
 test "$(git -C "$out/SDL" rev-parse HEAD)" = "$rev"
-cmake -S "$out/SDL" -B "$out/sdl-build" -G Ninja \
-    -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
-    -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-28 -DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON \
-    -DCMAKE_BUILD_TYPE=Release -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_TEST=OFF
-cmake --build "$out/sdl-build" --target SDL2 --parallel "${OR2_BUILD_JOBS:-4}"
-cp "$out/sdl-build/libSDL2.so" "$jni/"
+"$ANDROID_NDK_HOME/ndk-build" -C "$out/SDL" NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=Android.mk \
+    APP_ABI="$abi" APP_PLATFORM=android-28 APP_SUPPORT_FLEXIBLE_PAGE_SIZES=true \
+    NDK_OUT="$out/sdl-build" NDK_LIBS_OUT="$out/jni" -j"${OR2_BUILD_JOBS:-4}" SDL2
+test -s "$jni/libSDL2.so"
 premake5 --port=android gmake2
 make -C build/android config=release -j"${OR2_BUILD_JOBS:-4}" \
     CXX="$tools/aarch64-linux-android28-clang++" CC="$tools/aarch64-linux-android28-clang" AR="$tools/llvm-ar"

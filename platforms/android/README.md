@@ -4,7 +4,7 @@ Experimental ARM64 target for Android 9 or newer with Vulkan 1.1. The client use
 
 ## Build
 
-Use Linux x86-64, JDK 17, Gradle 8.13, Android SDK 35, NDK r27c, CMake, Ninja, Premake 5 beta 2, Python 3, glslangValidator, SPIR-V Tools and unzip. Set `ANDROID_HOME` and `ANDROID_NDK_HOME`.
+Use Linux x86-64, JDK 17, Gradle 8.13, Android SDK 35, NDK r27c, Make, Premake 5 beta 2, Python 3, glslangValidator, SPIR-V Tools and unzip. Set `ANDROID_HOME` and `ANDROID_NDK_HOME`.
 
 ```sh
 premake5 --port=android package

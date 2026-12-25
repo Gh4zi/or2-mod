@@ -115,13 +115,12 @@ With the SDK dependencies installed, run `premake5 --port=vita package` from the
 
 
 VitaSDK (with vdpm: `vitaGL vitaShaRK libmathneon libvorbis libogg zlib`),
-CMake, Ninja and Python 3. FFmpeg comes from `platforms/vita/tools/build-ffmpeg.sh`
+Premake 5 beta 2, Make and Python 3. FFmpeg comes from `platforms/vita/tools/build-ffmpeg.sh`
 (VitaSDK's package has no Bink support for the title movie):
 
 ```
 platforms/vita/tools/build-ffmpeg.sh build-vita-deps/src build-vita-deps/ffmpeg
-cmake -S platforms/vita -B build-vita -G Ninja -DCMAKE_TOOLCHAIN_FILE=$VITASDK/share/vita.toolchain.cmake -DOR2_VITA_FFMPEG=$PWD/build-vita-deps/ffmpeg
-ninja -C build-vita
+premake5 --port=vita package
 ```
 
 The script disables FFmpeg assembly. In FFmpeg 7.1.1 the ARM NEON unscaled

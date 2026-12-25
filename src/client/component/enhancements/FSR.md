@@ -204,23 +204,22 @@ derivatives extension, preserving the AMD linear-quad summation order.
 ## Build and check
 
 Source fetching pins the upstream revision and verifies Git blob hashes.
-No downloaded SDK or game assets are committed. On Linux/WSL with CMake, C++17,
+No downloaded SDK or game assets are committed. On Linux/WSL with Premake 5, C++17,
 Python 3.9+ (3.12+ for the FSR 4 DXC installer), Vulkan development libraries, `glslangValidator` and `spirv-val`:
 
 ```sh
 python3 tools/fetch_fsr_sources.py --version 3.1 --output work/deps/fsr/3.1
-cmake -S src/enhancements/fsr_build -B work/fsr/host \
-  -DCMAKE_BUILD_TYPE=Release -DOR2_FSR_TESTS=ON -DOR2_FSR_VULKAN=ON \
-  -DOR2_FSR_SDK_ROOT="$PWD/work/deps/fsr/3.1"
-cmake --build work/fsr/host -j4
-ctest --test-dir work/fsr/host --output-on-failure
+python3 tools/prepare_fsr.py build/ps5/generated/fsr
+python3 tools/suite.py configure build/tests
+make -C build/tests config=release test_fsr test_fsr_names test_fsr_names16
+python3 tools/suite.py run build/tests fsr_temporal fsr_names fsr_names16
 ```
 
-The PS5 Vulkan build defaults `OR2_PS5_FSR` to ON. Its build script fetches
+The PS5 Vulkan build defaults `OR2_PS5_FSR` to OFF. Its build script fetches
 the missing pinned SDKs and a hash-verified official Linux DXC into `work`, and uses the PS5 RADV headers and explicit
 function dispatch, without linking a desktop Vulkan loader. To disable the
 adapter, use `OR2_PS5_FSR=OFF bash tools/build_ps5_vulkan.sh`. To keep only
-FSR 3.1, use `OR2_PS5_FSR4=OFF bash tools/build_ps5_vulkan.sh`. Both available
+FSR 3.1, use `OR2_PS5_FSR=ON OR2_PS5_FSR4=OFF bash tools/build_ps5_vulkan.sh`. Both available
 versions appear in **UPSCALING** and enforce the existing exclusive AA rules.
 
 For integrated renderer tests, configure `ps5/title` with

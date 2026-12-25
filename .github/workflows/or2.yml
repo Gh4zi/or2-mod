@@ -32,8 +32,10 @@ jobs:
             case "$port" in
               android) bash -n platforms/android/build.sh; test -s platforms/android/build.gradle ;;
               switch) test -s platforms/switch/Makefile ;;
-              ps4|ps5) test -s "platforms/$port/title/CMakeLists.txt" ;;
-              *) test -s "platforms/$port/CMakeLists.txt" ;;
+              ps4|ps5) test -s "tools/build_$port.sh" ;;
+              vita) bash -n tools/vita.sh ;;
+              mac) sh -n platforms/mac/build.sh ;;
+              *) test -s tools/premake/client.lua ;;
             esac
           done
           for script in tools/*.sh; do bash -n "$script"; done
@@ -64,6 +66,9 @@ jobs:
           premake5 --os=windows --port=xbox --uwp vs2022
       - name: Compile race code and run host checks
         run: |
+          premake5 --suite gmake2
+          make -C build/tests config=debug test_control
+          build/tests/test_control
           premake5 gmake2
           make -C build/host config=debug -j2
           build/host/bin/Debug/control-tests

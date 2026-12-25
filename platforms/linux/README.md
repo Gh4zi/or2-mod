@@ -69,15 +69,15 @@ offers AMD FSR 3.1 and the experimental FSR 4 INT8 on GPUs that support them.
 
 ## Build
 
-A C++20 compiler, CMake, Ninja, Python 3, and the development packages of
+A C++20 compiler, Premake 5 beta 2, Make, Python 3, and the development packages of
 SDL2, Vulkan, glslang, SPIRV-Tools, FFmpeg, libvorbis and zlib (Ubuntu/Debian:
 `libsdl2-dev libvulkan-dev glslang-tools spirv-tools libavformat-dev
 libavcodec-dev libswscale-dev libswresample-dev libvorbis-dev zlib1g-dev`):
 
-    cmake -S . -B work/build-linux -G Ninja -DCMAKE_BUILD_TYPE=Release -DOR2_LINUX=ON
-    cmake --build work/build-linux --target OutRun2006-Linux test_linux_vulkan
+    premake5 --port=linux gmake2
+    make -C build/linux config=release
 
-The program is `work/build-linux/platforms/linux/OutRun2006-Linux`. The SPIR-V is compiled
+The program is `build/linux/bin/Release/OR2-Mod`. The SPIR-V is compiled
 and validated at build time from the recovered GLSL in `platforms/switch/shaders` by
 `tools/compile_vulkan_shaders.py`. `test_linux_vulkan` opens the
 Vulkan device off screen and checks a clear and readback (skipped without a

@@ -22,5 +22,6 @@ return function(inline)
         files { "src/client/component/enhancements/video.cpp", "src/client/component/enhancements/gpu_backend.cpp" }
     else
         files { "src/client/component/enhancements/*.cpp" }
+        removefiles { "src/client/component/enhancements/*_vulkan.cpp" }
     end
 end

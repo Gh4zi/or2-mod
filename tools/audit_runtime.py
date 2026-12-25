@@ -47,12 +47,12 @@ TESTS = {
 
 
 def source_manifest(root=ROOT):
-    files = [root/'CMakeLists.txt']
-    for folder in ('src', 'tools', 'tests', 'matching', 'ps5', 'switch', 'mac', 'linux', 'windows', 'vita', 'xbox'):
+    files = [root/'premake5.lua']
+    for folder in ('src', 'tools', 'tests', 'platforms', 'matching', 'ps5', 'switch', 'mac', 'linux', 'windows', 'vita', 'xbox'):
         files.extend(p for p in (root/folder).rglob('*') if p.is_file()
                      and '__pycache__' not in p.parts
-                     and (p.suffix in {'.cpp', '.hpp', '.h', '.inc', '.S', '.py', '.cmake', '.txt', '.c', '.m', '.mm', '.metal', '.glsl', '.comp', '.vert', '.frag', '.json'}
-                          or p.name == 'CMakeLists.txt'))
+                     and (p.suffix in {'.cpp', '.hpp', '.h', '.inc', '.S', '.py', '.lua', '.txt', '.c', '.m', '.mm', '.metal', '.glsl', '.comp', '.vert', '.frag', '.json'}
+                          or p.name == 'premake5.lua'))
     return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(set(files))}
 
 
@@ -161,7 +161,7 @@ def main():
         checks.append({'name': 'runtime_and_original_chains', 'status': 'unverified', 'reason': 'Static-only run'})
     else:
         build = args.build_dir.resolve()
-        configure = ['cmake', '-S', ROOT, '-B', build,
+        configure = [sys.executable, ROOT/'tools/suite.py', 'configure', build,
                      '-DOR2_BUILD_PC_ORACLE='+('ON' if original_supported else 'OFF'),
                      '-DOR2_ORIGINAL_CHAIN_TESTS='+('ON' if original_supported and args.exe else 'OFF')]
         if args.exe:
@@ -173,13 +173,12 @@ def main():
         targets = sorted({target for target in TESTS.values() if target})
         if args.exe and original_supported:
             targets.append('compare_pc')
-        built = configured and run('build', ['cmake', '--build', build, '--target', *targets, '-j'+str(args.jobs)], 1800)['status'] == 'passed'
+        built = configured and run('build', ['make', '-C', build, 'config=release',  *targets, '-j'+str(args.jobs)], 1800)['status'] == 'passed'
         if built:
-            xml = out/'ctest.xml'
+            xml = out/'results.xml'
             if xml.exists():
                 xml.unlink() # own previous output, never an input
-            row = run('production_integration', ['ctest', '--test-dir', build, '--output-on-failure',
-                                               '--output-junit', xml, '-R', '^('+'|'.join(TESTS)+')$'], 900)
+            row = run('production_integration', [sys.executable, ROOT/'tools/suite.py', 'run', build, *TESTS, '--xml', xml], 900)
             try:
                 evidence = test_evidence(xml, TESTS)
             except (OSError, ET.ParseError):
@@ -223,14 +222,9 @@ def main():
                            'reason': 'Requires built Linux x86-64 oracle and owned pinned executable'})
     configuration = {}
     if args.build_dir:
-        cache = args.build_dir.resolve()/'CMakeCache.txt'
-        if cache.is_file():
-            for line in cache.read_text(errors='replace').splitlines():
-                if '=' not in line or line.startswith(('#','//')):
-                    continue
-                key, value = line.split('=',1);key=key.split(':',1)[0]
-                if key.startswith('OR2_') or key in ('CMAKE_BUILD_TYPE','CMAKE_CXX_COMPILER','CMAKE_CXX_FLAGS'):
-                    configuration[key] = value
+        settings = args.build_dir.resolve() / 'settings.json'
+        if settings.exists():
+            configuration = json.loads(settings.read_text())
     after = source_manifest()
     changed = sorted(path for path in before.keys() | after.keys() if before.get(path) != after.get(path))
     status = aggregate_status(checks, changed)

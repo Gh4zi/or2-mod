@@ -38,7 +38,7 @@ def main():
   state='failed' if any(x['status']=='failed' for x in rows) else 'unverified' if not rows or any(x['status']!='passed' for x in rows) else 'passed'
   report={'status':state,'muted':True,'original_sha256':digest,'trials':a.trials,'timeout_per_entry':a.timeout,'binaries':binaries,'argument_metadata':{k:{'path':str(v),'sha256':hashlib.sha256(v.read_bytes()).hexdigest()} for k,v in meta.items()},'checks':sorted(rows,key=lambda x:x['name']),'scope':'Every entry listed by each compiled legacy executable; random synthetic input only, not a percentage of gameplay verified.'}
   (o/'report.json').write_text(json.dumps(report,indent=2)+'\n');return state
- row,text=execute('build',['cmake','--build',b,'--target','game_selftest','bulk_selftest','x87_getter_selftest','zlib_exe_check','compare_pc','-j'+str(a.jobs)],1800)
+ row,text=execute('build',['make', '-C', b, 'config=release', 'game_selftest','bulk_selftest','x87_getter_selftest','zlib_exe_check','compare_pc','-j'+str(a.jobs)],1800)
  row['status']='passed' if row['returncode']==0 else 'unverified';rows.append(row);save()
  if row['returncode']!=0:return 2
  pending=[]

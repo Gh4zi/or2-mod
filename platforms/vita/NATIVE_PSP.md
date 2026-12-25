@@ -97,7 +97,7 @@ must not be mistaken for an optimisation. Vita3K fps only serve to diagnose the 
 
 ## Verification and sources
 
-The standalone tests are in `vita/tests` and build with CMake on a Linux host. The
+On Linux, run `premake5 --vita-tests gmake2` and `make -C build/vita-tests config=release` from the repository root. The
 archive used for these checks is the locally supplied PSP USA v1.03 edition.
 `psp_stage_check ALL.PSP STAGE...` validates the models and the sections;
 `psp_runtime_check ALL.PSP new-temporary-directory [STAGE]` checks loading from another

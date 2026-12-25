@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Whole-project validation entry point, without audio or manual gameplay.
 
-Discovers CMake tests and every declared original-code probe, rather than a C2C
+Discovers Premake tests and every declared original-code probe, rather than a C2C
 allowlist. Original probes are scoped comparisons, not complete game replays.
 Failures, absent tests, skipped tests, signals and empty reports remain visible.
 No source-gap baseline is changed by this tool. Commercial inputs stay external.
@@ -65,31 +65,8 @@ def mode_detector_proved(code,value):
 
 
 def read_configuration(build):
-    result={}
-    cache=build/'CMakeCache.txt'
-    if not cache.is_file():return result
-    for line in cache.read_text().splitlines():
-        if '=' in line and not line.startswith(('#','//')):
-            key,val=line.split('=',1);key=key.split(':',1)[0]
-            if key.startswith('OR2_') or key in ('CMAKE_BUILD_TYPE','CMAKE_CXX_COMPILER','CMAKE_CXX_FLAGS'):result[key]=val
-    return result
-
-
-def cmake_test_targets(build):
-    """Use CMake's evaluated target graph, including platform subdirectories."""
-    reply = build/'.cmake/api/v1/reply'
-    index = json.loads(max(reply.glob('index-*.json'), key=lambda p:p.stat().st_mtime).read_text())
-    model = json.loads((reply/index['reply']['client-or2-audit']['codemodel-v2']['jsonFile']).read_text())
-    targets = set()
-    for config in model['configurations']:
-        for ref in config['targets']:
-            target = json.loads((reply/ref['jsonFile']).read_text())
-            if target.get('type') != 'EXECUTABLE':
-                continue
-            name = target['name']
-            if any(source.get('path','').replace('\\','/').startswith('tools/tests/') for source in target.get('sources',[])) or name.startswith(('test_', 'x87_platform_selftest')) or name in ('host_nro','compare_pc','replay_wheels','game_selftest','bulk_selftest','x87_getter_selftest','zlib_exe_check'):
-                targets.add(name)
-    return sorted(targets)
+    settings = build / 'settings.json'
+    return json.loads(settings.read_text()) if settings.exists() else {}
 
 
 def subsystem(name):
@@ -118,7 +95,7 @@ def main():
     p.add_argument('--jobs',type=int,default=2)
     p.add_argument('--timeout',type=int,default=120)
     p.add_argument('--routines',nargs='+',help='Explicit investigation subset; omitted probes remain unverified')
-    p.add_argument('--oracles-only',action='store_true',help='Reuse a built runner; no production CTest evidence')
+    p.add_argument('--oracles-only',action='store_true',help='Reuse a built runner; no production test evidence')
     p.add_argument('--gameplay-suite',type=Path,help='Explicit native/original gameplay manifest; unverified scenarios fail this audit')
     a=p.parse_args()
     if not (1<=a.jobs<=8 and 1<=a.cases<=100000 and 5<=a.timeout<=1800):p.error('invalid jobs, cases or timeout')
@@ -154,26 +131,25 @@ def main():
         return row
     if not a.oracles_only:
         run('strict_and_connected', [sys.executable,ROOT/'tools/audit_runtime.py','--build-dir',build,'--exe',exe,'--d3dx29',dll,'--assets',assets,'--out',out/'integration','--cases',a.cases,'--jobs',a.jobs])
-        query=build/'.cmake/api/v1/query/client-or2-audit';query.mkdir(parents=True,exist_ok=True);(query/'codemodel-v2').touch()
-        configured=run('configure_all',['cmake','-S',ROOT,'-B',build])['status']=='passed'
-        targets=cmake_test_targets(build) if configured else []
+        import suite
+        targets = sorted(name for name, target in suite.projects().items() if not target.get('lib'))
         (out/'targets.json').write_text(json.dumps(targets,indent=2)+'\n')
         if targets:
             production_targets=[n for n in targets if not a.oracle_build_dir or n not in ('game_selftest','bulk_selftest','x87_getter_selftest','zlib_exe_check')]
-            run('build_all_tests',['cmake','--build',build,'--target',*production_targets,'-j'+str(a.jobs)],3600)
-            info=subprocess.run(['ctest','--test-dir',str(build),'--show-only=json-v1'],env=env,capture_output=True,text=True,check=True)
-            inventory=json.loads(info.stdout);(out/'test-inventory.json').write_text(json.dumps(inventory,indent=2)+'\n')
+            run('build_all_tests',['make', '-C', build, 'config=release', *production_targets,'-j'+str(a.jobs)],3600)
+            inventory = {'tests': [{'name': name, **spec} for name, spec in suite.cases().items()]}
+            (out/'test-inventory.json').write_text(json.dumps(inventory,indent=2)+'\n')
             expected=[t['name'] for t in inventory['tests']]
-            xml=out/'ctest.xml'
+            xml=out/'results.xml'
             if xml.exists():xml.unlink()
-            row=run('all_production_tests',['ctest','--test-dir',build,'--output-on-failure','--timeout','300','--output-junit',xml],7200)
+            row=run('all_production_tests',[sys.executable, ROOT/'tools/suite.py', 'run', build, '--xml', xml],7200)
             try:evidence=test_evidence(xml,expected)
             except (OSError,ValueError,ET.ParseError):evidence={n:'unverified' for n in expected}
             row['cases']=evidence
             if not evidence or set(evidence.values())!={'passed'}:row['status']='failed' if 'failed' in evidence.values() else 'unverified'
     else:
         checks.append({'name':'production_tests','status':'unverified','reason':'--oracles-only'})
-        run('build_original_runner',['cmake','--build',build,'--target','compare_pc','-j'+str(a.jobs)],3600)
+        run('build_original_runner',['make', '-C', build, 'config=release', 'compare_pc','-j'+str(a.jobs)],3600)
     if not a.oracles_only:
         # These are actual application scenarios, not mock-service unit logs.
         logs=[f for f in Path(env['OR2_HOST_TEST_OUTPUT']).rglob('*.txt') if f.name in ('trace.txt','with-exe.txt','first-launch.txt','cache.txt')]
@@ -186,11 +162,11 @@ def main():
     runner_ready=True
     if a.oracle_build_dir:
         production_configuration=read_configuration(build)
-        configured=run('configure_original_behavior',['cmake','-S',ROOT,'-B',oracle_build,
+        configured=run('configure_original_behavior',[sys.executable, ROOT/'tools/suite.py', 'configure', oracle_build,
             '-DOR2_BUILD_PC_ORACLE=ON','-DOR2_ENHANCEMENTS=OFF','-DOR2_NO_TRANSLATIONS=OFF',
             '-DOR2_X87_FAST='+production_configuration.get('OR2_X87_FAST','OFF'),
             '-DOR2_EXE='+str(exe),'-DOR2_PC_EXECUTABLE='+str(exe),'-DOR2_PC_ASSET_ROOT='+str(assets)])['status']=='passed'
-        runner_ready=configured and run('build_original_behavior',['cmake','--build',oracle_build,'--target','compare_pc','-j'+str(a.jobs)],3600)['status']=='passed'
+        runner_ready=configured and run('build_original_behavior',['make', '-C', oracle_build, 'config=release', 'compare_pc','-j'+str(a.jobs)],3600)['status']=='passed'
     folder=out/'original';folder.mkdir(exist_ok=True)
     def probe(name):
         report=folder/(name+'.json');log=folder/(name+'.log')

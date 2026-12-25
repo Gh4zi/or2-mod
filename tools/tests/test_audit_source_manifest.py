@@ -5,7 +5,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'tools'))
 from audit_runtime import source_manifest
 class Controls(unittest.TestCase):
  def setUp(self):
-  self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name);(self.root/'CMakeLists.txt').write_text('project(fixture)');(self.root/'tools').mkdir();(self.root/'tests').mkdir()
+  self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name);(self.root/'premake5.lua').write_text('project("fixture")');(self.root/'tools/tests').mkdir(parents=True);(self.root/'tests').mkdir()
  def tearDown(self):self.temp.cleanup()
  def test_tool_control_json_included(self):
   p=self.root/'tools/rules.json';p.write_text('{"rule":1}');self.assertEqual(source_manifest(self.root)['tools/rules.json'],hashlib.sha256(p.read_bytes()).hexdigest())

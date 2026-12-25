@@ -17,15 +17,8 @@ for file in "$radv/lib/libvulkan_radeon.ps5.a" "$sdk/target/lib/libps5platform.a
 done
 # OR2_ENHANCEMENTS=OFF builds the original game (src/client/component/enhancements/config.hpp): no upscaler.
 enhancements=${OR2_ENHANCEMENTS:-ON}
-system=${OR2_BUILD_SYSTEM:-premake}
-if [[ $system == premake ]]; then
-    export OR2_PS5_FSR=${OR2_PS5_FSR:-OFF}
-    if [[ $OR2_PS5_FSR != OFF || ${OR2_PS5_FSR4:-OFF} != OFF ]]; then
-        echo "FSR requires OR2_BUILD_SYSTEM=cmake" >&2; exit 2
-    fi
-elif [[ $system != cmake ]]; then
-    echo "Expected premake or cmake" >&2; exit 2
-fi
+export OR2_PS5_FSR=${OR2_PS5_FSR:-OFF}
+export OR2_FSR_FRAMEGEN=${OR2_FSR_FRAMEGEN:-ON}
 if [[ $enhancements == OFF ]];then export OR2_PS5_FSR=OFF OR2_PS5_FSR4=OFF;fi
 # FSR sources remain private downloaded dependencies under work, verified by
 # the pinned fetcher. They are only needed when this adapter is enabled.
@@ -42,34 +35,26 @@ if [[ ${OR2_PS5_FSR:-ON} == ON && ${OR2_PS5_FSR4:-OFF} == ON ]];then
 fi
 # The pinned RADV SDK supplies the platform/CRT; PacBrew supplies SDL/media.
 export PS5_PAYLOAD_SDK="$sdk"
-if [[ $system == premake ]]; then
-    export OR2_MEDIA_ROOT="$media" OR2_RADV_ROOT="$radv"
-    archive="$root/build/ps5/bin/Release"
-    (
-        cd "$root"
-        gen=build/ps5/generated
-        mkdir -p "$gen"
-        common=(--compiler "$(command -v glslangValidator)" --validator "$(command -v spirv-val)")
-        profiles=()
-        IFS=';' read -ra caches <<< "${OR2_PS5_VK_PROFILE_CACHES:-}"
-        for cache in "${caches[@]}"; do profiles+=(--profile-cache "$cache"); done
-        python3 tools/compile_vulkan_shaders.py "$root/$gen/pc_vk_shaders.hpp" "${common[@]}" \
-            --optimizer "$(command -v spirv-opt)" --pipeline-states platforms/ps5/title/vulkan_pipeline_states.zlib "${profiles[@]}"
-        python3 tools/compile_vulkan_typed_shaders.py "$root/$gen/vk_typed_shaders.hpp" "${common[@]}"
-        premake5 --ps5 gmake2
-        make -C build/ps5 config=release clean
-        make -C build/ps5 config=release -j "${OR2_BUILD_JOBS:-4}" CXX="sh $driver/tooling/prospero-clang18" AR=llvm-ar
-    )
-else
-"$sdk/bin/prospero-cmake" -S "$root/platforms/ps5/title" -B "$archive" -G Ninja \
-    -DCMAKE_BUILD_TYPE=Release -DOR2_PS5_VULKAN=ON \
-    -DOR2_PS5_NATIVE_ARCHIVE=ON -DOR2_PS5_RADV_ROOT="$radv" -DOR2_PS5_MEDIA_ROOT="$media" \
-    -DOR2_PS5_VK_PROFILE_CACHES="${OR2_PS5_VK_PROFILE_CACHES:-}" \
-    -DOR2_PS5_MENU_TRACE="${OR2_PS5_MENU_TRACE:-OFF}" \
-    -DOR2_GAMEPLAY_DIAGNOSTICS="${OR2_GAMEPLAY_DIAGNOSTICS:-OFF}" \
-    -DOR2_PS5_FSR="${OR2_PS5_FSR:-ON}" -DOR2_PS5_FSR4="${OR2_PS5_FSR4:-OFF}" -DOR2_ENHANCEMENTS="$enhancements"
-cmake --build "$archive" -j "${OR2_BUILD_JOBS:-4}"
-fi
+export OR2_MEDIA_ROOT="$media" OR2_RADV_ROOT="$radv"
+archive="$root/build/ps5/bin/Release"
+(
+    cd "$root"
+    gen=build/ps5/generated
+    mkdir -p "$gen"
+    common=(--compiler "$(command -v glslangValidator)" --validator "$(command -v spirv-val)")
+    profiles=()
+    IFS=';' read -ra caches <<< "${OR2_PS5_VK_PROFILE_CACHES:-}"
+    for cache in "${caches[@]}"; do profiles+=(--profile-cache "$cache"); done
+    python3 tools/compile_vulkan_shaders.py "$root/$gen/pc_vk_shaders.hpp" "${common[@]}" \
+        --optimizer "$(command -v spirv-opt)" --pipeline-states platforms/ps5/title/vulkan_pipeline_states.zlib "${profiles[@]}"
+    python3 tools/compile_vulkan_typed_shaders.py "$root/$gen/vk_typed_shaders.hpp" "${common[@]}"
+    if [[ $OR2_PS5_FSR == ON ]]; then
+        python3 tools/prepare_fsr.py "$gen/fsr"
+    fi
+    premake5 --ps5 gmake2
+    make -C build/ps5 config=release clean
+    make -C build/ps5 config=release -j "${OR2_BUILD_JOBS:-4}" CXX="sh $driver/tooling/prospero-clang18" AR=llvm-ar
+)
 mkdir -p "$app/obj" "$app/stubs" "$app/tooling/native" "$app/native/PPSA99106/sce_sys" "$app/native/PPSA99106/sce_module"
 cp "$driver/tooling/native/ps5-pie.ld" "$app/tooling/native/ps5-pie.ld"
 cp "$driver/tooling/psbc/ps5-pie-unwind.ld" "$app/tooling/native/ps5-pie-unwind.ld"
@@ -99,8 +84,7 @@ printf '{ local: _setjmp; _longjmp; ___mb_cur_max; sendmmsg; recvmmsg; };\n' > "
 radv_link_flags+=(--version-script "$app/media-local.map")
 fsr_libraries=()
 if [[ ${OR2_PS5_FSR:-ON} == ON ]];then
-    fsr_libraries+=("$archive/fsr/liboutrun_fsr31_vulkan.a" "$archive/fsr/liboutrun_fsr.a")
-    if [[ ${OR2_PS5_FSR4:-OFF} == ON ]];then fsr_libraries+=("$archive/fsr/liboutrun_fsr4_vulkan.a");fi
+    fsr_libraries+=("$archive/liboutrun_fsr31_vulkan.a")
 fi
 libraries=()
 # RADV's whole archive already contains its pinned zlib implementation.
