@@ -2,6 +2,8 @@
 """Compile the recovered GLSL (platforms/switch/shaders) to Vulkan SPIR-V for the shared
 Vulkan back end (src/client/component/render/vulkan: PS5 and Linux ports); no game files needed."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+import os
 import re
 import struct
 import subprocess
@@ -16,6 +18,7 @@ parser.add_argument('--optimizer', default='spirv-opt')
 parser.add_argument('--profile-cache', action='append', type=Path, default=[], help='Optional private runtime pipeline cache; bake its observed program combinations')
 parser.add_argument('--pipeline-states', type=Path, help='Portable pipeline keys to prepare at startup')
 args = parser.parse_args()
+workers = max(1, int(os.environ.get('OR2_SHADER_JOBS', min(4, os.cpu_count() or 1))))
 root = Path(__file__).resolve().parent.parent
 backend = root / 'src/client/component/render/vulkan'
 shaders = root / 'platforms/switch/shaders'
@@ -241,8 +244,8 @@ for profile in args.profile_cache:
 # Bake both scene variants from the same observed programs: switching FSR
 # must not reintroduce full uber-shader optimization on the console CPU.
 programs.update((kind+1 if kind==3 else kind+5,key) for kind,key in list(programs))
-prepared=[]
-for index,(kind,key) in enumerate(sorted(programs)):
+def optimize_variant(item):
+    index, (kind, key) = item
     name={1:'ps11.frag',2:'ps14.frag',3:'native.vert',4:'native_fsr.vert',6:'ps11_fsr.frag',7:'ps14_fsr.frag'}[kind]
     constant_values=' '.join(f'{i}:{value-1 if i>=17 and kind not in (3,4) else value}' for i,value in enumerate(key))
     symbol=f'prepared_{index}'
@@ -250,10 +253,18 @@ for index,(kind,key) in enumerate(sorted(programs)):
     subprocess.run([args.optimizer,str(binaries[name]),'--set-spec-const-default-value',constant_values,
                     '--freeze-spec-const','--fold-spec-const-op-composite','-O','-o',str(output)],check=True)
     subprocess.run([args.validator,'--target-env','vulkan1.0',str(output)],check=True)
-    data=output.read_bytes();emit(symbol,data)
-    padded=tuple(key)+(0,)*(33-len(key))
-    prepared.append('{'+str(kind)+',{{'+','.join(map(str,padded))+'}},'+symbol+',sizeof('+symbol+')}')
-    print(f'Offline shader {index}: kind={kind}, {binaries[name].stat().st_size} -> {len(data)} bytes')
+    return kind, key, symbol, output
+
+
+# Each optimizer writes its own file. Only the calling thread emits the header.
+prepared = []
+with ThreadPoolExecutor(max_workers=workers) as pool:
+    for kind, key, symbol, output in pool.map(optimize_variant, enumerate(sorted(programs))):
+        emit(symbol, output.read_bytes())
+        padded = tuple(key) + (0,) * (33 - len(key))
+        prepared.append('{' + str(kind) + ',{{' + ','.join(map(str, padded)) + '}},' + symbol + ',sizeof(' + symbol + ')}')
+        if len(prepared) % 25 == 0:
+            print(f'Prepared {len(prepared)}/{len(programs)} shader variants', flush=True)
 header.append('struct PreparedShader {unsigned kind;std::array<std::int32_t,33> key;const std::uint32_t* words;std::size_t bytes;};')
 header.append('inline constexpr std::array<PreparedShader,'+str(len(prepared))+'> prepared_shaders{{'+','.join(prepared)+'}};')
 # Captured render states can be warmed even on a fresh console.

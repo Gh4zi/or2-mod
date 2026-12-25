@@ -13,6 +13,8 @@ Adaptations (nothing else changes, so both backends run the same arithmetic):
     python3 tools/compile_vulkan_typed_shaders.py OUTPUT_HEADER [--compiler glslangValidator] [--validator spirv-val]
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+import os
 import re
 import struct
 import subprocess
@@ -24,6 +26,7 @@ parser.add_argument('output', type=Path)
 parser.add_argument('--compiler', default='glslangValidator')
 parser.add_argument('--validator', default='spirv-val')
 args = parser.parse_args()
+workers = max(1, int(os.environ.get('OR2_SHADER_JOBS', min(4, os.cpu_count() or 1))))
 root = Path(__file__).resolve().parent.parent
 shaders = root / 'platforms/switch/shaders'
 table_path = root / 'platforms/switch/source/switch_typed_programs.inc'
@@ -66,25 +69,37 @@ def vulkan(text, stage):
     return text
 
 
-stages = {}
-reads_texcoord = {}
+def compile_stage(item):
+    name, stage = item
+    source = work / (name + '.' + stage)
+    text = stage_sources[name]
+    source.write_text(vulkan(text, stage), newline='\n')
+    binary = source.with_suffix(source.suffix + '.spv')
+    subprocess.run([args.compiler, '-V', '--target-env', 'vulkan1.0', '-o', str(binary), str(source)], check=True,
+                   stdout=subprocess.DEVNULL)
+    subprocess.run([args.validator, '--target-env', 'vulkan1.0', str(binary)], check=True)
+    inputs = sum(1 << int(m) for m in re.findall(r'layout\(location=(\d+)\) in vec4 in_a\1;', text)) if stage == 'vert' else 0
+    source_code = re.sub(r'//[^\n]*|/\*.*?\*/', '', text, flags=re.S)
+    body, blocks = re.subn(r'\buniform\s+TTexCoordRecord\s*\{\s*vec4\s+texcoords\s*\[16\]\s*;\s*\}\s*;', '', source_code)
+    # A coordinate row index is host metadata. Treat unrecognized block layouts as readers.
+    reads = blocks != 1 or bool(re.search(r'\btexcoords\b|\bI_\s*\.\s*b\b(?!\s*\.\s*[yzw]\b)', body))
+    return name, binary.read_bytes(), inputs, reads
+
+
+# Keep first-use order stable so scheduling does not change the generated IDs.
+jobs = {}
 for key, vs, fs, ss in rows:
     for name, stage in ((vs, 'vert'), (fs, 'frag'), (ss, 'frag')):
-        if not name or name in stages:
-            continue
-        source = work / (name + '.' + stage)
-        text = stage_sources[name]
-        source.write_text(vulkan(text, stage), newline='\n')
-        binary = source.with_suffix(source.suffix + '.spv')
-        subprocess.run([args.compiler, '-V', '--target-env', 'vulkan1.0', '-o', str(binary), str(source)], check=True,
-                       stdout=subprocess.DEVNULL)
-        subprocess.run([args.validator, '--target-env', 'vulkan1.0', str(binary)], check=True)
-        inputs = sum(1 << int(m) for m in re.findall(r'layout\(location=(\d+)\) in vec4 in_a\1;', text)) if stage == 'vert' else 0
-        source_code = re.sub(r'//[^\n]*|/\*.*?\*/', '', text, flags=re.S)
-        body, blocks = re.subn(r'\buniform\s+TTexCoordRecord\s*\{\s*vec4\s+texcoords\s*\[16\]\s*;\s*\}\s*;', '', source_code)
-        # A coordinate row index is host metadata. Treat unrecognized block layouts as readers.
-        reads_texcoord[name] = blocks != 1 or bool(re.search(r'\btexcoords\b|\bI_\s*\.\s*b\b(?!\s*\.\s*[yzw]\b)', body))
-        stages[name] = (len(stages), binary.read_bytes(), inputs)
+        if name:
+            jobs.setdefault(name, stage)
+stages = {}
+reads_texcoord = {}
+with ThreadPoolExecutor(max_workers=workers) as pool:
+    for name, data, inputs, reads in pool.map(compile_stage, jobs.items()):
+        stages[name] = (len(stages), data, inputs)
+        reads_texcoord[name] = reads
+        if len(stages) % 100 == 0:
+            print(f'Compiled {len(stages)}/{len(jobs)} typed stages', flush=True)
 
 ordered = sorted(stages.values())
 blob = b''.join(data for _, data, _ in ordered)

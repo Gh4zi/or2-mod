@@ -5,7 +5,7 @@ base=${OR2_PS5_TOOL_ROOT:-"$HOME/.local/share/outrun-ps5"}
 cache="$base/vulkan"
 mkdir -p "$cache"
 if [[ ${1:-} == --dependencies ]];then
-    deps=(wget git unzip make clang clang-18 llvm-21-dev libclang-21-dev libclang-cpp21-dev libclc-21 libclc-21-dev
+    deps=(wget git unzip make llvm clang clang-18 llvm-21-dev libclang-21-dev libclang-cpp21-dev libclc-21 libclc-21-dev
         libllvmspirvlib-21-dev meson ninja-build rsync python3-mako python3-yaml bison flex
         spirv-tools spirv-tools-dev spirv-tools-headers glslang-tools libvulkan-dev vulkan-validationlayers
         libdrm-dev libudev-dev libexpat1-dev zlib1g-dev python3-packaging)
@@ -28,6 +28,22 @@ printf '#!/usr/bin/env bash\nexec ninja -j "${OR2_BUILD_JOBS:-4}" "$@"\n' > "$ca
 chmod +x "$cache/ninja-outrun"
 export NINJA="$cache/ninja-outrun"
 bash "$cache/PS5_Vulkan/tools/setup-native-dependencies.sh"
-bash "$cache/PS5_Vulkan/tools/build-radv.sh" release
+# Meson probes the archiver with --version. Use the host LLVM archiver for
+# the target's ELF objects without modifying the pinned SDK or Mesa sources.
+export OR2_MESON="${MESON:-$(command -v meson)}"
+export OR2_ARCHIVER_FILE="$cache/archiver.ini"
+printf "[binaries]\nar = '%s'\n" "$(command -v llvm-ar)" > "$OR2_ARCHIVER_FILE"
+cat > "$cache/meson-or2" <<'MESON'
+#!/usr/bin/env bash
+set -eu
+for arg in "$@"; do
+    if [[ $arg == */ps5-cross.ini ]]; then
+        exec "$OR2_MESON" "$@" --cross-file "$OR2_ARCHIVER_FILE"
+    fi
+done
+exec "$OR2_MESON" "$@"
+MESON
+chmod +x "$cache/meson-or2"
+MESON="$cache/meson-or2" bash "$cache/PS5_Vulkan/tools/build-radv.sh" release
 printf 'PS5 RADV ready: %s\n' "$cache/PS5_Vulkan/.deps/native/radv-release"
 bash "$(dirname "$0")/patch_ps5_radv.sh"   # fixes of this port over the pinned RADV
