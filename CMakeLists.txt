@@ -188,7 +188,7 @@ target_link_libraries(outrun_native_runtime PUBLIC outrun_driving outrun_pc_pmt 
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/race_robots.cpp src/client/game/platform/race_robots_runtime.cpp src/client/game/platform/race_translated.cpp src/client/game/platform/race_modes.cpp src/client/game/platform/race_course_passes.cpp src/client/game/platform/race_variant_owners.cpp src/client/game/platform/pc_input_devices.cpp src/client/game/platform/pc_network.cpp src/client/game/platform/pc_network_tr.cpp src/client/game/platform/frontend_lists_tr.cpp src/client/game/platform/race_network_cars_tr.cpp src/client/game/platform/requests_tr.cpp src/client/game/platform/bulk_tr.cpp src/client/game/platform/bulk_fallback.cpp src/client/game/platform/bulk_native.cpp src/common/system/network_bsd.cpp src/client/game/platform/translated_crt.cpp src/client/game/platform/race_sound_runtime.cpp src/client/game/platform/rob_motion_tables.cpp src/client/game/platform/rob_motion.cpp src/client/game/platform/object_db.cpp src/client/game/platform/rob_disp.cpp src/client/game/platform/rob_osage.cpp src/client/game/platform/rob_motion_engine.cpp src/client/game/platform/rob_flag.cpp src/client/game/platform/pc_shadow_volume.cpp)
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/translations_absent.cpp)
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/render_capture.cpp)
-target_sources(outrun_native_runtime PRIVATE src/client/game/platform/scud_f40_convert.cpp src/client/game/platform/scud_f40_startup.cpp)
+target_sources(outrun_native_runtime PRIVATE src/client/game/platform/scud_f40.cpp)
 find_package(JPEG QUIET)
 if(JPEG_FOUND)
     include(CheckCXXSourceCompiles)
@@ -359,11 +359,10 @@ target_sources(outrun_native_runtime PRIVATE src/client/game/platform/frontend_v
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/vehicle_creation_queue.cpp)
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/vehicle_constructor.cpp)
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/vehicle_body_init.cpp)
-target_sources(outrun_native_runtime PRIVATE src/client/game/platform/vehicle_preview_event.cpp)
-target_sources(outrun_native_runtime PRIVATE src/client/game/platform/vehicle_preview_init.cpp)
+target_sources(outrun_native_runtime PRIVATE src/client/game/platform/vehicle_preview.cpp)
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/game_data.cpp)
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/camera_render_binding.cpp)
-target_sources(outrun_native_runtime PRIVATE src/client/game/platform/pc_prepared_recipe.cpp src/client/game/platform/pc_prepared_recipe_factory.cpp src/client/game/platform/pc_flat_node_preparation.cpp src/client/game/platform/pc_static_material_control.cpp src/client/game/platform/pc_identity_world_visibility.cpp src/client/game/platform/pc_render_light_native.cpp)
+target_sources(outrun_native_runtime PRIVATE src/client/game/platform/pc_prepared_recipe.cpp src/client/game/platform/pc_flat_node_preparation.cpp src/client/game/platform/pc_static_material_control.cpp src/client/game/platform/pc_identity_world_visibility.cpp src/client/game/platform/pc_render_light_native.cpp)
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/vehicle_model_draw.cpp src/client/game/platform/pc_render_queue.cpp src/client/game/platform/pc_vertex_shader_setup.cpp src/client/game/platform/pc_pmt_loader.cpp src/client/game/platform/embedded_shader_data.cpp src/client/game/platform/pc_pixel_program.cpp src/client/game/platform/pc_render_flush.cpp src/client/game/platform/render_worker.cpp src/client/game/platform/pc_scene_display.cpp src/client/game/platform/pc_vehicle_display.cpp src/client/game/platform/pc_frame_render.cpp src/client/game/platform/pc_glare.cpp src/client/game/platform/pc_car_reflection.cpp src/client/game/platform/pc_scene_environment.cpp src/client/game/platform/pc_scene_renderer.cpp src/client/game/platform/pc_scene_select_car.cpp src/client/game/platform/pc_headlight_pool.cpp src/client/game/platform/pc_shader_programs.cpp src/client/game/platform/pc_shader_programs_generated.cpp src/client/game/platform/pc_dds.cpp src/client/game/platform/pc_file_texture.cpp src/client/game/platform/pc_soft_d3d9.cpp)
 add_executable(test_vehicle_constructor tools/tests/test_vehicle_constructor.cpp)
 target_link_libraries(test_vehicle_constructor PRIVATE outrun_native_runtime)
@@ -836,8 +835,7 @@ add_executable(test_switch_entry_link
   src/client/game/platform/vehicle_creation_queue.cpp
   src/client/game/platform/vehicle_constructor.cpp
   src/client/game/platform/vehicle_body_init.cpp
-  src/client/game/platform/vehicle_preview_event.cpp
-  src/client/game/platform/vehicle_preview_init.cpp
+  src/client/game/platform/vehicle_preview.cpp
   src/client/game/platform/game_data.cpp
   src/client/game/platform/camera_render_binding.cpp
   src/client/game/platform/vehicle_model_draw.cpp
@@ -847,7 +845,7 @@ add_executable(test_switch_entry_link
   src/client/game/platform/pc_pmt_loader.cpp
   src/client/game/platform/embedded_shader_data.cpp
   src/client/game/platform/pc_pixel_program.cpp src/client/game/platform/pc_render_flush.cpp
-  src/client/game/platform/pc_prepared_recipe.cpp src/client/game/platform/pc_prepared_recipe_factory.cpp src/client/game/platform/pc_flat_node_preparation.cpp src/client/game/platform/pc_static_material_control.cpp src/client/game/platform/pc_identity_world_visibility.cpp src/client/game/platform/pc_render_light_native.cpp
+  src/client/game/platform/pc_prepared_recipe.cpp src/client/game/platform/pc_flat_node_preparation.cpp src/client/game/platform/pc_static_material_control.cpp src/client/game/platform/pc_identity_world_visibility.cpp src/client/game/platform/pc_render_light_native.cpp
   src/client/game/platform/render_worker.cpp
   src/client/game/platform/pc_scene_display.cpp
   src/client/game/platform/pc_vehicle_display.cpp
@@ -992,10 +990,9 @@ if(OR2_BUILD_PC_ORACLE)
   target_sources(compare_pc PRIVATE src/client/game/platform/vehicle_creation_queue.cpp)
   target_sources(compare_pc PRIVATE src/client/game/platform/vehicle_constructor.cpp src/client/game/platform/driving_data_pack.cpp)
   target_sources(compare_pc PRIVATE src/client/game/platform/vehicle_body_init.cpp)
-  target_sources(compare_pc PRIVATE src/client/game/platform/vehicle_preview_event.cpp)
-  target_sources(compare_pc PRIVATE src/client/game/platform/vehicle_preview_init.cpp)
+  target_sources(compare_pc PRIVATE src/client/game/platform/vehicle_preview.cpp)
   target_sources(compare_pc PRIVATE src/client/game/platform/game_data.cpp)
-  target_sources(compare_pc PRIVATE src/client/game/platform/pc_prepared_recipe.cpp src/client/game/platform/pc_prepared_recipe_factory.cpp src/client/game/platform/pc_flat_node_preparation.cpp src/client/game/platform/pc_static_material_control.cpp src/client/game/platform/pc_identity_world_visibility.cpp src/client/game/platform/pc_render_light_native.cpp)
+  target_sources(compare_pc PRIVATE src/client/game/platform/pc_prepared_recipe.cpp src/client/game/platform/pc_flat_node_preparation.cpp src/client/game/platform/pc_static_material_control.cpp src/client/game/platform/pc_identity_world_visibility.cpp src/client/game/platform/pc_render_light_native.cpp)
   target_sources(compare_pc PRIVATE src/client/game/platform/vehicle_model_draw.cpp src/client/game/platform/pc_render_queue.cpp src/client/game/platform/pc_vertex_shader_setup.cpp src/client/game/platform/pc_pmt_loader.cpp src/client/game/platform/embedded_shader_data.cpp src/client/game/platform/pc_pixel_program.cpp src/client/game/platform/pc_render_flush.cpp src/client/game/platform/render_worker.cpp src/client/game/platform/pc_scene_display.cpp src/client/game/platform/pc_vehicle_display.cpp src/client/game/platform/pc_frame_render.cpp src/client/game/platform/pc_glare.cpp src/client/game/platform/pc_car_reflection.cpp src/client/game/platform/pc_scene_environment.cpp src/client/game/platform/pc_scene_renderer.cpp src/client/game/platform/pc_scene_select_car.cpp src/client/game/platform/pc_headlight_pool.cpp src/client/game/platform/pc_shader_programs.cpp src/client/game/platform/pc_shader_programs_generated.cpp src/client/game/platform/pc_dds.cpp src/client/component/render/texture_decode.cpp src/client/component/render/pmt_texture_source.cpp src/client/component/render/native_mesh_source.cpp src/client/game/platform/pc_file_texture.cpp src/client/game/platform/pc_soft_d3d9.cpp)
   target_link_libraries(compare_pc PRIVATE ZLIB::ZLIB)
   target_sources(compare_pc PRIVATE src/client/game/platform/race_asset_pack.cpp)

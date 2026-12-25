@@ -7,9 +7,8 @@ return function(inline)
         "src/client/game/driving/*.cpp", "src/client/game/platform/*.cpp", "src/common/system/*.cpp", "src/client/client.cpp",
         "src/client/game/asset_views.cpp", "src/client/game/pc_pmt.cpp", "src/client/loader/ports/pecompact_memory.cpp",
         "src/client/component/render/native_mesh_source.cpp", "src/client/component/render/native_material_source.cpp",
-        "src/client/component/render/native_model_submission.cpp", "src/client/component/render/native_model_asset.cpp",
-        "src/client/component/render/native_model_parameters.cpp", "src/client/component/render/native_sprite_geometry.cpp",
-        "src/client/component/render/native_sprite_submission.cpp", "src/client/component/render/pmt_texture_source.cpp",
+        "src/client/component/render/models.cpp", "src/client/component/render/native_model_asset.cpp",
+        "src/client/component/render/sprites.cpp", "src/client/component/render/pmt_texture_source.cpp",
         "src/client/component/render/texture_decode.cpp"
     }
     removefiles { "src/client/game/platform/render_capture_jpeg.cpp" }

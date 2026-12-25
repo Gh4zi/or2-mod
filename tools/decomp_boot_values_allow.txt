@@ -5,15 +5,15 @@
 #
 # Input structs: every caller fills the field (the default is never used).
 src/driving/pc_camera.hpp|frame_blend_634b34 :: input of 4493E0: every PcCameraBlend is built with the blend (pc_scene_renderer.cpp:219/246, race_course_passes.cpp:576, race_ghosts_runtime.cpp:202, race_player_car.cpp:300)
-src/platform/vehicle_preview_event.hpp|frame_blend_634b34 :: input of the preview event (vehicle_preview_event.cpp:11); the caller passes the blend
+src/platform/vehicle_preview_event.hpp|frame_blend_634b34 :: input of the preview event (vehicle_preview.cpp:276); the caller passes the blend
 src/driving/pc_car_services_net.hpp|counter_656234 :: input of 451180 (PcAllocateResultState); no runtime caller builds it (tests fill it)
 src/driving/pc_common_control.hpp|game_mode_78026c :: rank-provider inputs (459D10 / 459E10): the callers pass the live mode
 src/driving/pc_common_control.hpp|game_variant_780258 :: rank-provider inputs: the callers pass the live variant
 src/platform/pc_frame_render.hpp|screen_740c94 :: input of the frame passes: pc_scene_renderer.cpp:557 sets 1.0 (the EXE value)
 src/platform/pc_frame_render.hpp|screen_740c98 :: input of the frame passes: pc_scene_renderer.cpp:557 sets 1.0 (the EXE value)
 src/platform/pc_render_flush.hpp|pixel_fog_740c88 :: input of 40D840: every PcEnvironmentRenderTables gets pc_pixel_fog_740c88() (pc_scene_renderer.cpp:356..525)
-src/platform/frontend_car_select.hpp|flag_680bd0 :: copied from the 4A6ED0 inputs (native_car_select.cpp:216; vehicle_preview_init.cpp:109 sets 1)
-src/platform/vehicle_preview_init.hpp|flag_680bd0 :: input of 4A6ED0: vehicle_preview_init.cpp:109 sets 1 before the call
+src/platform/frontend_car_select.hpp|flag_680bd0 :: copied from the 4A6ED0 inputs (native_car_select.cpp:216; vehicle_preview.cpp:211 sets 1)
+src/platform/vehicle_preview_init.hpp|flag_680bd0 :: input of 4A6ED0: vehicle_preview.cpp:211 sets 1 before the call
 # Config values: the *_set flags pick the ini value, else the EXE default is applied at use.
 src/platform/pc_glare.hpp|width_740c8c :: config.ini DX/RES/WIDTH (width_set); unset: the EXE value at use (pc_scene_renderer.cpp:41)
 src/platform/pc_glare.hpp|height_740c90 :: config.ini DX/RES/HEIGHT (height_set)
