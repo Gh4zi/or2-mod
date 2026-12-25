@@ -670,7 +670,8 @@ struct InputFrame {
         const auto* table=mode==16u?d.race_source:d.source;
         static constexpr std::uint32_t Analog[8]{0x2,0x4,0x8,0x10,0x800,0x400,0x1000,0x2000};
         static constexpr std::uint32_t Held[8]{0x40,0x20,0x100,0x80,0x1,0x200,0x100000,0x8000000};
-        std::uint32_t out=0;
+        // C2C shows Tab for the accelerator action in car and course menus.
+        std::uint32_t out=(mode!=16u&&(keys[0x0f]&0x80u))?0x2000u:0u;
         for(unsigned i=0;i<16;++i)if(keys[table[i]&0xffu]&0x80u)out|=i<8u?Analog[i]:Held[i-8u];
         return out;
     }
