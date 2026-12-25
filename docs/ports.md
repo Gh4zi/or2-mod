@@ -251,13 +251,13 @@ The [baseline push](https://github.com/Gh4zi/OR2-Mod/actions/runs/51862002456) p
 
 | Target | Command and evidence | Open checks |
 | --- | --- | --- |
-| Host | `premake5 gmake2`, Debug control and nine workflow regression cases passed in WSL | Extended suite requires owned inputs |
-| Linux | `premake5 --port=linux gmake2`, Release [archive](https://github.com/Gh4zi/OR2-Mod/actions/runs/51862002456/artifacts/17879331177) | Optional FSR and DLSS parity |
+| Host | `premake5 gmake2`, Debug control, nine workflow cases and five diagnostic render checks passed in WSL | Extended suite requires owned inputs |
+| Linux | `premake5 --port=linux gmake2`, local Release archive validated, [CI archive](https://github.com/Gh4zi/OR2-Mod/actions/runs/51862002456/artifacts/17879331177) | Optional FSR and DLSS parity |
 | Android | `premake5 --port=android package`, [debug APK](https://github.com/Gh4zi/OR2-Mod/actions/runs/51862002456/artifacts/17880065031) | ARM64 device |
-| PS5 | `bash tools/build_ps5_vulkan.sh`, [native ZIP from run 29](https://github.com/Gh4zi/OR2-Mod/actions/runs/51852738142/artifacts/17876109050) | Software ELF, FSR and console |
-| Windows and Xbox | `python deps/msvc.py windows` passed with VS2022 ClangCL. Windows FXAA passed | Full clients and Xbox UWP package |
+| PS5 | `bash tools/build_ps5_vulkan.sh`, [native ZIP from run 29](https://github.com/Gh4zi/OR2-Mod/actions/runs/51852738142/artifacts/17876109050) and local `premake5 --port=ps5 --software package` ELF checksum passed | FSR and console |
+| Windows and Xbox | `python deps/msvc.py windows` passed with VS2022 ClangCL. Windows FXAA and desktop links passed. `premake5 --port=xbox --uwp vs2022` and `OutRunXbox.vcxproj` produced an unsigned x64 MSIX | UWP signing and device testing |
 | macOS | `sh platforms/mac/tools/build-dependencies.sh` uses pinned static packages | Apple Silicon, Metal, app signing |
-| PS4 and Switch | `premake5 --port=ps4 package` or `--port=switch package` | Native packaging and hardware validation |
+| PS4 and Switch | `premake5 --port=ps4 package` or `--port=switch package` | PS4 PKG passed 30 checks. Switch NRO contains the icon, metadata and 1,902 shaders. Hardware testing remains open |
 | Vita | `premake5 --vita-tests --platform-tests=video_settings_check gmake2` passed 16 checks after compiling and running below | Full overlay fails at `pc_glare.cpp.patch` |
 
 Run `make -C build/vita-tests config=release -j2` and then
@@ -287,6 +287,7 @@ tests set `OR2_TEST_JPEG=ON` with libjpeg-turbo or `OR2_TEST_RETAIL_MOVIE=ON`
 with FFmpeg and `OR2_RETAIL_TITLE` pointing to the owned title movie before
 configuration. Set `OR2_ARCADE_ASSET_ROOT`, `OR2_XBOX_ASSET_ROOT`, `OR2_ARCADE_ELF`
 and `OR2_HEADLIGHT_ORACLE` for the corresponding optional data checks.
+The diagnostic suite enables host-only capture for the surface census.
 The ARM64 x87 test requires `g++-aarch64-linux-gnu` and `qemu-user`.
 
 For a quick check, build the `test_control` target and pass `reconstructed_control` after the build directory in the run command. The runner writes `results.xml` and marks cases with missing asset arguments as skipped. Original-code comparison tests require the unpacked executable and Linux x86-64.

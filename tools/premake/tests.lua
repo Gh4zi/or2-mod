@@ -57,7 +57,11 @@ return function(out, manifest, selected)
         defines { enhanced and "OR2_ENHANCEMENTS=1" or "OR2_ENHANCEMENTS=0" }
     end
     if os.getenv("OR2_DEV_REPLAY") == "ON" then defines { "OR2_DEV_REPLAY=1" } end
-    if os.getenv("OR2_GAMEPLAY_DIAGNOSTICS") == "ON" then defines { "OR2_GAMEPLAY_DIAGNOSTICS=1" } end
+    if os.getenv("OR2_GAMEPLAY_DIAGNOSTICS") == "ON" then
+        defines { "OR2_GAMEPLAY_DIAGNOSTICS=1" }
+        -- Surface census checks need the host-only render state capture path.
+        if manifest ~= "vita-tests" then defines { "OR2_DEV_HOST_HOOKS=1" } end
+    end
     if os.getenv("OR2_X87_FAST") == "ON" then defines { "OR2_X87_FAST=1" } end
     filter "files:**/game_ref_tr.cpp"
         defines { "OR2_TR_COVERAGE" }
