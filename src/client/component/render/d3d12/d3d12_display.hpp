@@ -24,7 +24,7 @@ public:
     bool present(std::string& error);
 private:
     Image* upload(const void*,const std::uint8_t*,unsigned,unsigned,bool);
-    void rectangle(Image*,int,int,int,int);
+    void rectangle(Image*,int,int,int,int,float gamma_tag=1.f);
     void set_state(bool opaque);
     std::map<const void*,std::unique_ptr<Image>> images_;
     unsigned width_{},height_{};

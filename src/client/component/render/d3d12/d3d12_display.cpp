@@ -1,4 +1,5 @@
 #include "d3d12_display.hpp"
+#include "enhancements/tweaks.hpp"
 #include "system/port_fault.hpp"
 #include "platform/pc_dds.hpp"
 #include <cstring>
@@ -11,7 +12,11 @@ struct VsIn{float2 p:POSITION;float4 c:COLOR0;float2 uv:TEXCOORD0;};
 struct Varying{float4 p:SV_Position;float4 c:COLOR0;float2 uv:TEXCOORD0;};
 Texture2D image:register(t0);SamplerState smp:register(s0);
 Varying vs_main(VsIn v){Varying o;o.p=float4(v.p,0,1);o.c=v.c;o.uv=v.uv;return o;}
-float4 ps_main(Varying v):SV_Target{return image.Sample(smp,v.uv)*v.c;}
+float4 ps_main(Varying v):SV_Target{
+    float4 sampled=image.Sample(smp,v.uv);
+    if(v.c.a<0.0)return float4(pow(saturate(sampled.rgb),-v.c.a),sampled.a);
+    return sampled*v.c;
+}
 )HLSL";
 struct QuadVertex {float p[2],c[4],uv[2];};
 }
@@ -94,16 +99,16 @@ void D3D12Display::quad(const std::array<platform::MeshPreviewVertex,4>& q,Image
     const D3D12_VERTEX_BUFFER_VIEW vb{u.gpu,UINT(sizeof vertices),UINT(sizeof(QuadVertex))};
     auto* l=g.list();l->IASetVertexBuffers(0,1,&vb);l->SetGraphicsRootDescriptorTable(RootViews,table);l->DrawInstanced(6,1,0,0);
 }
-void D3D12Display::rectangle(Image* texture,int x,int y,int w,int h){
+void D3D12Display::rectangle(Image* texture,int x,int y,int w,int h,float gamma_tag){
     std::array<platform::MeshPreviewVertex,4> q{};
     const float px[]{float(x),float(x+w),float(x+w),float(x)},py[]{float(y),float(y),float(y+h),float(y+h)};
-    for(unsigned k=0;k<4;++k){q[k].position={2*px[k]/width_-1,1-2*py[k]/height_,0};q[k].color={1,1,1,1};q[k].uv={k==1||k==2?1.f:0.f,k>=2?1.f:0.f};}
+    for(unsigned k=0;k<4;++k){q[k].position={2*px[k]/width_-1,1-2*py[k]/height_,0};q[k].color={1,1,1,gamma_tag};q[k].uv={k==1||k==2?1.f:0.f,k>=2?1.f:0.f};}
     quad(q,texture,unsigned(w),unsigned(h));
 }
 void D3D12Display::rgba(const void* key,const std::uint8_t* bytes,unsigned w,unsigned h,int x,int y,int ow,int oh){rectangle(upload(key,bytes,w,h,true),x,y,ow,oh);}
 void D3D12Display::pc_frame(Image* texture,int x,int y,int w,int h){
     // The PC device drew into its own target: draw it opaque, then back to blending.
-    set_state(true);rectangle(texture,x,y,w,h);set_state(false);
+    set_state(true);rectangle(texture,x,y,w,h,outrun::enhancements::frame_gamma_tag());set_state(false);
 }
 bool D3D12Display::present(std::string& error){
     try{return present_paced(error);}catch(const std::exception& e){OR2_PORT_FAULT();error=e.what();return false;}

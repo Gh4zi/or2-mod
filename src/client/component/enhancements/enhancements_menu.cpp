@@ -157,6 +157,7 @@ const char* enhancements_row_label(Row r){
     case Row::SkyGlow:return "BLOOM";case Row::SunStyle:return "SUN";case Row::CarShadow:return "CAR SHADOW";case Row::HdCharacters:return "HD CHARACTERS";
     case Row::TrafficShadows:return "TRAFFIC SHADOWS";
     case Row::GlowQuality:return "BLOOM QUALITY";
+    case Row::Brightness:return "BRIGHTNESS";
     case Row::SunStrength:return "SUN STRENGTH";case Row::GlowStrength:return "BLOOM STRENGTH";case Row::SmallObjects:return "SMALL OBJECTS";
     case Row::CharacterSelection:return "CHARACTER SELECT";case Row::MalePassengers:return "MALE PASSENGERS";
     case Row::JpClarissa:return "JP CLARISSA";case Row::DrawDistance:return "DRAW DISTANCE";
@@ -191,6 +192,9 @@ std::vector<Row> enhancements_rows(Page p,bool race){
     case Page::DiagnosticResources:if(gd::Built&&race)r={Row::DiagResource0,Row::DiagResource1,Row::DiagResource2,Row::DiagResource3,Row::DiagResource4,Row::DiagResource5,Row::DiagResource6,Row::DiagResource7,Row::DiagResource8,Row::DiagTracking,Row::DiagReport};break;
     case Page::Graphics:r={Row::HdPack,Row::Textures,Row::Models,Row::ArcadeHud,Row::XboxLighting,Row::CarLighting,Row::SunStyle,Row::SunStrength,
                            Row::SkyGlow,Row::GlowStrength,Row::GlowQuality,Row::HdCharacters,Row::JpClarissa,Row::CarShadow,Row::TrafficShadows,Row::ReflectionSize,Row::DrawDistance};
+#if defined(OR2_VK_WINDOW) || defined(OR2_PS5) || defined(_WIN32)
+        r.push_back(Row::Brightness);
+#endif
 #if defined(OR2_VITA)
         r.push_back(Row::PspStages);   // the PSP stages: the Vita only (user 2026-10-20)
 #endif
@@ -257,7 +261,7 @@ int reflection_level(){
 }
 std::vector<std::string> enhancements_page_keys(Page p){
     switch(p){
-    case Page::Graphics:return {"hd_pack","arcade_textures","arcade_models","arcade_hud","car_lighting_pc","xbox_lighting","sun_style","sun_strength","sky_glow","glow_strength","glow_quality","hi_def_characters","restore_jp_clarissa",
+    case Page::Graphics:return {"hd_pack","arcade_textures","arcade_models","arcade_hud","car_lighting_pc","xbox_lighting","sun_style","sun_strength","sky_glow","glow_strength","brightness","glow_quality","hi_def_characters","restore_jp_clarissa",
                                 "car_base_shadow","traffic_shadows","traffic_shadow_distance","reflection_update_rate","reflection_resolution","draw_distance","disable_stage_culling",
                                 "disable_vehicle_lods","lod_bias","small_object_range","psp_stage_pack","render_worker"};
     case Page::Camera:return {"smooth_view_blend","custom_view","custom_view_height","custom_view_distance","custom_view_pitch","custom_view_fov",
@@ -279,6 +283,7 @@ std::vector<std::string> enhancements_row_keys(Row r){
     case Row::GlowQuality:return {"glow_quality"};
     case Row::SunStyle:return {"sun_style"};
     case Row::SunStrength:return {"sun_strength"};
+    case Row::Brightness:return {"brightness"};
     case Row::GlowStrength:return {"glow_strength"};
     case Row::SmallObjects:return {"small_object_range"};
     case Row::TrafficShadows:return {"traffic_shadows","traffic_shadow_distance"};
@@ -345,6 +350,7 @@ std::vector<std::string> enhancements_choices(Row r,int& index){
     // SUN STRENGTH: 100% is the sun as drawn, lower values only scale its glow and flare down, Off hides
     // them (the occlusion is the Fixes page's SUN FLARE); BLOOM STRENGTH: Off skips the bloom passes.
     if(r==Row::SunStrength){index=int(sun_strength()/25u);return {"Off","25%","50%","75%","100%"};}
+    if(r==Row::Brightness){index=int((brightness()-50u)/10u);return {"50%","60%","70%","80%","90%","100%","110%","120%","130%","140%","150%"};}
     if(r==Row::GlowStrength){index=int(glow_strength()/25u);return {"Off","25%","50%","75%","100%"};}
     // SMALL OBJECTS: the size cutoff of small scenery, the PC's or 2 / 4 times farther.
     if(r==Row::SmallObjects){index=int(small_object_range());return {"Original","x2","x4"};}
@@ -504,6 +510,7 @@ bool enhancements_step(Row r,bool next){
         if(!tweaks_options_path().empty())write_options(tweaks_options_path(),{{"sun_strength",std::to_string(sun_strength())}});
         return true;
     }
+    if(r==Row::Brightness){set_brightness(50u+unsigned(to)*10u);save("brightness",std::to_string(brightness()));return true;}
     if(r==Row::GlowStrength){set_glow_strength(unsigned(to)*25u);save("glow_strength",std::to_string(unsigned(to)*25u));return true;}
     if(r==Row::SmallObjects){set_small_object_range(unsigned(to));save("small_object_range",std::to_string(to));return true;}
     if(r==Row::SkyGlow)set_sky_glow_fast(false);

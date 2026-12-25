@@ -133,7 +133,12 @@ void main(){gl_Position=vec4(p.x,-p.y,0,1);colour=c;uv=t;}
 sources['display.frag'] = '''#version 450
 layout(location=0) in vec4 colour;layout(location=1) in vec2 uv;
 layout(set=0,binding=3) uniform sampler2D image;layout(location=0) out vec4 pixel;
-void main(){pixel=texture(image,uv)*colour;}
+void main(){
+    vec4 sampled=texture(image,uv);
+    if(colour.a<0.0)
+        pixel=vec4(pow(clamp(sampled.rgb,0.0,1.0),vec3(-colour.a)),sampled.a);
+    else pixel=sampled*colour;
+}
 '''
 sources['full.vert'] = '''#version 450
 void main(){vec2 p=vec2(float((gl_VertexIndex<<1)&2),float(gl_VertexIndex&2));gl_Position=vec4(p*2.0-1.0,0,1);}

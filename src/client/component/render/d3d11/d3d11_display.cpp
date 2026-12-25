@@ -1,4 +1,5 @@
 #include "d3d11_display.hpp"
+#include "enhancements/tweaks.hpp"
 #include "system/port_fault.hpp"
 #include "system/dev_hooks.hpp"
 #include "platform/pc_dds.hpp"
@@ -30,7 +31,11 @@ struct VsIn{float2 p:POSITION;float4 c:COLOR0;float2 uv:TEXCOORD0;};
 struct Varying{float4 p:SV_Position;float4 c:COLOR0;float2 uv:TEXCOORD0;};
 Texture2D image:register(t0);SamplerState smp:register(s0);
 Varying vs_main(VsIn v){Varying o;o.p=float4(v.p,0,1);o.c=v.c;o.uv=v.uv;return o;}
-float4 ps_main(Varying v):SV_Target{return image.Sample(smp,v.uv)*v.c;}
+float4 ps_main(Varying v):SV_Target{
+    float4 sampled=image.Sample(smp,v.uv);
+    if(v.c.a<0.0)return float4(pow(saturate(sampled.rgb),-v.c.a),sampled.a);
+    return sampled*v.c;
+}
 )HLSL";
 void check(HRESULT hr,const char* what){if(FAILED(hr))throw std::runtime_error(std::string(what)+" failed (HRESULT "+std::to_string(unsigned(hr))+")");}
 // The process' device and swap chain (one window).
@@ -179,17 +184,17 @@ void D3D11Display::quad(const std::array<platform::MeshPreviewVertex,4>& q,ID3D1
     std::memcpy(m.pData,vertices,sizeof vertices);c->Unmap(vbo_.Get(),0);
     c->PSSetShaderResources(0,1,&image);c->Draw(6,0);
 }
-void D3D11Display::rectangle(ID3D11ShaderResourceView* texture,int x,int y,int w,int h){
+void D3D11Display::rectangle(ID3D11ShaderResourceView* texture,int x,int y,int w,int h,float gamma_tag){
     std::array<platform::MeshPreviewVertex,4> q{};
     const float px[]{float(x),float(x+w),float(x+w),float(x)},py[]{float(y),float(y),float(y+h),float(y+h)};
-    for(unsigned k=0;k<4;++k){q[k].position={2*px[k]/width_-1,1-2*py[k]/height_,0};q[k].color={1,1,1,1};q[k].uv={k==1||k==2?1.f:0.f,k>=2?1.f:0.f};}
+    for(unsigned k=0;k<4;++k){q[k].position={2*px[k]/width_-1,1-2*py[k]/height_,0};q[k].color={1,1,1,gamma_tag};q[k].uv={k==1||k==2?1.f:0.f,k>=2?1.f:0.f};}
     quad(q,texture,unsigned(w),unsigned(h));
 }
 void D3D11Display::rgba(const void* key,const std::uint8_t* bytes,unsigned w,unsigned h,int x,int y,int ow,int oh){rectangle(upload(key,bytes,w,h,true),x,y,ow,oh);}
 void D3D11Display::pc_frame(ID3D11ShaderResourceView* texture,int x,int y,int w,int h){
     // The PC device drew into its own target: draw it opaque, then restore the display state.
     {auto& g=graphics();ID3D11RenderTargetView* target=g.target.Get();g.context->OMSetRenderTargets(1,&target,nullptr);}
-    context()->OMSetBlendState(opaque_.Get(),nullptr,0xffffffffu);rectangle(texture,x,y,w,h);
+    context()->OMSetBlendState(opaque_.Get(),nullptr,0xffffffffu);rectangle(texture,x,y,w,h,outrun::enhancements::frame_gamma_tag());
     context()->OMSetBlendState(blend_.Get(),nullptr,0xffffffffu);
 }
 // Development: OR2_D3D11_SCREENSHOT_DIR=<folder> writes every 60th presented frame (OR2_D3D11_SCREENSHOT_EVERY=n:

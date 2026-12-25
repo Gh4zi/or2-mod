@@ -1,4 +1,5 @@
 #include "vk_display.hpp"
+#include "enhancements/tweaks.hpp"
 #include "system/port_fault.hpp"
 #include "platform/pc_dds.hpp"
 #include "platform/pc_d3d9_state.hpp"
@@ -79,7 +80,7 @@ void VulkanDisplay::draw(const std::array<platform::MeshPreviewVertex,4>& q,cons
 void VulkanDisplay::quad(const std::array<platform::MeshPreviewVertex,4>& q,const Texture& texture,unsigned,unsigned){draw(q,texture,true);}
 void VulkanDisplay::rectangle(const Texture& texture,int x,int y,int w,int h,bool blend){
     std::array<platform::MeshPreviewVertex,4> q{};const float px[]{float(x),float(x+w),float(x+w),float(x)},py[]{float(y),float(y),float(y+h),float(y+h)};
-    for(unsigned k=0;k<4;++k){q[k].position={2*px[k]/width_-1,1-2*py[k]/height_,0};q[k].color={1,1,1,1};q[k].uv={k==1||k==2?1.f:0.f,k>=2?1.f:0.f};}draw(q,texture,blend);
+    for(unsigned k=0;k<4;++k){q[k].position={2*px[k]/width_-1,1-2*py[k]/height_,0};q[k].color={1,1,1,blend?1.f:outrun::enhancements::frame_gamma_tag()};q[k].uv={k==1||k==2?1.f:0.f,k>=2?1.f:0.f};}draw(q,texture,blend);
 }
 void VulkanDisplay::rgba(const void* key,const std::uint8_t* rgba,unsigned w,unsigned h,int x,int y,int ow,int oh){rectangle(upload(key,rgba,w,h,true),x,y,ow,oh,true);}
 void VulkanDisplay::pc_frame(const Texture& texture,int x,int y,int w,int h){rectangle(texture,x,y,w,h,false);}

@@ -85,7 +85,15 @@ unsigned g_small_object_range=DefaultSmallObjectRange;
 // SUN STRENGTH / BLOOM STRENGTH: 0..100 in steps of 25 (sun_strength / glow_strength). 0 is the
 // menu's Off: no sun glow or flare / the bloom passes are skipped. 100 is the effect as drawn.
 constexpr unsigned DefaultGlowStrength=OnVita?0u:100u;   // the Vita: no bloom passes by default
+std::atomic<unsigned> g_brightness{100};
 unsigned g_sun_strength=100,g_glow_strength=DefaultGlowStrength;
+bool parse_brightness(const std::string& raw,unsigned& out){
+    auto v=trim(raw);
+    if(v.empty()||v.size()>3||v.find_first_not_of("0123456789")!=std::string::npos)return false;
+    const auto value=unsigned(std::stoul(v));
+    if(value<50||value>150||value%10)return false;
+    out=value;return true;
+}
 bool parse_strength(const std::string& value,unsigned& out){
     const auto v=trim(value);if(v.empty()||v.find_first_not_of("0123456789")!=std::string::npos||v.size()>3)return false;
     const unsigned n=unsigned(std::stoul(v));if(n>100u)return false;out=(n+12u)/25u*25u;return true;
@@ -314,6 +322,7 @@ void tweaks_reset(const std::vector<std::string>& keys){
         else if(key=="sun_style"){g_arcade_sun_style=DefaultArcadeSun;out.push_back({key,DefaultArcadeSun?"1":"0"});}
         else if(key=="sun_strength"){g_sun_strength=100;out.push_back({key,"100"});}
         else if(key=="small_object_range"){g_small_object_range=DefaultSmallObjectRange;out.push_back({key,std::to_string(DefaultSmallObjectRange)});}
+        else if(key=="brightness"){g_brightness=100;out.push_back({key,"100"});}
         else if(key=="glow_strength"){g_glow_strength=DefaultGlowStrength;out.push_back({key,std::to_string(DefaultGlowStrength)});}
         else if(key==VibrationStrengthKey){g_vibration_strength=DefaultVibrationStrength;out.push_back({key,std::to_string(DefaultVibrationStrength)});}
         else if(key==SteeringDeadZoneKey){g_steering_dead_zone=0.1f;out.push_back({key,"0.1"});}
@@ -355,6 +364,7 @@ void tweaks_load(const std::string& options_path){
         if(key=="sun_style")(void)parse_sun_style(line.substr(eq+1),saved_sun_style);
         if(key=="sun_strength")(void)parse_strength(line.substr(eq+1),g_sun_strength);
         if(key=="small_object_range"){const auto v=trim(line.substr(eq+1));if(v=="0"||v=="1"||v=="2")g_small_object_range=unsigned(v[0]-'0');}
+        if(key=="brightness"){unsigned n;if(parse_brightness(line.substr(eq+1),n))g_brightness=n;}
         if(key=="glow_strength")(void)parse_strength(line.substr(eq+1),g_glow_strength);
         if(key==TransparencyKey)(void)parse_transparency(line.substr(eq+1),g_transparency);
         if(key==OnlineServerKey)(void)parse_server(line.substr(eq+1),g_online_server);
@@ -396,6 +406,7 @@ void tweaks_load(const std::string& options_path){
 bool is_tweak_option(const std::string& key,const std::string& value){
     if(key=="glow_quality"){GlowQuality quality;return parse_glow_quality(value,quality);}
     if(key=="sun_style"){int style;return parse_sun_style(value,style);}
+    if(key=="brightness"){unsigned n;return parse_brightness(value,n);}
     if(key=="sun_strength"||key=="glow_strength"){unsigned n;return parse_strength(value,n);}
     if(key=="small_object_range"){const auto v=trim(value);return v=="0"||v=="1"||v=="2";}
     bool b{};
@@ -461,6 +472,8 @@ unsigned sun_strength(){return g_sun_strength;}
 unsigned small_object_range(){return g_small_object_range;}
 void set_small_object_range(unsigned n){if(n<=2u)g_small_object_range=n;}
 void set_sun_strength(unsigned n){if(n<=100u)g_sun_strength=n;}
+unsigned brightness(){return g_brightness.load(std::memory_order_relaxed);}
+void set_brightness(unsigned n){if(n>=50&&n<=150&&n%10==0)g_brightness=n;}
 unsigned glow_strength(){return g_glow_strength;}
 void set_glow_strength(unsigned n){if(n<=100u)g_glow_strength=n;}
 std::uint32_t tweak_light_fragment(std::uint32_t i){

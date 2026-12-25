@@ -267,6 +267,14 @@ void set_sun_strength(unsigned);
 // SMALL OBJECTS (small_object_range): 0 the PC's size cutoff, 1 / 2 small nodes kept 2 / 4 times farther.
 unsigned small_object_range();
 void set_small_object_range(unsigned);
+unsigned brightness();
+void set_brightness(unsigned);
+// Opaque frame quads use the otherwise unused alpha component for the
+// negative gamma exponent. Normal overlay colours keep their original alpha.
+inline float frame_gamma_tag(){
+    const unsigned value=brightness();
+    return value==100u?1.f:-100.f/float(value);
+}
 unsigned glow_strength();
 void set_glow_strength(unsigned);
 TransparencyAa transparency_aa();   // transparency_supersampling
@@ -351,6 +359,9 @@ inline unsigned sun_strength(){return 100u;}
 inline unsigned small_object_range(){return 0u;}
 inline void set_small_object_range(unsigned){}
 inline void set_sun_strength(unsigned){}
+inline unsigned brightness(){return 100u;}
+inline void set_brightness(unsigned){}
+inline float frame_gamma_tag(){return 1.f;}
 inline unsigned glow_strength(){return 100u;}
 inline void set_glow_strength(unsigned){}
 inline TransparencyAa transparency_aa(){return TransparencyAa::Off;}

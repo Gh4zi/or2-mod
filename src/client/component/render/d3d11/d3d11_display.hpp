@@ -48,7 +48,7 @@ public:
     ID3D11DeviceContext* context()const;
 private:
     ID3D11ShaderResourceView* upload(const void*,const std::uint8_t*,unsigned,unsigned,bool);
-    void rectangle(ID3D11ShaderResourceView*,int,int,int,int);
+    void rectangle(ID3D11ShaderResourceView*,int,int,int,int,float gamma_tag=1.f);
     struct Image {ComPtr<ID3D11Texture2D> texture;ComPtr<ID3D11ShaderResourceView> view;unsigned width{},height{};};
     std::map<const void*,Image> images_;
     unsigned width_{},height_{};
