@@ -2,13 +2,18 @@
 
 Work on `decomp` only. This branch started from `main` at `49c933ee8e1576b02e6d4befbc000a2eed6e5339`. Leave merging and release builds to the maintainer.
 
-## First batch
+## Priority for the next 72–120 hours
 
-1. Read [the matching report](../../tools/matching/data/PROGRESS.md) and [the test guide](../ports.md#extended-linux-regression-suite). Check existing mappings and tests before adding code.
-2. Open [pc_wheel_dynamics.hpp](../../src/client/game/driving/pc_wheel_dynamics.hpp) and [pc_wheel_dynamics.cpp](../../src/client/game/driving/pc_wheel_dynamics.cpp). Trace the inputs to the existing wheel calculation. Start with the road friction input supplied to tire grip. Check whether another component already implements it.
-3. Use the local Lindbergh `Jennifer/Jennifer` symbols `DrivingControl`, `GetRoadMu` and `CalcTireGrip` as leads. Verify the corresponding call order, inputs, memory layout, constants and outputs against the PC Steam `OR2006C2C.EXE`. Record the exact reference build and address convention. If evidence is missing, document the gap and leave the live path unchanged.
-4. Add a focused regression test with PC-derived expected values. Cover normal and low grip and a boundary case. Keep the change small enough to review independently.
-5. Continue with drift transitions, collision response, traffic and rival AI, then race flow and checkpoints. Finish and document one batch before moving on.
+Work continuously on `decomp` for 72 hours from the time you read this update. Continue to 120 hours total if actionable work remains and your session permits. Record the UTC start and latest checkpoint in [PROGRESS.md](PROGRESS.md). Move straight to the next function after each push. If blocked, document the missing evidence and choose another target. If interrupted, leave the exact next step for resumption.
+
+**Recover missing PC functions.** Start with collision response, then traffic and rival AI, race flow and checkpoints. Check the [matching report](../../tools/matching/data/PROGRESS.md), [function map](FUNCTION_MAP.md), callers and existing C++ before selecting a target. An unmatched function may already be implemented. If it is complete, move on unless a demonstrated discrepancy needs fixing. Prioritize missing bodies, stubs and incomplete paths that affect gameplay.
+
+1. Record the PC address, callers and missing behavior. Use Lindbergh symbols as clues. Verify inputs, branches, layout, constants and outputs against the Steam PC build.
+2. Implement the missing logic in its owning C++ component. Add a regression test that exposes the original gap and covers normal and boundary inputs. Leave uncertain behavior out of the live path.
+3. **Commit the actual verification scripts** under `tools/matching/` or extend the existing oracle. Include dependency versions, input hashes, address convention, seeds or fixtures, exact commands, expected output and mismatch counts. Accept local game paths as arguments. Make mismatches fail the command. A reviewer must be able to repeat the comparison from a clean checkout with their own game files.
+4. **Commit and push each completed function or standalone task immediately** to `origin/decomp`. Include its implementation, tests, verification scripts and evidence together. Identify the function and PC address or task in the commit subject. Check the staged diff, run relevant tests and confirm the remote commit before starting the next item. Preserve concurrent changes and never force-push. Do not wait for a batch to accumulate.
+
+First, publish the existing road friction verification scripts and Batch 2 Unicorn harness, including the generator for all 1,440 cases. If unavailable, mark those results as independently unverified and proceed with missing functions. Track newly implemented functions, existing functions tested and tool-confirmed byte matches separately. Record changes to matched function and byte totals only when measured.
 
 ## Where work belongs
 
@@ -45,16 +50,16 @@ Create these files alongside this handoff as evidence becomes available.
 
 - `FUNCTION_MAP.md` — one row per PC function with PC address, arcade symbol, C++ location, evidence, differences and status. Use **candidate**, **behavior tested** or **byte matched**. Only the matching tool can establish a byte match.
 - `PROGRESS.md` — list each batch, tests run, results and remaining gaps. Link to the matching report for totals. Keep behavioral test results separate from binary coverage.
-- Update the section below with the last reviewed routine, changed paths, test results, uncertainties and next task. Commit each batch separately and push to `decomp` for review. Do not merge into `main`.
+- Update the section below with the last reviewed routine, changed paths, test results, uncertainties and next task. Push each completed function or task separately to `decomp` for review. Do not merge into `main`.
 
 ## Current handoff
 
 Batch 2 (drift transitions) reviewed against the PC Steam build on 2026-12-26.
 
-- Last reviewed routines: `RearGripCtrl` `0x004A2FA0`, rear-grip curve helper `0x004A3260`, `SlipAngleCtrl` `0x004A3310`, `CorneringCtrl` `0x004A3950` (Lindbergh `RearGripCtrl 0x08062554`, `SlipAngleCtrl 0x0806289C`, `CorneringCtrl 0x080630FA`). All were already implemented in `pc_common_control.cpp` and match the PC bytes; no production code changed.
+- Last reviewed routines: `RearGripCtrl` `0x004A2FA0`, rear-grip curve helper `0x004A3260`, `SlipAngleCtrl` `0x004A3310`, `CorneringCtrl` `0x004A3950` (Lindbergh `RearGripCtrl 0x08062554`, `SlipAngleCtrl 0x0806289C`, `CorneringCtrl 0x080630FA`). All were already implemented in `pc_common_control.cpp` and reportedly reproduced the tested PC outputs. No production code changed.
 - Changed paths: `tools/tests/test_drift_transitions.cpp` (new), `tools/premake/targets.json`, `tools/premake/cases.json`, `docs/decomp/FUNCTION_MAP.md`, `docs/decomp/PROGRESS.md`, `docs/decomp/HANDOFF.md`.
-- Test results: `test_drift_transitions` built and passed locally on Windows/MSVC (`drift transitions: 403 checks passed`). An Unicorn harness running the original PC bytes matched the native functions bit-for-bit over 1,440 synthetic cases (curve 300, `RearGripCtrl` 400, `SlipAngleCtrl` 580, `CorneringCtrl` 160). Linux Premake suite, `control-tests`, the repo PC oracle and `mtool.py` byte matching were skipped; reasons are in [PROGRESS.md](PROGRESS.md).
+- Test results: `test_drift_transitions` built and passed locally on Windows/MSVC (`drift transitions: 403 checks passed`). A Unicorn harness running the original PC bytes matched the native functions bit-for-bit over 1,440 synthetic cases (curve 300, `RearGripCtrl` 400, `SlipAngleCtrl` 580, `CorneringCtrl` 160). Linux Premake suite, `control-tests`, the repo PC oracle and `mtool.py` byte matching were skipped; reasons are in [PROGRESS.md](PROGRESS.md).
 - Uncertainties: no function is byte matched. The Lindbergh body comparison for these four routines was not done (symbols only). The Unicorn harness is a local scratch tool; only the derived vectors are committed.
-- Next task: batch 3, collision response.
+- Next task: publish the existing verification scripts, then recover the first missing collision response routine.
 
 Previous batch: Batch 1 (road friction input to tire grip) — `GetRoadMu` `0x00500B30`, `assMuControl` `0x00518420`, `tire_grip` `0x00500C60` (Lindbergh `GetRoadMu`, `assMuControl`, `CalcTireGrip`), plus the `DrivingControl` `0x00502C90` call order; tests in `tools/tests/test_wheel_dynamics.cpp` (`139422 checks passed`).
