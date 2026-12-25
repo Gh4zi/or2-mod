@@ -59,3 +59,14 @@ build/host/bin/Debug/control-tests
 See [third-party notices](docs/THIRD_PARTY_NOTICES.md) for dependency licenses and acknowledgments.
 
 OutRun is a Sega trademark. This project is independent of Sega and Sumo Digital.
+
+## Decompilation progress
+
+The [matching report](tools/matching/data/PROGRESS.md) tracks functions that compile to the same bytes as the original Steam executable. The totals include byte-identical library routines and exclude copy-protection entry points.
+
+| Scope | Matched functions | Matched bytes |
+| --- | ---: | ---: |
+| Game code | 2,371 / 4,837 (49.02%) | 151,816 / 1,137,663 (13.34%) |
+| All tracked regions | 2,699 / 7,267 (37.14%) | 199,099 / 1,604,754 (12.41%) |
+
+Each function counts once, so matching many short functions can leave much of the code unmatched. These figures measure binary matching. Gameplay and platform compatibility are tested separately.
