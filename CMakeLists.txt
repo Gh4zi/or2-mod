@@ -320,7 +320,7 @@ target_sources(outrun_native_runtime PRIVATE src/client/game/platform/race_end_m
 # scn-efc: events 387 SCN_EFC / 397 PART_EFC and their runtime binding.
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/native_race_effects.cpp src/client/game/platform/race_scene_effects.cpp src/client/game/platform/race_particles.cpp src/client/game/platform/race_particles_init.cpp src/client/game/platform/race_particles_cars.cpp src/client/game/platform/race_particles_effects.cpp src/client/game/platform/race_particles_draw.cpp)
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/race_manager_runtime.cpp) # race manager (event 359) binding
-target_sources(outrun_native_runtime PRIVATE src/client/game/platform/frontend_welcome.cpp src/client/game/platform/frontend_stack.cpp src/client/game/platform/frontend_profiles.cpp src/client/component/enhancements/login_protect.cpp src/common/system/title_movie.cpp)
+target_sources(outrun_native_runtime PRIVATE src/client/game/platform/frontend_stack.cpp src/client/game/platform/frontend_profiles.cpp src/client/component/enhancements/login_protect.cpp src/common/system/title_movie.cpp)
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/frontend_title_widgets.cpp)
 # Shared FSR preparation; the GPU adapter is optional and off by default.
 if(OR2_ENHANCEMENTS)
@@ -352,7 +352,6 @@ target_sources(outrun_native_runtime PRIVATE src/client/game/platform/frontend_r
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/frontend_categories.cpp)
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/frontend_missions.cpp src/client/game/platform/frontend_requests.cpp)
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/frontend_vehicle_loader.cpp)
-target_sources(outrun_native_runtime PRIVATE src/client/game/platform/frontend_carousel.cpp)
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/frontend_vehicle_menu.cpp)
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/frontend_vehicle_preview.cpp)
 target_sources(outrun_native_runtime PRIVATE src/client/game/platform/vehicle_creation_queue.cpp)
@@ -828,7 +827,6 @@ add_executable(test_switch_entry_link
   src/client/game/platform/frontend_missions.cpp
   src/client/game/platform/frontend_requests.cpp
   src/client/game/platform/frontend_vehicle_loader.cpp
-  src/client/game/platform/frontend_carousel.cpp
   src/client/game/platform/frontend_vehicle_menu.cpp
   src/client/game/platform/frontend_vehicle_preview.cpp
   src/client/game/platform/vehicle_creation_queue.cpp
@@ -896,7 +894,7 @@ add_executable(test_switch_entry_link
   src/client/game/platform/vehicle_road_contact.cpp
   src/client/game/platform/vehicle_pose_filter.cpp
   src/client/game/platform/pc_vehicle_control.cpp
-  src/client/game/platform/title_owner.cpp src/client/game/platform/frontend_welcome.cpp src/client/game/platform/frontend_stack.cpp src/client/game/platform/frontend_profiles.cpp src/client/component/enhancements/login_protect.cpp src/common/system/title_movie.cpp src/client/game/platform/frontend_sprites.cpp src/client/game/platform/frontend_ui_resources.cpp)
+  src/client/game/platform/title_owner.cpp src/client/game/platform/frontend_stack.cpp src/client/game/platform/frontend_profiles.cpp src/client/component/enhancements/login_protect.cpp src/common/system/title_movie.cpp src/client/game/platform/frontend_sprites.cpp src/client/game/platform/frontend_ui_resources.cpp)
 target_compile_definitions(test_switch_entry_link PRIVATE __SWITCH__ OUTRUN_SWITCH_STUB)
 target_sources(test_switch_entry_link PRIVATE src/client/game/platform/race_end_modes.cpp src/client/game/platform/arcade_attract.cpp src/client/game/platform/sp_rankings.cpp src/client/game/platform/race_traffic.cpp src/client/game/platform/race_traffic_runtime.cpp src/client/game/platform/race_requests.cpp src/client/game/platform/race_goal_camera.cpp src/client/game/platform/race_end_runtime.cpp src/client/game/platform/records_owner_reset.cpp src/client/game/platform/race_ghosts.cpp src/client/game/platform/race_records.cpp src/client/game/platform/race_name_entry.cpp src/client/game/platform/race_autoscene.cpp src/client/game/platform/race_ending.cpp
     src/client/game/platform/race_ending_services.cpp src/client/game/platform/race_ghost_car.cpp src/client/game/platform/race_ghosts_runtime.cpp src/client/game/platform/race_area.cpp src/client/game/platform/race_sky.cpp src/client/game/platform/race_area_runtime.cpp src/client/game/platform/race_area_services.cpp src/client/game/platform/pc_sprite_2d.cpp src/client/game/platform/sprite_2d_runtime.cpp src/client/game/platform/race_hud_runtime.cpp) # race AREA/SKY runtime
@@ -969,7 +967,7 @@ if(OR2_BUILD_PC_ORACLE)
     message(FATAL_ERROR "PC oracle requires Linux x86-64 compatibility-mode support")
   endif()
   enable_language(ASM)
-  add_executable(compare_pc tools/oracle/compare_pc.cpp tools/oracle/compat32.S src/client/game/platform/title_owner.cpp src/client/game/platform/frontend_welcome.cpp src/client/game/platform/frontend_stack.cpp src/client/game/platform/frontend_profiles.cpp src/client/component/enhancements/login_protect.cpp src/client/game/platform/frontend_license_editor.cpp)
+  add_executable(compare_pc tools/oracle/compare_pc.cpp tools/oracle/compat32.S src/client/game/platform/title_owner.cpp src/client/game/platform/frontend_stack.cpp src/client/game/platform/frontend_profiles.cpp src/client/component/enhancements/login_protect.cpp src/client/game/platform/frontend_license_editor.cpp)
   target_link_libraries(compare_pc PRIVATE outrun_driving outrun_fsr)
   target_sources(compare_pc PRIVATE tools/oracle/runtime_chain_adapter.cpp)
 
@@ -979,7 +977,6 @@ if(OR2_BUILD_PC_ORACLE)
   target_sources(compare_pc PRIVATE src/client/game/platform/frontend_categories.cpp)
   target_sources(compare_pc PRIVATE src/client/game/platform/frontend_missions.cpp src/client/game/platform/frontend_requests.cpp)
   target_sources(compare_pc PRIVATE src/client/game/platform/frontend_vehicle_loader.cpp)
-  target_sources(compare_pc PRIVATE src/client/game/platform/frontend_carousel.cpp)
   target_sources(compare_pc PRIVATE src/client/game/platform/race_end_modes.cpp src/client/game/platform/arcade_attract.cpp src/client/game/platform/sp_rankings.cpp src/client/game/platform/race_traffic.cpp src/client/game/platform/race_goal_camera.cpp src/client/game/platform/race_ghosts.cpp src/client/game/platform/race_records.cpp src/client/game/platform/race_name_entry.cpp src/client/game/platform/race_autoscene.cpp src/client/game/platform/race_ending.cpp
     src/client/game/platform/race_ending_services.cpp src/client/game/platform/race_ghost_car.cpp src/client/game/platform/race_area.cpp src/client/game/platform/race_sky.cpp src/client/game/platform/race_area_services.cpp src/client/game/platform/pc_sprite_2d.cpp)
   target_sources(compare_pc PRIVATE src/client/game/platform/race_scene_effects.cpp src/client/game/platform/race_particles.cpp src/client/game/platform/race_particles_init.cpp src/client/game/platform/race_particles_cars.cpp src/client/game/platform/race_particles_effects.cpp src/client/game/platform/race_particles_draw.cpp)   # scn-efc

@@ -2056,7 +2056,7 @@
     }
     // ---- the ranking / carousel list helpers of the network screens (online rankings 4D2710, list
     // +51C; the stage carousels): the frontend's native ports (frontend_rankings.cpp,
-    // frontend_carousel.cpp) over the screen's bytes in this memory, with the frontend's services
+    // frontend_fixed_choice.cpp) over the screen's bytes in this memory, with the frontend's services
     // (the shared sprite pool the network screens' 465160 / 465860 calls use, fonts, text, profile).
     // The display output goes to network_widgets like the network screens' other text leaves.
     FrontendRankingServices list_services(FrontendUiResources& ui){

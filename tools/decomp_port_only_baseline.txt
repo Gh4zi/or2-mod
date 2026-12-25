@@ -706,9 +706,8 @@ src/platform/exe_packs.cpp|untied|put32
 src/platform/exe_packs.cpp|untied|put_va
 src/platform/exe_packs.cpp|untied|set32
 src/platform/exe_packs.cpp|untied|stage17_pack
-src/platform/frontend_carousel.cpp|untied|frontend_carousel_move
-src/platform/frontend_carousel.cpp|untied|integrate
-src/platform/frontend_carousel.cpp|untied|resource
+src/platform/frontend_fixed_choice.cpp|untied|frontend_carousel_move
+src/platform/frontend_fixed_choice.cpp|untied|integrate
 src/platform/frontend_categories.cpp|untied|bits
 src/platform/frontend_categories.cpp|untied|holly2_shown
 src/platform/frontend_categories.cpp|untied|localized
