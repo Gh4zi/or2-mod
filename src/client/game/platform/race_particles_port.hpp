@@ -20,7 +20,15 @@ std::uint64_t& tire_mark_serial_41fb50();   // display_tick_serial of the 41FB50
 // (41BC60) and, above 60 frames per second, the particles drawn at the blend between that and
 // their position after it, as the cars are. A particle born by that control keeps its own.
 void particles_history_take_41bc60(P&);
-struct ParticleBlend { std::vector<std::pair<std::uint32_t,std::array<float,3>>> moved; };
+struct SmokePose {
+    std::uint32_t at{},life{};
+    float size{};
+    std::array<std::uint32_t,4> colour{};
+};
+struct ParticleBlend {
+    std::vector<std::pair<std::uint32_t,std::array<float,3>>> moved;
+    std::vector<SmokePose> smoke;
+};
 void particles_history_blend_41bd10(P&,float blend,ParticleBlend&);
 void particles_history_restore_41bd10(P&,const ParticleBlend&);
 using X=driving::X87;

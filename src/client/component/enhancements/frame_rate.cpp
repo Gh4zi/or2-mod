@@ -75,7 +75,13 @@ void display_note_car(driving::Bytes car,std::function<float()> blend,std::uint8
     display_note(car.data(),[car,blend=std::move(blend),scene_code]{
         auto& s=state();
         std::array<std::uint8_t,12> d28{};std::memcpy(d28.data(),car.data()+0xd28,12);
-        driving::PcDispMatrixContext display{s.scratch,blend(),scene_code};
+        // A recycled traffic slot has no continuous path from its previous pose.
+        float distance_squared=0.f;
+        for(unsigned axis=0;axis<3;++axis){
+            const float delta=car.f32(0x14+4*axis)-car.f32(0x16c+4*axis);
+            distance_squared+=delta*delta;
+        }
+        driving::PcDispMatrixContext display{s.scratch,distance_squared>100.f?1.f:blend(),scene_code};
         driving::pc_calc_disp_matrix(car,display);
         std::memcpy(car.data()+0xd28,d28.data(),12);
     },[car,tick_b0]{std::memcpy(car.data()+0xb0,tick_b0->data(),64);});

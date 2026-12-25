@@ -720,7 +720,18 @@ void particle_draw_418490(D& d){
 }
 namespace particles_detail {
 namespace {
-struct Seen { std::uint32_t at,function;std::array<float,3> pos; };
+struct Seen { std::uint32_t at,function;std::array<float,3> pos; SmokePose smoke{}; };
+SmokePose smoke_pose(std::uint32_t at,const SmokeParticle& q){
+    return {at,q.life,q.size,{q.colour[0],q.colour[1],q.colour[2],q.colour[3]}};
+}
+std::uint32_t blend_colour(std::uint32_t from,std::uint32_t to,float t){
+    std::uint32_t result=0;
+    for(unsigned shift=0;shift<32;shift+=8){
+        const int a=(from>>shift)&255u,b=(to>>shift)&255u;
+        result|=std::uint32_t(a+(b-a)*t+0.5f)<<shift;
+    }
+    return result;
+}
 std::vector<Seen>& history_41bc60(){static std::vector<Seen> h;return h;}
 bool& history_valid_41bc60(){static bool v=false;return v;}
 std::uint64_t& history_serial_41bc60(){static std::uint64_t s{};return s;}
@@ -734,23 +745,41 @@ void particles_history_take_41bc60(P& p){
         if(src.state>=0||!src.buffer||!src.stride)continue;
         for(std::uint32_t k=0,a=src.buffer;k<src.slots;++k,a+=src.stride){
             const auto& q=p.at<Particle>(a);
-            if(q.function&&q.state<0)h.push_back({a,q.function,{q.position[0],q.position[1],q.position[2]}});
+            if(!q.function||q.state>=0)continue;
+            h.push_back({a,q.function,{q.position[0],q.position[1],q.position[2]}});
+            if(id==SourceTireSmoke&&src.stride>=sizeof(SmokeParticle))
+                h.back().smoke=smoke_pose(a,p.at<SmokeParticle>(a));
         }
     }
 }
 void particles_history_blend_41bd10(P& p,float blend,ParticleBlend& out){
-    out.moved.clear();
+    out.moved.clear();out.smoke.clear();
     // Only after a tick that ran 41BC60: in pause (ticks without it) the particles stay still.
     if(!(blend<1.0f)||!history_valid_41bc60()||history_serial_41bc60()!=enhancements::display_tick_serial())return;
+    out.moved.reserve(history_41bc60().size());
+    out.smoke.reserve(history_41bc60().size());
     for(const auto& s:history_41bc60()){
         auto& q=p.at<Particle>(s.at);
         if(q.function!=s.function||q.state>=0)continue;
+        if(s.smoke.at){
+            auto& smoke=p.at<SmokeParticle>(s.at);
+            if(smoke.life>s.smoke.life)continue; // recycled slot
+            out.smoke.push_back(smoke_pose(s.at,smoke));
+            smoke.size=s.smoke.size+(smoke.size-s.smoke.size)*blend;
+            for(unsigned i=0;i<4;++i)
+                smoke.colour[i]=blend_colour(s.smoke.colour[i],smoke.colour[i],blend);
+        }
         std::array<float,3> now{q.position[0],q.position[1],q.position[2]};
         for(unsigned k=0;k<3;++k)q.position[k]=st(X(s.pos[k])+(X(now[k])-X(s.pos[k]))*X(blend));
         out.moved.push_back({s.at,now});
     }
 }
 void particles_history_restore_41bd10(P& p,const ParticleBlend& b){
+    for(const auto& saved:b.smoke){
+        auto& smoke=p.at<SmokeParticle>(saved.at);
+        smoke.size=saved.size;
+        for(unsigned i=0;i<4;++i)smoke.colour[i]=saved.colour[i];
+    }
     for(const auto& [at,pos]:b.moved){auto& q=p.at<Particle>(at);for(unsigned k=0;k<3;++k)q.position[k]=pos[k];}
 }
 }
