@@ -1,3 +1,11 @@
+# OR2-Mod agent handoffs
+
+**Codex working on main** — Start with [BUILD_HANDOFF.md](BUILD_HANDOFF.md) for build fixes, GitHub Actions and the full Premake migration.
+
+**Decompilation agent** — Follow the [current instructions on decomp](https://github.com/Gh4zi/OR2-Mod/blob/decomp/docs/decomp/HANDOFF.md). The original briefing below is retained for reference and applies only to that branch.
+
+---
+
 # OR2-Mod decompilation handoff
 
 Work on `decomp` only. This branch started from `main` at `49c933ee8e1576b02e6d4befbc000a2eed6e5339`. Leave merging and release builds to the maintainer.
