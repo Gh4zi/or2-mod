@@ -11,7 +11,7 @@ Status: the PC test program and the unsigned package build. Not tested on a cons
 
 | Path | Content |
 | --- | --- |
-| `source/main.cpp` | entry flow (same as `platforms/ps5/source/main.cpp`): game folder, options, result log |
+| `source/xbox.cpp` | entry flow (same as `platforms/ps5/source/ps5.cpp`): game folder, options, result log |
 | `source/renderer.*`, `renderer_present.inc` | frontend, loading screens, title movie and PC scene composition (from the PS5 port) |
 | `source/d3d11_d3d9.*` | Direct3D 11 back end of the D3D9 device (the PS5 GL device's split) |
 | `source/d3d11_display.*` | swap chain and 2D composition |

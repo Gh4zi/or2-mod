@@ -1,20 +1,25 @@
---- a/src/runtime/game_host.cpp
-+++ b/src/runtime/game_host.cpp
-@@ -1,6 +1,10 @@
+--- a/src/client/client.cpp
++++ b/src/client/client.cpp
+@@ -1,3 +1,8 @@
 +#include "platform/vita_audio_lock.hpp"
 +#include "platform/vita_audio_options.hpp"
 +#include "platform/vita_audio_diagnostic.hpp"
 +#include "platform/psp_stage_runtime.hpp"
 +#include "platform/render_worker_device.hpp"
- #include "enhancements/frame_rate.hpp"
+ #include "platform/scud_f40_startup.hpp"
+ #include "platform/pc_scene_services.hpp"
+ #include "enhancements/gameplay_debug_overlay.hpp"
+@@ -10,7 +15,6 @@
+ #include "platform/draw_workload_census.hpp"
  #include "platform/game_folder.hpp"   // pc/, arcade/, cache/, savegame/
+ #if !OR2_NATIVE_SCENE_SERVICES
 -#include "platform/render_worker_device.hpp"
- #include "system/port_fault.hpp"
- #include "system/race_load_guard.hpp"
- #include "system/fault_log.hpp"
-@@ -149,37 +153,41 @@
+ #endif
+ #include "platform/pc_render_cpu_cache.hpp"
+ #include "platform/performance_trials.hpp"
+@@ -165,38 +169,42 @@
  // ---------------------------------------------------------------- audio
- namespace { bool g_audio_main_held=false;std::atomic<std::thread::id> g_audio_main_thread{}; }
+ namespace { bool g_audio_main_held=false;std::atomic<std::thread::id> g_audio_main_thread{};thread_local bool g_audio_mixer_thread=false; }
  std::recursive_mutex& audio_mutex(){static std::recursive_mutex m;return m;}
 -void audio_main_acquire(){if(!g_audio_main_held){
 -    ProfileScope prof(profile_key(ProfileRenderer,0,ProfAudioLock));
@@ -28,6 +33,7 @@
 +void audio_main_acquire(){(void)g_audio_main_held;}
 +void audio_main_release(){}
 +AudioThread& audio_thread(){static AudioThread t;return t;}
++bool menu_music_play(void* user,unsigned,unsigned track,unsigned loop);
  namespace {
 -// pf::BlockingWork on the game thread (a synchronous asset read / inflate): its frame-long hold of the
 -// audio lock is let go meanwhile, so the mixer keeps the sound going through a long load frame.
@@ -43,7 +49,6 @@
 -void blocking_leave(){
 -    if(--g_blocking_depth!=0u)return;
 -    if(g_blocking_released){g_blocking_released=false;audio_main_acquire();}
-+bool menu_music_play(void* user,unsigned,unsigned track,unsigned loop);
 +// Vita R18c: the last track the game asked for (401000), played again when the AUDIO / MUSIC rows
 +// change (vita_audio_options.hpp); cleared by 401030 (the game stopped its music).
 +struct VitaMusicRequest { bool valid{}; unsigned track{},loop{}; } g_vita_music;
@@ -62,9 +67,10 @@
      run=true;failed=false;audio_main_acquire();
      auto body=[this,&s]{
 +        pf::t_vita_audio_mixer=true;               // its own lock waits are not the game thread's
++        unsigned options_applied=pf::vita_audio_generation();
+         g_audio_mixer_thread=true;
          outrun::driving::x87_platform_fp_mode();   // FZ / DN off on this thread (pc_x87.hpp)
          if(s.audio_thread_setup)s.audio_thread_setup();
-+        unsigned options_applied=pf::vita_audio_generation();
          while(run){
 +            if(const unsigned g=pf::vita_audio_generation();g!=options_applied){options_applied=g;vita_audio_options_changed(s);}
 +            // Vita R18b: the BGM decoded ahead (about 0.25 s) outside the audio lock, so neither the
@@ -72,10 +78,10 @@
 +            {std::shared_ptr<void> music;
 +             {pf::VitaAudioLock lock;music=s.menu_audio.music_lease();}
 +             std::string e;(void)pf::MusicStream::decode_ahead(music,12000,e);}   // an error shows again in mix_add
-             {std::lock_guard<std::recursive_mutex> lock(audio_mutex());
-              if(run&&s.audio_open&&!failed&&!pump_audio(s))failed=true;
- #if defined(OR2_HOST_HOOKS)
-@@ -191,7 +199,8 @@
+ #if defined(__SWITCH__)
+             enhancements::performance_core_poll();
+ #endif
+@@ -212,7 +220,8 @@
  #endif
              }
              ++pumps;
@@ -83,12 +89,12 @@
 +            // AUDIO Off (Vita): nothing to mix, the voices only advance; a slower pace is enough.
 +            std::this_thread::sleep_for(std::chrono::milliseconds(pf::vita_audio_mode()==pf::VitaAudioMode::Off?16u:unsigned(s.audio_pump_ms)));
          }
+         g_audio_mixer_thread=false;
      };
-     if(s.spawn_audio_thread)join=s.spawn_audio_thread(body);else thread=std::thread(body);
-@@ -203,7 +212,11 @@
-     if(held)audio_main_acquire();
+@@ -226,7 +235,11 @@
  }
  bool pump_audio(GameHost& s){
+     const pf::gameplay_diag::CpuScope diagnostic_audio(pf::gameplay_diag::Feature::Audio);
 -    std::lock_guard<std::recursive_mutex> audio_lock(audio_mutex());
 +    // Vita R18c: while the mixer thread runs it alone mixes. The game thread's sound calls used to
 +    // pump first (mixing the time elapsed since the last pump on the game thread, so a voice starts
@@ -98,9 +104,9 @@
      // The frame profile is main-thread only (its map is not shared): the mixer
      // thread's own time is not part of the game frame.
      std::optional<ProfileScope> prof;
-@@ -238,13 +251,17 @@
-         s.audio_dropped+=drop;need-=drop;++s.audio_drops;
-         s.menu_audio.skip_movie(std::size_t(drop));   // the movie's sound skips the same time (in step with its pictures)
+@@ -272,13 +285,17 @@
+         s.mixed_pcm.assign(std::size_t(need)*2u,0);s.menu_audio.stats.mixed_frames+=need;
+         return s.audio_output->submit(s.mixed_pcm,s.movie_error);
      }
 +    if(pf::vita_audio_mode()==pf::VitaAudioMode::Off){   // Vita AUDIO Off: no mixing, no output (silence)
 +        if(s.menu_audio.music().playing())s.menu_audio.stop_music();
@@ -117,7 +123,7 @@
      // Drain elapsed time before starting a voice: input events must not be
      // retroactively mixed into samples belonging to the preceding frame.
      if(!pump_audio(s)){s.render_failed=true;return false;}
-@@ -261,7 +278,15 @@
+@@ -295,7 +312,15 @@
  // the previous one. The volume 95B240 is .bss 0 (> -10000: always started).
  bool menu_music_play(void* user,unsigned,unsigned track,unsigned loop){
      auto& s=*static_cast<GameHost*>(user);
@@ -134,7 +140,7 @@
      if(s.audio_open&&!pump_audio(s)){s.render_failed=true;return false;}   // mix the elapsed time with the old stream
      const char* name=pf::music_track_name_771ad8(track);
      if(!name||!s.retail){
-@@ -280,6 +305,13 @@
+@@ -314,6 +339,13 @@
          ++s.music_failures;return false;
      }
  #endif
@@ -148,7 +154,7 @@
      if(s.menu_audio.request_music(track,loop!=0u,[root,track_name,custom](auto& bytes,auto& error){
          pf::RetailAssetStore store{};store.root=root;
          return read_music_file(store,track_name.c_str(),custom,bytes,error);
-@@ -288,15 +320,16 @@
+@@ -322,15 +354,16 @@
  }
  bool menu_music_stop(void* user,unsigned){
      auto& s=*static_cast<GameHost*>(user);
@@ -167,7 +173,7 @@
      if(s.audio_open&&!pump_audio(s)){s.render_failed=true;return false;}   // mix the elapsed time at the old level
      if(pc==0x42efa0u&&s.runtime){s.runtime->pc_sound.master_volume_42efa0(arg);s.menu_audio.master_changed_42ee10();return true;}
      if(pc==0x42fc90u){float level;std::memcpy(&level,&arg,4);s.menu_audio.music_volume_42fc90(level);return true;}
-@@ -449,7 +482,7 @@
+@@ -489,7 +522,7 @@
      // The same lists go to the PC 2D renderer (queued at the 49E4B0 display).
      if(s.frontend_visible)pf::native_sprite2d_set_frontend(*s.runtime,glyphs,images,icons);
      else pf::native_sprite2d_set_frontend(*s.runtime,{},{},{});
@@ -176,16 +182,16 @@
      if(s.movie_generation!=frontend.frontend_movie_generation){
          s.movie_generation=frontend.frontend_movie_generation;
          if(frontend.frontend_movie_request==0||frontend.frontend_movie_request==1){
-@@ -494,7 +527,7 @@
+@@ -541,7 +574,7 @@
+     return course;
  }
  
- void apply_pending_language(GameHost&);   // below open_frontend
 -std::uint32_t frame_call(void* user,std::uint32_t pc,const std::uint32_t*,std::size_t){
 +std::uint32_t frame_call(void* user,std::uint32_t pc,const std::uint32_t* args,std::size_t argc){
      auto& s=*static_cast<GameHost*>(user);
      ++s.calls;
-     if(pc==0x449430u)input_replay().frame_begin();   // a replay's game clock: one tick per frame
-@@ -525,12 +558,14 @@
+     // Stutter log: each host service of the runtime timed ("ev3000:<pc>", 2026-11-21: a 3.5 s
+@@ -613,12 +646,14 @@
          if(static const bool race_async=std::getenv("OR2_HOST_ASYNC_RACE")!=nullptr;race_async)
              pf::retail_asset_set_background_synchronous(mode!=16u);
      }
@@ -203,7 +209,7 @@
          if(s.runtime)pf::native_sound_tick_42f330(*s.runtime);
          return 0u;
      }
-@@ -1581,7 +1616,7 @@
+@@ -1877,7 +1912,7 @@
          // 7C24B8 = active license +D8 (the license block lives at 7C23E0): the camera
          // view chosen in the options, 2 (chase) from the 4471A0 constructor.
          in.byte_7c24b8=context.event_function36.frontend_profiles.active[0xd8];
@@ -212,7 +218,7 @@
          in.crt_random_580f40=&context.event_function36.pc_crt_random_state;
          // 49EED0 = [83DAF4] (attract step).
          if(context.race_end)std::memcpy(&in.demo_round_83daf4,context.race_end->state.boot_83dae0.data()+0x14,4);
-@@ -1678,7 +1713,7 @@
+@@ -1978,7 +2013,7 @@
      context.race.sound.effect=[&host,&context](std::uint32_t id){
          if(!pump_audio(host)){host.render_failed=true;return false;}
          context.pc_sound.effect_42f0d0(id);return context.pc_sound.mapped(id);};

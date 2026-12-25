@@ -18,7 +18,7 @@ add_custom_command(OUTPUT "${OR2_WINDOWS_SHADERS}"
 add_library(outrun_windows_core STATIC
     source/main.cpp source/sampler.cpp source/renderer.cpp source/renderer_d3d11.cpp source/setup_display.cpp source/audio.cpp source/platform_api.cpp source/pack_http.cpp
     source/window_win32.cpp "${PROJECT_SOURCE_DIR}/src/client/component/render/d3d11/d3d11_display.cpp" "${PROJECT_SOURCE_DIR}/src/client/component/render/d3d11/d3d11_d3d9.cpp" "${PROJECT_SOURCE_DIR}/src/client/component/render/hlsl_cache.cpp" "${PROJECT_SOURCE_DIR}/src/client/component/render/d3d9_relay.cpp"
-    "${PROJECT_SOURCE_DIR}/src/client/loader/runtime/game_host.cpp" "${PROJECT_SOURCE_DIR}/src/client/component/input/dual_sense.cpp" "${PROJECT_SOURCE_DIR}/src/client/component/input/runtime_adapter.cpp"
+    "${PROJECT_SOURCE_DIR}/src/client/client.cpp" "${PROJECT_SOURCE_DIR}/src/client/component/input.cpp"
     "${OR2_WINDOWS_SHADERS}")
 target_compile_features(outrun_windows_core PUBLIC cxx_std_20)
 target_include_directories(outrun_windows_core PUBLIC source PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")

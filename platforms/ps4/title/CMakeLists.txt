@@ -20,7 +20,7 @@ endif()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(OR2_PS4_LIB "${OO_PS4_TOOLCHAIN}/lib")
-file(GLOB OR2_ENGINE_SOURCES CONFIGURE_DEPENDS "${OR2_ROOT}/src/client/game/driving/*.cpp" "${OR2_ROOT}/src/client/game/platform/*.cpp" "${OR2_ROOT}/src/common/system/*.cpp" "${OR2_ROOT}/src/client/loader/runtime/*.cpp" "${OR2_ROOT}/src/client/component/enhancements/*.cpp")
+file(GLOB OR2_ENGINE_SOURCES CONFIGURE_DEPENDS "${OR2_ROOT}/src/client/game/driving/*.cpp" "${OR2_ROOT}/src/client/game/platform/*.cpp" "${OR2_ROOT}/src/common/system/*.cpp" "${OR2_ROOT}/src/client/client.cpp" "${OR2_ROOT}/src/client/component/enhancements/*.cpp")
 # Only targets using the JPEG capture path link libjpeg-turbo.
 list(REMOVE_ITEM OR2_ENGINE_SOURCES "${OR2_ROOT}/src/client/game/platform/render_capture_jpeg.cpp")
 # Optional Xbox bonus courses: include both shared modules on this platform.
@@ -46,11 +46,11 @@ target_compile_definitions(outrun_ps4_engine PUBLIC OR2_PS4=1 OR2_X87_FAST=1 OR2
 target_compile_options(outrun_ps4_engine PRIVATE -O3 -ffp-contract=off -fno-fast-math -Wall -Wextra)
 set(OR2_PS5_SOURCE "${OR2_ROOT}/platforms/ps5/source")
 add_executable(OutRun2006-PS4
-    ../source/entry.cpp ../source/platform_api.cpp ../source/sdl_backend.cpp ../source/title_folder.cpp
-    "${OR2_PS5_SOURCE}/main.cpp" "${OR2_PS5_SOURCE}/renderer.cpp"
+    ../source/ps4.cpp ../source/platform_api.cpp ../source/sdl_backend.cpp ../source/title_folder.cpp
+    "${OR2_PS5_SOURCE}/ps5.cpp" "${OR2_PS5_SOURCE}/renderer.cpp"
     "${OR2_PS5_SOURCE}/audio.cpp" "${OR2_PS5_SOURCE}/setup_display.cpp" "${OR2_PS5_SOURCE}/pack_http.cpp"
-    "${OR2_ROOT}/src/client/component/input/dual_sense.cpp" "${OR2_ROOT}/src/client/component/input/runtime_adapter.cpp")
-set_source_files_properties("${OR2_PS5_SOURCE}/main.cpp" PROPERTIES COMPILE_DEFINITIONS "main=or2_ps4_main")
+    "${OR2_ROOT}/src/client/component/input.cpp")
+set_source_files_properties("${OR2_PS5_SOURCE}/ps5.cpp" PROPERTIES COMPILE_DEFINITIONS "main=or2_ps4_main")
 target_include_directories(OutRun2006-PS4 PRIVATE "${OR2_PS5_SOURCE}")
 target_compile_options(OutRun2006-PS4 PRIVATE -O3 -ffp-contract=off -fno-fast-math -Wall -Wextra)
 set_target_properties(OutRun2006-PS4 PROPERTIES SUFFIX ".elf")

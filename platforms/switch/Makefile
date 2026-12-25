@@ -20,7 +20,7 @@ endif
 SWITCH_WORK ?= ../../work/switch
 BUILD_DIR   := $(SWITCH_WORK)/build/$(BUILD)$(if $(filter 1,$(NATIVE_RENDERER)),-native)
 NRO_DIR     := $(SWITCH_WORK)/nro
-SOURCES     := source ../../src/client/game/driving ../../src/client/game/platform ../../src/client/loader/runtime ../../src/common/system ../../src/client/component/enhancements ../../src/client/loader/ports
+SOURCES     := source ../../src/client/game/driving ../../src/client/game/platform ../../src/client ../../src/common/system ../../src/client/component/enhancements ../../src/client/loader/ports
 # Shared CPU producers only; desktop GPU backends in src/client/component/render are excluded.
 COMMON_RENDER_CPP := native_mesh_source.cpp native_material_source.cpp native_model_submission.cpp native_model_asset.cpp native_model_parameters.cpp native_sprite_geometry.cpp native_sprite_submission.cpp pmt_texture_source.cpp texture_decode.cpp
 SHADERS     := shaders

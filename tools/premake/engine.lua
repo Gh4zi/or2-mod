@@ -4,7 +4,7 @@ return function(inline)
         kind "StaticLib"
     end
     files {
-        "src/client/game/driving/*.cpp", "src/client/game/platform/*.cpp", "src/common/system/*.cpp", "src/client/loader/runtime/*.cpp",
+        "src/client/game/driving/*.cpp", "src/client/game/platform/*.cpp", "src/common/system/*.cpp", "src/client/client.cpp",
         "src/client/game/asset_views.cpp", "src/client/game/pc_pmt.cpp", "src/client/loader/ports/pecompact_memory.cpp",
         "src/client/component/render/native_mesh_source.cpp", "src/client/component/render/native_material_source.cpp",
         "src/client/component/render/native_model_submission.cpp", "src/client/component/render/native_model_asset.cpp",

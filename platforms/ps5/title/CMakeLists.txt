@@ -30,7 +30,7 @@ else()
     set(OR2_HBROOT "${OR2_PS5_MEDIA_ROOT}")
     find_package(SDL2 CONFIG REQUIRED PATHS "${OR2_HBROOT}/lib/cmake/SDL2" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
 endif()
-file(GLOB OR2_ENGINE_SOURCES CONFIGURE_DEPENDS "${OR2_ROOT}/src/client/game/driving/*.cpp" "${OR2_ROOT}/src/client/game/platform/*.cpp" "${OR2_ROOT}/src/common/system/*.cpp" "${OR2_ROOT}/src/client/loader/runtime/*.cpp" "${OR2_ROOT}/src/client/component/enhancements/*.cpp")
+file(GLOB OR2_ENGINE_SOURCES CONFIGURE_DEPENDS "${OR2_ROOT}/src/client/game/driving/*.cpp" "${OR2_ROOT}/src/client/game/platform/*.cpp" "${OR2_ROOT}/src/common/system/*.cpp" "${OR2_ROOT}/src/client/client.cpp" "${OR2_ROOT}/src/client/component/enhancements/*.cpp")
 # Only targets using the JPEG capture path link libjpeg-turbo.
 list(REMOVE_ITEM OR2_ENGINE_SOURCES "${OR2_ROOT}/src/client/game/platform/render_capture_jpeg.cpp")
 # Optional Xbox bonus courses: include both shared modules on this platform.
@@ -59,7 +59,7 @@ endif()
 target_compile_definitions(outrun_ps5_engine PUBLIC OR2_PS5=1 OR2_X87_FAST=1 OR2_HAVE_VORBIS=1 OUTRUN_WITH_FFMPEG=1)   # OR2_PS5: the PlayStation button icons (button_icons.hpp)
 target_compile_options(outrun_ps5_engine PRIVATE -O3 -ffp-contract=off -fno-fast-math -Wall -Wextra)
 set(OR2_PS5_SOURCES
-    ../source/main.cpp "${OR2_ROOT}/src/client/component/input/dual_sense.cpp" "${OR2_ROOT}/src/client/component/input/runtime_adapter.cpp"
+    ../source/ps5.cpp "${OR2_ROOT}/src/client/component/input.cpp"
     ../source/platform_api.cpp ../source/storage.cpp ../source/renderer.cpp ../source/sdl_backend.cpp ../source/audio.cpp ../source/setup_display.cpp
     ../source/pack_http.cpp)
 # The Vulkan back end is shared with the Linux port (src/client/component/render/vulkan).
@@ -74,7 +74,7 @@ endif()
 if(OR2_PS5_NATIVE_ARCHIVE)
     add_library(OutRun2006-PS5 STATIC ${OR2_PS5_SOURCES})
     target_compile_definitions(OutRun2006-PS5 PRIVATE OR2_PS5_NATIVE_TITLE=1)
-    set_source_files_properties(../source/main.cpp PROPERTIES COMPILE_DEFINITIONS "main=or2_ps5_main")
+    set_source_files_properties(../source/ps5.cpp PROPERTIES COMPILE_DEFINITIONS "main=or2_ps5_main")
 else()
     add_executable(OutRun2006-PS5 ${OR2_PS5_SOURCES})
 endif()

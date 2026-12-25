@@ -24,10 +24,10 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
         COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tools/generate_hlsl_shaders.py" "${OR2_XBOX_SHADERS}"
         DEPENDS "${PROJECT_SOURCE_DIR}/tools/generate_hlsl_shaders.py" ../switch/shaders/pc_ffp_fsh.glsl ../switch/shaders/pc_ps11_uber_fsh.glsl ../switch/shaders/pc_ps14_uber_fsh.glsl ../switch/shaders/pc_vs_uber_vsh.glsl)
     add_library(outrun_xbox_core STATIC
-        source/main.cpp source/renderer.cpp source/setup_display.cpp source/audio.cpp source/platform_api.cpp source/pack_http.cpp
+        source/xbox.cpp source/renderer.cpp source/setup_display.cpp source/audio.cpp source/platform_api.cpp source/pack_http.cpp
         "${PROJECT_SOURCE_DIR}/src/client/component/render/d3d11/d3d11_display.cpp" "${PROJECT_SOURCE_DIR}/src/client/component/render/d3d11/d3d11_d3d9.cpp"
         "${PROJECT_SOURCE_DIR}/src/client/component/render/hlsl_cache.cpp" "${PROJECT_SOURCE_DIR}/src/client/component/render/d3d9_relay.cpp"
-        "${PROJECT_SOURCE_DIR}/src/client/loader/runtime/game_host.cpp" "${OR2_XBOX_SHADERS}")
+        "${PROJECT_SOURCE_DIR}/src/client/client.cpp" "${OR2_XBOX_SHADERS}")
     # C++/WinRT needs C++20 coroutines under clang-cl.
     target_compile_features(outrun_xbox_core PUBLIC cxx_std_20)
     target_include_directories(outrun_xbox_core PUBLIC source PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")

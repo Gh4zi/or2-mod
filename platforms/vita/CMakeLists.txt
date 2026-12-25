@@ -21,7 +21,7 @@ include_directories("${OR2_ROOT}/src/client/game" "${OR2_ROOT}/src/client/loader
 
 # The shared sources, as the Switch build lists them (platforms/switch/Makefile SOURCES):
 # every file of the portable source folders, without the Vulkan upscalers.
-set(OR2_SHARED_DIRS client/game/driving client/game/platform client/loader/runtime common/system client/component/enhancements client/loader/ports)
+set(OR2_SHARED_DIRS client/game/driving client/game/platform client common/system client/component/enhancements client/loader/ports)
 set(OR2_SHARED_SOURCES "${OR2_ROOT}/src/client/game/asset_views.cpp" "${OR2_ROOT}/src/client/game/pc_pmt.cpp")
 foreach(dir ${OR2_SHARED_DIRS})
     file(GLOB found CONFIGURE_DEPENDS "${OR2_ROOT}/src/${dir}/*.cpp")
@@ -163,10 +163,10 @@ add_custom_command(OUTPUT ${OR2_LIVEAREA_FILES}
 add_custom_target(outrun_vita_livearea DEPENDS ${OR2_LIVEAREA_FILES})
 
 add_executable(OutRun2006-Vita
-    source/main.cpp source/platform_api.cpp source/audio.cpp source/renderer.cpp source/pack_http.cpp
+    source/vita.cpp source/platform_api.cpp source/audio.cpp source/renderer.cpp source/pack_http.cpp
     source/gl_display.cpp source/gl_d3d9.cpp source/gl_shaders.cpp source/setup_display.cpp source/vita_backend.cpp
     source/gxm_context.cpp source/gxm_texture.cpp source/gxm_display.cpp source/gxm_d3d9.cpp source/gxm_psp.cpp source/vita_d3d9_relay.cpp source/vita_sampler.cpp
-    "${OR2_ROOT}/src/client/component/input/dual_sense.cpp" "${OR2_ROOT}/src/client/component/input/runtime_adapter.cpp"
+    "${OR2_ROOT}/src/client/component/input.cpp"
     "${OR2_VITA_GENERATED}/vita_blobs.inc")
 target_include_directories(OutRun2006-Vita PRIVATE source "${OR2_VITA_GENERATED}")
 if(OR2_VITA_VITAGL)

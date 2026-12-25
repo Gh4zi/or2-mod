@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Emit src/client/game/platform/race_area_data.cpp: the initial .data images of the race
+"""Emit work/race_area_data.cpp: the initial .data images of the race
 AREA (635F2C..636BC4) and SKY (638664..638674) modules of the pinned
 OR2006C2C.EXE. Usage:
-    python3 tools/extract_race_area_data.py ../OR2006C2C.EXE src/client/game/platform/race_area_data.cpp
+    python3 tools/extract_race_area_data.py ../OR2006C2C.EXE work/race_area_data.cpp
 """
 import hashlib, struct, sys
 

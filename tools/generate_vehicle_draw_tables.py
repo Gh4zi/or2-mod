@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emit src/client/game/platform/embedded_vehicle_draw_data.cpp for the per-model draw
+"""Emit work/embedded_vehicle_draw_data.cpp for the per-model draw
 layout records used by PC 0x46AE70.
 
 0x5B2F68[model+variant] points at thirty consecutive 0x128-byte layout records
@@ -8,7 +8,7 @@ holds thirty colour-list IDs (guest addresses kept as opaque IDs). Both are
 EXE-owned data: the generated file binds them to the player's EXE image
 (system/exe_image) and checks the pointer table there.
 
-Usage: generate_vehicle_draw_tables.py src/client/game/platform/embedded_vehicle_draw_data.cpp
+Usage: generate_vehicle_draw_tables.py work/embedded_vehicle_draw_data.cpp
 """
 import hashlib
 import struct

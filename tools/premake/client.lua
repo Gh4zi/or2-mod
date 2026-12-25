@@ -15,7 +15,7 @@ return function(port, out)
     cppdialect "C++20"
     includedirs { src, gen }
     defines { "OR2_ENHANCEMENTS=1", "OR2_X87_FAST=1" }
-    files { "src/client/component/input/*.cpp", "src/client/component/render/d3d9_relay.cpp" }
+    files { "src/client/component/input.cpp", "src/client/component/render/d3d9_relay.cpp" }
     dofile("tools/premake/engine.lua")(true)
     filter "configurations:Release"
         optimize "Speed"

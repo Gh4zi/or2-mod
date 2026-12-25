@@ -7,7 +7,7 @@ return function(port, out)
     project "or2-console"
     kind "StaticLib"
     files { "platforms/" .. port .. "/source/*.cpp" }
-    if port ~= "switch" then files { "src/client/component/input/*.cpp" } end
+    if port ~= "switch" then files { "src/client/component/input.cpp" } end
     defines { "OR2_HAVE_VORBIS=1", "OUTRUN_WITH_FFMPEG=1" }
     includedirs { out .. "/generated" }
     buildoptions { "-ffp-contract=off", "-fno-fast-math", "-ffunction-sections", "-fdata-sections" }
@@ -43,10 +43,10 @@ return function(port, out)
             '-isystem "' .. bundle .. '/orbis-compat/include"', '-isystem "' .. sdk .. '/include"',
             "-include orbis_prefix.h" }
         includedirs { required("OR2_PS4_PORTS") .. "/include", sdk .. "/include/SDL2", ps5 }
-        for _, unit in ipairs({"main", "renderer", "audio", "setup_display", "pack_http"}) do
+        for _, unit in ipairs({"ps5", "renderer", "audio", "setup_display", "pack_http"}) do
             files { ps5 .. unit .. ".cpp" }
         end
-        filter "files:platforms/ps5/source/main.cpp"
+        filter "files:platforms/ps5/source/ps5.cpp"
             defines { "main=or2_ps4_main" }
         filter {}
         if os.getenv("OR2_PS4_VULKAN") ~= "OFF" then

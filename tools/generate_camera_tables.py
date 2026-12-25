@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emit src/client/game/platform/embedded_camera_data.cpp for the three camera parameter
+"""Emit work/embedded_camera_data.cpp for the three camera parameter
 tables copied by PC 0x484EE0.
 
 The camera init copies 5B4A30 (0x64C bytes), 5BA4E0 (0x438) and 5B5080 (0x5460)
@@ -7,7 +7,7 @@ into its writable globals 818FE8/818BB0/813750. These are EXE-owned data: the
 generated file holds their addresses only and points them into the player's
 EXE image (system/exe_image) once it is loaded.
 
-Usage: generate_camera_tables.py src/client/game/platform/embedded_camera_data.cpp
+Usage: generate_camera_tables.py work/embedded_camera_data.cpp
 """
 import hashlib
 import struct

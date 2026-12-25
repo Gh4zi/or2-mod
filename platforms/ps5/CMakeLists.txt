@@ -1,5 +1,5 @@
 # Host validation of the PS5 platform adapters. This is NOT a console binary.
-add_library(outrun_ps5_platform STATIC ../../src/client/component/input/dual_sense.cpp ../../src/client/component/input/runtime_adapter.cpp)
+add_library(outrun_ps5_platform STATIC ../../src/client/component/input.cpp)
 target_include_directories(outrun_ps5_platform PUBLIC source)
 target_link_libraries(outrun_ps5_platform PUBLIC outrun_native_runtime)
 target_compile_features(outrun_ps5_platform PUBLIC cxx_std_17)

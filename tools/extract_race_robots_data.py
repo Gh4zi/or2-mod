@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Emit src/client/game/platform/race_robots_data.cpp: the EXE bytes the race robot
+"""Emit work/race_robots_data.cpp: the EXE bytes the race robot
 module (Lindbergh RobDriver/RobFlagMan, PC 487810..4897EB) reads from the
 pinned OR2006C2C.EXE: its .data image 654568..6549C8 (mutable: 6546C0 is
 sorted in place by 4884D0) and the read-only .rdata tables/constants.
 Usage:
-    python3 tools/extract_race_robots_data.py ../OR2006C2C.EXE src/client/game/platform/race_robots_data.cpp
+    python3 tools/extract_race_robots_data.py ../OR2006C2C.EXE work/race_robots_data.cpp
 """
 import hashlib, struct, sys
 
