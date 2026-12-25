@@ -105,3 +105,51 @@ the original thunks.
 No separate Unicorn/road-friction verification script from Batch 1 was
 preserved, so the Batch 1 oracle result is **independently unverified** and is
 tracked only by its behaviour test (`tools/tests/test_wheel_dynamics.cpp`).
+
+## Batch 3 — collision response
+
+Same image and address convention. `collision_oracle.py` extends the base
+oracle with an x87 model of the `D3DXVec3Normalize` import thunk
+(`0x4393E8`, stdcall 2 args, 24-bit rounding, `1.1920928955078125e-7`
+identity epsilon, `1.1754943508222875e-38` minimum normal, `±inf` on
+overflow); `collision_runner.cpp` is the native runner and
+`compare_collision.py` drives both.
+
+```sh
+# 5. Build the collision runner (same cl line as step 2, replacing
+#    drift_runner.cpp with collision_runner.cpp and /Fe:collision_runner.exe).
+
+# 6. Compare 1,580 deterministic cases (exit code 0 only on zero mismatches).
+python tools/matching/unicorn/compare_collision.py \
+  --image unpacked_image.bin --runner collision_runner.exe
+```
+
+| Routine | PC address | Cases | Seed base | Expected output |
+| --- | --- | --- | --- | --- |
+| `set_collision_timer` | `0x004A47F0` | 120 | 1000 | `timer: 120 cases, 0 mismatches` |
+| `calc_rebound_heading` | `0x00503380` | 160 | 2000 | `rebound: 160 cases, 0 mismatches` |
+| `calc_rebound_heading_float` | `0x005033F0` | 300 | 3000 | `reboundf: 300 cases, 0 mismatches` |
+| `pc_direction_xz` | `0x00487790` | 400 | 4000 | `dir: 400 cases, 0 mismatches` |
+| `contact_matrix` | `0x004A63C0` | 200 | 5000 | `contact: 200 cases, 0 mismatches` |
+| `maximum_velocity_check` | `0x004A65C0` | 200 | 6000 | `maxvel: 200 cases, 0 mismatches` |
+| `calc_wall_impact_angle` | `0x005034C0` | 200 | 7000 | `impact: 200 cases, 0 mismatches` |
+| **Total** | | **1580** | | `total: 1580 cases, 0 mismatches` |
+
+Every case reseeds `random.Random(seed_base + index)` before generating its
+inputs, so each case is independent of the others. Compared outputs, byte for
+byte:
+
+- `timer`, `rebound`, `reboundf`: the full 0x1000-byte event buffer.
+- `dir`: 32-bit float bits of `out_x` and `out_z`.
+- `contact`: the full 0x1000-byte work buffer plus matrix stack state
+  (`depth`, `capacity`, current pointer `0x20010000`).
+- `maxvel`: the full 0x1000-byte work buffer, the boolean return value and the
+  matrix stack state.
+- `impact`: the 64-bit double bits of the x87 return value (ST0).
+
+Inputs cover zero/negative/overflow magnitudes, `|lateral| == magnitude`
+boundaries, the `1e-4` direction-length threshold, equal endpoints, zero
+normals, and orthogonal/affine matrices. `impact` keeps `|dot| < 0.999`
+because the PC CRT `acos` error path enters the matherr machinery, which the
+oracle does not map; parallel walls are covered by the zero-wall case (the
+native routine returns the same indefinite NaN).
