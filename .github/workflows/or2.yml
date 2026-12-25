@@ -66,9 +66,12 @@ jobs:
           premake5 --os=windows --port=xbox --uwp vs2022
       - name: Compile race code and run host checks
         run: |
-          premake5 --suite gmake2
-          make -C build/tests config=debug test_control
-          build/tests/test_control
+          python3 tools/suite.py configure build/tests
+          make -C build/tests config=debug -j2 test_control test_wall_geometry test_wall_response \
+            test_wall_rebound test_crash test_crash_entry
+          python3 tools/suite.py run build/tests reconstructed_control wall_geometry_boundaries_views \
+            wall_response_boundaries_views wall_rebound_boundaries_views crash_boundaries_views \
+            crash_entry_candidate_boundaries
           premake5 gmake2
           make -C build/host config=debug -j2
           build/host/bin/Debug/control-tests

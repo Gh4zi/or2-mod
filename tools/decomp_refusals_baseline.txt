@@ -105,9 +105,9 @@ src/driving/pc_crash.cpp | pc_find_crash_segment | negative crash-key count
 src/driving/pc_crash.cpp | pc_interpolate_crash_keys_x87 | crash key index
 src/driving/pc_crash.cpp | sound_preflight | invalid sound write cursor
 src/driving/pc_crash.cpp | validate_channel | crash sampler needs at least one key
-src/driving/pc_crash_entry.cpp | check_feedback | feedback index
-src/driving/pc_crash_entry.cpp | plan_entry | if(wrecker&&(!c.wrecker||!c.wrecker->services))throw PcMissingWrecker();
-src/driving/pc_crash_entry.cpp | resolve_entry | negative crash reroute stage
+src/driving/pc_crash.cpp | check_feedback | feedback index
+src/driving/pc_crash.cpp | plan_entry | if(wrecker&&(!c.wrecker||!c.wrecker->services))throw PcMissingWrecker();
+src/driving/pc_crash.cpp | resolve_entry | negative crash reroute stage
 src/driving/pc_driving.cpp | engine_torque | accelerator outside 0..255
 src/driving/pc_driving.cpp | engine_torque | negative torque sample index
 src/driving/pc_driving.cpp | engine_torque | torque table has no samples
@@ -128,19 +128,19 @@ src/driving/pc_steering.cpp | steering_operation | zero steering geometry angle
 src/driving/pc_suspension.cpp | dot_pc | void require_finite_nonzero(float x,const char* what){if(!std::isfinite(x)||x==0.0f)throw std::domain_error(what);}
 src/driving/pc_tire_geometry.cpp | transform_coord | invalid tire velocity homogeneous w
 src/driving/pc_transmission.cpp | auto_transmission | automatic transmission gear outside validated table
-src/driving/pc_wall_controller.cpp | validate_contacts | CbwColiWall contact count outside documented 1..32 domain
-src/driving/pc_wall_controller.cpp | validate_contacts | CbwColiWall course type outside explicit table
-src/driving/pc_wall_controller.cpp | validate_contacts | CbwColiWall needs selected polygon table
-src/driving/pc_wall_controller.cpp | validate_contacts | CbwColiWall original has undefined first-face state with no qualifying wall contact
-src/driving/pc_wall_controller.cpp | validate_contacts | CbwColiWall polygon offset overflow
+src/driving/pc_wall_geometry.cpp | validate_contacts | CbwColiWall contact count outside documented 1..32 domain
+src/driving/pc_wall_geometry.cpp | validate_contacts | CbwColiWall course type outside explicit table
+src/driving/pc_wall_geometry.cpp | validate_contacts | CbwColiWall needs selected polygon table
+src/driving/pc_wall_geometry.cpp | validate_contacts | CbwColiWall original has undefined first-face state with no qualifying wall contact
+src/driving/pc_wall_geometry.cpp | validate_contacts | CbwColiWall polygon offset overflow
 src/driving/pc_wall_geometry.cpp | check_push | CopColiPoint needs the selected polygon table
 src/driving/pc_wall_geometry.cpp | check_push | wall course type outside explicit table
 src/driving/pc_wall_geometry.cpp | check_push | wall matrix push precedes storage
 src/driving/pc_wall_geometry.cpp | check_push | wall polygon offset overflow
 src/driving/pc_wall_geometry.cpp | coli_set_obsolete | ColiSetObsolete exceeds original 12-hit local storage
-src/driving/pc_wall_rebound.cpp | preflight_route_set | negative route index
-src/driving/pc_wall_rebound.cpp | preflight_sound | invalid sound queue write cursor
-src/driving/pc_wall_rebound.cpp | route_auto_value | negative route index
+src/driving/pc_wall_response.cpp | preflight_route_set | negative route index
+src/driving/pc_wall_response.cpp | preflight_sound | invalid sound queue write cursor
+src/driving/pc_wall_response.cpp | route_auto_value | negative route index
 src/driving/pc_wall_response.cpp | entrapment | negative wall-entrapment stage
 src/driving/pc_wall_response.cpp | entrapment | wall-entrapment offset overflow
 src/driving/pc_wall_response.cpp | pc_find_stage_record | stage record count overflow
