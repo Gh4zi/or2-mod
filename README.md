@@ -50,7 +50,7 @@ build/host/bin/Debug/control-tests
 
 ## Credits
 
-- **r4dius** — Original OutRun 2 decompilation and ports
+- **r4dius** — OR2-Mod is a fork of r4dius’s original OutRun 2 decompilation and ports.
 - **dmillerzx** — Android build configuration and Coast 2 Coast fixes
 - **emoose** — OutRun2006Tweaks
 - **Sega** — OutRun is a Sega trademark.
