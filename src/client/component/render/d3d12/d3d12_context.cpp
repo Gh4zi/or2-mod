@@ -609,7 +609,8 @@ void wait_until(std::chrono::steady_clock::time_point at){
 }
 std::uint64_t take_present_wait_ns(){const auto v=g_present_wait_ns;g_present_wait_ns=0;return v;}
 unsigned output_refresh(){
-    if(!g_refresh){
+    // Read at each pace_frames: the Windows full-screen refresh switch changes it.
+    {
         const char* forced=env("REFRESH_HZ");
         g_refresh=forced?unsigned(std::strtoul(forced,nullptr,10)):d3d11_select_refresh_rate(120u);
         if(!g_refresh)g_refresh=60u;

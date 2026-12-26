@@ -129,13 +129,15 @@ u64 dualsense_mapped(){u64 m=0;for(const auto& e:PadMap)m|=e.first;return m;}
 
 // Windows options live in the game folder (options.ini, next to outrun2006.ini):
 //   display=window      a window at start instead of borderless full screen (also DISPLAY MODE in Options > Settings; Alt+Enter / F11 switch it)
+//   refresh_switch=0    full screen keeps the desktop's refresh (default 1: a FRAME RATE the refresh is not
+//                       a multiple of, 120 fps on a 180 Hz desktop, puts the monitor at 120 Hz while full screen)
 //   api=vulkan          graphics API at launch (Options > Settings switches it live): vulkan, d3d12 or d3d11 (default: Vulkan when available)
 // Also set in Options > Settings:
 //   widescreen=0        the PC's 4:3 instead of the 16:9 (Hor+) default
 //   aspect=21:9         4:3, 16:9, 21:9 or 32:9 (Hor+); when present it wins over widescreen=
 //   resolution=WxH      3D resolution: its height (480 .. 2160, default 1080); the width follows the aspect
 //   antialiasing=msaa4  off, msaa2, msaa4 or fxaa (msaa4 by default, r4dius 2026-10-20)
-struct Options {std::string api;bool reflections{true};outrun::enhancements::VideoSettings video{true,{1920,1080},outrun::enhancements::Antialiasing::Msaa4x};} g_options;   // MSAA 4x by default (r4dius 2026-10-20)
+struct Options {std::string api;bool reflections{true};bool refresh_switch{true};outrun::enhancements::VideoSettings video{true,{1920,1080},outrun::enhancements::Antialiasing::Msaa4x};} g_options;   // MSAA 4x by default (r4dius 2026-10-20)
 const char* const OptionsDefault=
     "# OutRun 2006 Windows options (edit and restart)\n"
     "reflections=1\n";
@@ -156,6 +158,7 @@ void load_options(){
         if(k=="reflections")g_options.reflections=v!=0;
         else if(k=="fullscreen"){}   // before DISPLAY MODE (display=): the old template's line, not a choice
         else if(k=="api")g_options.api=l.substr(eq+1);
+        else if(k=="refresh_switch")g_options.refresh_switch=v!=0;
         else if(outrun::enhancements::GpuVideoBackend::parse_option(k,l.substr(eq+1),g_options.video)){}
         else std::fprintf(stdout,"Windows options: unsupported key %s\n",k.c_str());
     }
@@ -178,7 +181,9 @@ std::uint64_t present_wait_ns(){
 #endif
     return outrun::render::take_present_wait_ns();
 }
-void pace_frames(std::uint32_t fps){
+// The API's present interval / limiter for `fps` at the monitor's current refresh.
+std::uint32_t g_paced_fps=60;
+void pace_api(std::uint32_t fps){
 #ifdef OR2_WINDOWS_VULKAN
     if(g_api==outrun::windows_runtime::RenderApi::Vulkan){outrun::render::vulkan::Context::pace_frames(fps);return;}
 #endif
@@ -186,6 +191,13 @@ void pace_frames(std::uint32_t fps){
     if(g_api==outrun::windows_runtime::RenderApi::D3D12){outrun::render::d3d12::pace_frames(fps);return;}
 #endif
     outrun::render::pace_frames(fps);
+}
+// FRAME RATE: the full-screen refresh switch first (window_win32.cpp), then the pacing at the
+// refresh that leaves.
+void pace_frames(std::uint32_t fps){
+    g_paced_fps=fps;
+    outrun::windows_runtime::set_refresh_rate_for(fps);
+    pace_api(fps);
 }
 std::string video_settings(){
     return outrun::windows_runtime::render_api_name(g_api);
@@ -530,7 +542,10 @@ int or2_windows_main(int argc,char** argv){
     // presented without vertical sync, held to the rate (pace_frames of the API).
     // FRAME RATE: 60, the usual rates up to the monitor's refresh, the refresh itself and SCREEN (frame_rates_for_refresh).
     // UNLIMITED last: presented without vertical sync (tearing allowed) as fast as the PC draws.
-    video.set_frame_rates_for_screen([]{return double(outrun::windows_runtime::select_refresh_rate(0));},[](std::uint32_t fps){pace_frames(fps);},true);
+    // SCREEN is the desktop's own refresh, not the one the full-screen switch put the monitor at.
+    outrun::windows_runtime::set_refresh_switch(g_options.refresh_switch);
+    outrun::windows_runtime::on_refresh_changed([]{pace_api(g_paced_fps);});
+    video.set_frame_rates_for_screen([]{return double(outrun::windows_runtime::desktop_refresh_rate());},[](std::uint32_t fps){pace_frames(fps);},true);
     pace_frames(outrun::enhancements::display_rate());
     std::fprintf(stdout,"[frame-rate] launch rate %u fps\n",unsigned(outrun::enhancements::display_rate()));
     bool renderer_ready=outrun::windows_runtime::windows_renderer_initialize(renderer,nullptr,error,&data.start_loading,nullptr,nullptr,nullptr);

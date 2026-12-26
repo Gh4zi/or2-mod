@@ -16,6 +16,7 @@
 // A crash writes its address and the return addresses on the stack (as
 // offsets in the executable, for llvm-symbolizer with the PDB) to runtime.log.
 static LONG WINAPI crash_report(EXCEPTION_POINTERS* e){
+    outrun::windows_runtime::restore_desktop_refresh();   // the full-screen refresh switch
     const auto base=reinterpret_cast<std::uintptr_t>(GetModuleHandleW(nullptr));
     std::fprintf(stderr,"crash: exception %08lx at exe+0x%llx\n",e->ExceptionRecord->ExceptionCode,
         (unsigned long long)(reinterpret_cast<std::uintptr_t>(e->ExceptionRecord->ExceptionAddress)-base));

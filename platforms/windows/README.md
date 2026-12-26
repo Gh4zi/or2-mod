@@ -70,6 +70,14 @@ sync). They are saved in `options.ini` (`display=window` starts in a
 window). The window can be resized freely; the picture keeps its aspect with
 black bars.
 
+In full screen, a FRAME RATE the desktop's refresh is not a multiple of (120 on
+a 180 Hz or 144 Hz desktop) has no even cadence, so the monitor is put at the
+highest refresh of the same size that is a multiple of the rate (120 Hz) while
+the game is full screen and in front. The desktop's own refresh comes back in a
+window, when the game is minimized or in the background (Alt+Tab) and on exit.
+`refresh_switch=0` in `options.ini` keeps the desktop's refresh. SCREEN always
+means the desktop's own refresh.
+
 GRAPHICS API lists the APIs the PC can use and switches at once, while the
 game runs (saved as `api=vulkan`, `d3d12` or `d3d11` in `options.ini`): Vulkan when a Vulkan
 driver is installed, then Direct3D 12, then Direct3D 11. A device that does

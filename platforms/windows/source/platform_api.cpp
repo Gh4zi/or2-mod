@@ -197,7 +197,7 @@ bool application_initialize(std::string&){
                                                     []{return wgi_vibration.present();});
     return true;
 }
-void application_shutdown(){outrun::enhancements::dualsense::win32_hd_stop();wgi_vibration.stop();outrun::enhancements::vibration_stop();outrun::enhancements::set_vibration_output({});running=false;}
+void application_shutdown(){outrun::windows_runtime::restore_desktop_refresh();outrun::enhancements::dualsense::win32_hd_stop();wgi_vibration.stop();outrun::enhancements::vibration_stop();outrun::enhancements::set_vibration_output({});running=false;}
 bool application_running(){return running;}
 void platform_sleep_ns(s64 ns){if(ns>0)std::this_thread::sleep_for(std::chrono::nanoseconds(ns));else std::this_thread::yield();}
 // The executable's folder is the home, and the game never reads or writes
