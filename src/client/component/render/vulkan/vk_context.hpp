@@ -199,6 +199,9 @@ public:
     VkPipelineLayout pipeline_layout()const{return pipeline_layout_;}
     VkDevice device()const{return device_;}
     VkInstance instance()const{return instance_;}
+#ifdef __ANDROID__
+    bool is_mali()const{return properties_.vendorID==0x13b5u;}
+#endif
     VkPhysicalDevice physical()const{return physical_;}
     // Compute pipelines share the validated, device-specific persistent cache.
     VkPipelineCache compute_pipeline_cache(){cache_dirty_=true;return pipeline_cache_;}
@@ -257,6 +260,9 @@ private:
     struct RecordingWorkers;std::unique_ptr<RecordingWorkers> recording_workers_;
     void flush_recorded_draws();
     struct CacheWriter;
+#ifdef __ANDROID__
+    std::mutex mali_cache_mutex_;
+#endif
     std::unique_ptr<CacheWriter> cache_writer_;
 public:
     struct Preparer;

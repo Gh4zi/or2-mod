@@ -17,7 +17,7 @@
         android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
 
         <activity
-            android:name="org.libsdl.app.SDLActivity"
+            android:name="org.or2mod.client.OutRunActivity"
             android:screenOrientation="sensorLandscape"
             android:launchMode="singleTask"
             android:exported="true"

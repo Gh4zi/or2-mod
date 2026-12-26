@@ -15,12 +15,12 @@ android {
         applicationId 'org.or2mod.client'
         minSdk 28
         targetSdk 35
-        versionCode 1
-        versionName '0.1-dev'
+        versionCode 2
+        versionName '0.2-dev'
         ndk { abiFilters 'arm64-v8a' }
     }
     sourceSets.main {
-        java.srcDirs = ['../../work/android/SDL/android-project/app/src/main/java']
+        java.srcDirs = ['src/main/java', '../../work/android/SDL/android-project/app/src/main/java']
         jniLibs.srcDirs = ['../../work/android/jni']
     }
     packaging { jniLibs { useLegacyPackaging = true } }

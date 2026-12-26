@@ -84,7 +84,7 @@ return function(port, out)
         targetname "main"
         pic "On"
         files { "platforms/android/entry.cpp" }
-        removefiles { src .. "/entry.cpp" }
+        removefiles { src .. "/entry.cpp", src .. "/pack_http.cpp" }
         includedirs { "work/android/SDL/include" }
         libdirs { "work/android/jni/arm64-v8a" }
         links { "SDL2", "android", "log" }

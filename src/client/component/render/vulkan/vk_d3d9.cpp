@@ -65,6 +65,9 @@ VulkanD3D9Device::VulkanD3D9Device(Context& context,unsigned w,unsigned h,bool f
         if(!context_.wireframe_supported())platform::gameplay_diag::command("diag wireframe off");
         ++platform::gameplay_diag::configuration_revision;
     }
+#ifdef __ANDROID__
+    if(context_.is_mali()&&!OR2_ENV_ON("OR2_MALI_WARMUP"))catalogue_budgeted=true;
+#endif
     static_assert(sizeof(Vertex)==180,"Vulkan vertex layout must match recovered vertex records");
 #ifdef OR2_PS5_PAYLOAD
     cpu_preparation_profile.enabled=true;

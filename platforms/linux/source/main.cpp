@@ -258,6 +258,10 @@ void wait_for_exit_key(PadState& pad){
 }
 }
 
+#ifdef __ANDROID__
+std::uint64_t android_touch_state();
+#endif
+
 int or2_linux_main(int argc,char** argv){
     std::string backend_error;
     if(!application_initialize(backend_error)){std::fprintf(stderr,"Linux platform: %s\n",backend_error.c_str());return 1;}
@@ -337,13 +341,30 @@ int or2_linux_main(int argc,char** argv){
         if(paused)std::fprintf(stdout,"Title movie: resumed after window/scheduling pause\n");
         return movie_clock.elapsed();};
     diag.read_keys=[](std::array<std::uint8_t,256>& keys){read_keyboard(keys);};
+#ifdef __ANDROID__
+    std::uint64_t previous_touch=0;
+    diag.read_pad=[&pad,&previous_touch]{
+#else
     diag.read_pad=[&pad]{
+#endif
         padUpdate(&pad);
         rt::PadSnapshot p;
         p.held=to_pad(padGetButtons(&pad));p.down=to_pad(padGetButtonsDown(&pad));p.up=to_pad(padGetButtonsUp(&pad));
         const auto l=padGetStickPos(&pad,0u),r=padGetStickPos(&pad,1u);
         p.left={l.x,l.y};p.right={r.x,r.y};
         p.connected=padIsConnected(&pad);
+#ifdef __ANDROID__
+        const auto previous=((p.held & ~p.down) | p.up) | previous_touch;
+        const auto touch=android_touch_state();
+        previous_touch=0;
+        if(touch & (1ull << 62)){
+            p.connected=true;
+            previous_touch=touch & 0xffffu;
+            p.held |= previous_touch;
+        }
+        p.down=p.held & ~previous;
+        p.up=previous & ~p.held;
+#endif
         return p;};
     // The touch pad controls the overlay. Other inputs belong to the game.
     diag.frame_presented=[&diag,&active_renderer]{overlay_frame(diag,active_renderer);};
