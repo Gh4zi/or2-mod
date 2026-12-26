@@ -608,9 +608,9 @@ Context::Context(unsigned width,unsigned height,bool native_display):native_(nat
         load_pipeline_cache();
         const auto warm_begin=std::chrono::steady_clock::now();launch_warm_=true;
 #if defined(__ANDROID__)
-        const bool skip_bundled_warmup=is_mali()&&!OR2_ENV_ON("OR2_MALI_WARMUP");
+        const bool skip_bundled_warmup=use_serial_pipelines()&&!OR2_ENV_ON("OR2_MALI_WARMUP");
         if(skip_bundled_warmup){
-            std::fprintf(stdout,"[vk-cache] ARM Mali GPU detected (vendor=0x13b5): single-threaded on-demand pipelines, skipping bundled %zu-state cold warmup (cached=%zu)\n",
+            std::fprintf(stdout,"[vk-cache] Android compatibility mode: single-threaded on-demand pipelines, skipping bundled %zu-state cold warmup (cached=%zu)\n",
                 shaders::prepared_pipeline_states.size(),cached_states_.size());
         }
 #else
@@ -760,7 +760,7 @@ void Context::save_pipeline_cache(){
     if(!pipeline_cache_||!cache_dirty_||cache_path_.empty()||pipelines_.size()>MaxCachedStates)return;
     CacheWriter::Packet snapshot;snapshot.path=cache_path_;snapshot.device=device_;snapshot.cache=pipeline_cache_;
 #ifdef __ANDROID__
-    if(is_mali())snapshot.cache_mutex=&mali_cache_mutex_;
+    if(use_serial_pipelines())snapshot.cache_mutex=&mali_cache_mutex_;
 #endif
     snapshot.keys.reserve(pipelines_.size());for(const auto& entry:pipelines_)snapshot.keys.push_back(entry.first);
     auto& h=snapshot.header;std::memcpy(h.magic,"OR2VKPC2",8);h.version=2;h.key_size=sizeof(PipelineState);
@@ -1278,8 +1278,8 @@ VkPipeline Context::pipeline(const PipelineState& requested,bool ahead){
      }}
     if(taken&&taken->made){const auto inserted=pipelines_.emplace(state,taken->made).first;last_pipeline_state_=&inserted->first;last_pipeline_=taken->made;cache_dirty_=true;return last_pipeline_;}
 #ifdef __ANDROID__
-    // Some Mali drivers hang when worker pipelines and the draw thread share a cache.
-    if(is_mali())ahead=false;
+    // Some mobile drivers hang when worker pipelines and the draw thread share a cache.
+    if(use_serial_pipelines())ahead=false;
 #endif
     if(ahead&&OR2_ENV_ON("OR2_VK_PSO_INLINE"))ahead=false;
     const auto compile_begin=std::chrono::steady_clock::now();
@@ -1426,7 +1426,7 @@ VkPipeline Context::pipeline(const PipelineState& requested,bool ahead){
     {
 #if defined(__ANDROID__)
         std::unique_lock<std::mutex> cache_lock;
-        if(is_mali())cache_lock=std::unique_lock<std::mutex>(mali_cache_mutex_);
+        if(use_serial_pipelines())cache_lock=std::unique_lock<std::mutex>(mali_cache_mutex_);
 #endif
         require(vkCreateGraphicsPipelines(device_,pipeline_cache_,1,&info,nullptr,&result),"Create D3D Vulkan pipeline");
     }

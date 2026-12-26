@@ -1,4 +1,5 @@
 #include <SDL.h>
+#include <cstdio>
 #include <jni.h>
 #include <atomic>
 #include <cstdint>
@@ -120,5 +121,10 @@ extern "C" DECLSPEC int SDL_main(int argc, char** argv) {
     }
     // Keep SDL's resizable window from reopening portrait orientations.
     SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
-    return or2_linux_main(argc, argv);
+    const int result = or2_linux_main(argc, argv);
+    if (auto* out = std::fopen((std::filesystem::path(root) / "game-exit.txt").c_str(), "a")) {
+        std::fprintf(out, "Game exit code %d\n", result);
+        std::fclose(out);
+    }
+    return result;
 }

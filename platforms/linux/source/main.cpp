@@ -554,6 +554,16 @@ int or2_linux_main(int argc,char** argv){
     rt::close_frontend(diag,context,fe);
     const auto renderer_stats=outrun::linux_runtime::linux_renderer_stats(renderer);
     const auto pc_scene_error=outrun::linux_runtime::linux_renderer_pc_error(renderer);
+#ifdef __ANDROID__
+    if(auto* file=std::fopen((rt::home()+"/game-exit.txt").c_str(),"w")){
+        const auto& trace=rt::crash_breadcrumbs();
+        std::fprintf(file,"Runtime %u, renderer failed %u, frames %u\nStage %s %x, mode %u\nCar selection fault %x\nScene %.512s\n",
+            unsigned(rc),unsigned(diag.render_failed),unsigned(renderer_stats.frames),
+            trace.stage?trace.stage:"-",unsigned(trace.value),unsigned(trace.mode),
+            unsigned(context.event_function36.car_select.fault),pc_scene_error.empty()?"OK":pc_scene_error.c_str());
+        std::fclose(file);
+    }
+#endif
     const std::string pc_scene_summary=rt::pc_scene_summary(diag);
     if(std::getenv("OR2_HOST_AREA"))std::fprintf(stderr,"race area report:\n%s",outrun::platform::native_race_area_report(context).c_str()); // race AREA/SKY
     if(std::getenv("OR2_HOST_RACE"))std::fprintf(stderr,"race manager report:\n%s",outrun::platform::native_race_manager_report(context).c_str()); // race manager (event 359)

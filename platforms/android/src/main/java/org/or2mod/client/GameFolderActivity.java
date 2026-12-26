@@ -49,6 +49,7 @@ public final class GameFolderActivity extends Activity {
         play = new Button(this);
         play.setText("Play");
         play.setOnClickListener(v -> {
+            getPreferences(MODE_PRIVATE).edit().putLong("launch", System.currentTimeMillis()).apply();
             startActivity(new Intent(this, OutRunActivity.class));
             finish();
         });
@@ -72,7 +73,40 @@ public final class GameFolderActivity extends Activity {
             choose.setVisibility(Button.GONE);
             return;
         }
+        Button report = new Button(this);
+        report.setText("Last game report");
+        report.setOnClickListener(v -> showReport());
+        panel.addView(report);
         showMenu(null);
+    }
+
+    private void showReport() {
+        long launch = getPreferences(MODE_PRIVATE).getLong("launch", 0);
+        StringBuilder text = new StringBuilder();
+        if (android.os.Build.VERSION.SDK_INT >= 30 && launch > 0) {
+            android.app.ActivityManager manager = getSystemService(android.app.ActivityManager.class);
+            for (android.app.ApplicationExitInfo exit : manager.getHistoricalProcessExitReasons(null, 0, 1)) {
+                if (exit.getTimestamp() < launch) continue;
+                text.append("Android exit reason ").append(exit.getReason())
+                    .append(", status ").append(exit.getStatus())
+                    .append("\n").append(exit.getDescription())
+                    .append("\nLast RSS ").append(exit.getRss() / 1024).append(" MiB\n");
+            }
+        }
+        for (String name : new String[]{"crash.txt", "game-exit.txt"}) {
+            File file = new File(root, name);
+            if (launch == 0 || !file.isFile() || file.lastModified() < launch) continue;
+            try (java.io.FileReader reader = new java.io.FileReader(file)) {
+                char[] buf = new char[2048];
+                int n = reader.read(buf);
+                if (n > 0) text.append(buf, 0, n);
+            } catch (IOException ignored) {
+                text.append("Cannot read ").append(name).append("\n");
+            }
+        }
+        if (text.length() == 0) text.append("No exit report recorded yet.");
+        new AlertDialog.Builder(this).setTitle("Last game report")
+            .setMessage(text.toString()).setPositiveButton("Close", null).show();
     }
 
     private void showMenu(String message) {

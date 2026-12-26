@@ -200,7 +200,10 @@ public:
     VkDevice device()const{return device_;}
     VkInstance instance()const{return instance_;}
 #ifdef __ANDROID__
-    bool is_mali()const{return properties_.vendorID==0x13b5u;}
+    bool use_serial_pipelines()const{
+        // ARM Mali and Qualcomm Adreno on Android.
+        return properties_.vendorID==0x13b5u || properties_.vendorID==0x5143u;
+    }
 #endif
     VkPhysicalDevice physical()const{return physical_;}
     // Compute pipelines share the validated, device-specific persistent cache.

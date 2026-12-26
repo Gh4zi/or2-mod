@@ -66,7 +66,7 @@ VulkanD3D9Device::VulkanD3D9Device(Context& context,unsigned w,unsigned h,bool f
         ++platform::gameplay_diag::configuration_revision;
     }
 #ifdef __ANDROID__
-    if(context_.is_mali()&&!OR2_ENV_ON("OR2_MALI_WARMUP"))catalogue_budgeted=true;
+    if(context_.use_serial_pipelines()&&!OR2_ENV_ON("OR2_MALI_WARMUP"))catalogue_budgeted=true;
 #endif
     static_assert(sizeof(Vertex)==180,"Vulkan vertex layout must match recovered vertex records");
 #ifdef OR2_PS5_PAYLOAD
