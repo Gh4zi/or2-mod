@@ -1,4 +1,5 @@
 #include "frame_metrics.hpp"
+#include <psp2/kernel/threadmgr.h>
 #include "gl_display.hpp"
 #include "vita_backend.hpp"
 #include "vita_d3d9_relay.hpp"
@@ -18,7 +19,6 @@
 #include "platform/vita_audio_options.hpp"
 #include "platform/race_area.hpp"   // R18i memory counters
 #include "system/perf.hpp"
-#include <psp2/kernel/threadmgr.h>
 #include "gxm_d3d9.hpp"
 #include "gxm_context.hpp"
 #include "platform/psp_stage_runtime.hpp"
@@ -296,8 +296,8 @@ unsigned metrics_config_key(bool fxaa){
     k|=unsigned(platform::vita_audio_mode())<<1;
     k|=unsigned(platform::vita_music_source())<<3;
     k|=(platform::render_worker_running()?1u:0u)<<4;
-#endif
     k|=(enhancements::tweak_on(enhancements::Tweak::PspStagePack)?1u:0u)<<5;
+#endif
     return k;
 }
 // A thread's kernel run clock (us of CPU time): 0 = main, else the sampler's registered threads

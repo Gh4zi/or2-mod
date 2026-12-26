@@ -9,12 +9,12 @@ bool present_frame(RendererImpl& r){
         render_worker_fence();          // vita/opt: the render worker's commands first (they feed the relay)
         render_worker_follow_option();  // GRAPHICS > RENDER CORE, live
         if(r.relay)r.relay->drain();   // the last frame's tail and present, and the calls the game made since
+#if OR2_VITA_OPT
         // R18k: outside a race, the listed GXM programs still to build (the device is idle here).
         if(graphics_backend()==GraphicsBackend::gxm&&!(r.metrics_race&&!r.start_loading_visible&&!r.frontend_visible&&!r.movie_visible)){
             OR2_PERF_ZONE("vita gxm program prewarm");
             (void)static_cast<GxmD3D9Device*>(r.device.get())->prewarm_programs(r.start_loading_visible?40000u:6000u);
         }
-#if OR2_VITA_OPT
         if((g_vita_debug||g_vita_timing_log)&&r.stats.frames%60u==0){
             static auto start=std::chrono::steady_clock::now();static platform::psp::Statistics previous{};static bool sampling=false;
             const auto now=std::chrono::steady_clock::now();const auto s=platform::psp::statistics();const auto images=s.images-previous.images;
@@ -103,12 +103,23 @@ bool present_frame(RendererImpl& r){
                 if(!metrics_race)capture.interrupt();
                 else if(!capture.done){
                     const auto now=std::chrono::duration_cast<std::chrono::microseconds>(swap_end.time_since_epoch()).count();
+#if OR2_VITA_OPT
                     const auto gpu=graphics_backend()==GraphicsBackend::gxm?gxm::diagnostic_counters():gxm::DiagnosticCounters{};
-                    capture.sample_work({r.device->submitted_draws,r.device->native_draws,r.device->triangles_drawn,r.device->compiled_programs,
+#endif
+                    const std::array<std::uint64_t,FrameMetrics::WorkCounters> work{
+                        r.device->submitted_draws,r.device->native_draws,r.device->triangles_drawn,r.device->compiled_programs,
+#if OR2_VITA_OPT
                         gpu.queue_wait_us,gpu.retire_us,gpu.notification_wait_us,gpu.finish_wait_us,gpu.notification_waits,gpu.scenes,
                         std::uint64_t(platform::psp::statistics().ticks),platform::vita_audio_lock_stats().wait_us.load(),platform::vita_audio_lock_stats().waits.load(),
+#else
+                        0,0,0,0,0,0,0,0,0,
+#endif
                         metrics_thread_run_us(0),metrics_thread_run_us(1),metrics_thread_run_us(2),metrics_thread_run_us(3),
-                        std::uint64_t(platform::g_vita_memory_accesses),std::uint64_t(platform::g_vita_memory_misses)},capture.last&&std::uint64_t(now)>capture.last);
+#if OR2_VITA_OPT
+                        std::uint64_t(platform::g_vita_memory_accesses),std::uint64_t(platform::g_vita_memory_misses)
+#endif
+                    };
+                    capture.sample_work(work,capture.last&&std::uint64_t(now)>capture.last);
                     if(capture.sample(std::uint64_t(now),r.stats.last_record_ns/1000u,r.stats.last_present_ns/1000u)){
                         write_frame_metrics(r,slot);capture.interrupt();
                     }
