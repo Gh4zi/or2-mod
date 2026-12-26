@@ -73,38 +73,46 @@ Create these files alongside this handoff as evidence becomes available.
 
 ## Current handoff
 
-Continuous work window started `2026-12-25 23:05 UTC`; latest checkpoint `2026-12-26 00:19 UTC`.
+Continuous work window started `2026-12-25 23:05 UTC`; latest checkpoint `2026-12-26 00:26 UTC`.
 
-Task 5 — Batch 6 PMT loader functions reconstructed (course loading).
+Task 6 — Batch 7 stream-thread job helpers reconstructed.
+
+- Last reviewed routines: `FUN_423400` `0x00423400` (158 bytes), `FUN_423f90`
+  `0x00423F90` (248), `FUN_424430` `0x00424430` (182), `FUN_4244f0`
+  `0x004244F0` (135), `FUN_424580` `0x00424580` (122) reconstructed in the new
+  matching source `tools/matching/data/src/m4/stream_jobs.cpp` (845 recorded
+  bytes; previously no body). `tools/matching/unicorn/compare_stream_jobs.py` +
+  `stream_jobs_runner.cpp` compare the PC bytes in Unicorn with the compiled
+  reconstruction: 37 scenarios / 186 output lines / 0 mismatches. Status stays
+  **behavior tested** (not byte matched).
+- Changed paths: `tools/matching/data/src/m4/stream_jobs.cpp` (new),
+  `tools/matching/unicorn/{compare_stream_jobs.py,stream_jobs_runner.cpp,README.md}`,
+  `docs/decomp/{PROGRESS.md,FUNCTION_MAP.md,HANDOFF.md}`.
+- Test results: `compare_stream_jobs.py` → `stream jobs: 186 lines, 0 mismatches
+  (5 functions)`; `stream_jobs.cpp` compiles cleanly with MSVC 14.44
+  (`/c /O2 /Ob1 /Gy /arch:SSE`); `git diff --check` clean. `mtool.py` byte matching
+  skipped: no Visual C++ 13.10.3077 compiler, no `objdump`, no `work/matching`
+  config, reference-image hash mismatch (details in [PROGRESS.md](PROGRESS.md)).
+- Uncertainties: the harness stubs `WaitForSingleObject`, `CreateSemaphoreA`,
+  `ReleaseSemaphore`, `ResumeThread`, `g_753d2c` (malloc) and the cancel callback;
+  `0x424430`/`0x4244F0`/`0x424580` contain 16-byte protection junk blocks inside
+  their recorded ranges. Import map recovered from the stub emulation:
+  `0x596114` `WaitForSingleObject`, `0x596118` `CreateSemaphoreA`, `0x59611c`
+  `ReleaseSemaphore`, `0x596120` `SuspendThread`, `0x596124` `ResumeThread`
+  (corrected the PMT loader `0x42FE20` entry call to `ResumeThread` in `8b65539`).
+- Next task: reconstruct the remaining 3 missing game functions (540 bytes):
+  `0x42A0A0` (527), `0x438D10` (8) and `0x4B0780` (5). Byte-match work resumes
+  when the VC 13.10.3077 environment and reference image are available.
+
+Previous task — Batch 6 PMT loader functions reconstructed (`074bdd3`, `8b65539`).
 
 - Last reviewed routines: `FUN_42e490` `0x0042E490` (82 bytes), `FUN_42e4f0`
   `0x0042E4F0` (849), `FUN_42e850` `0x0042E850` (97), `FUN_42e8c0` `0x0042E8C0`
   (253), `FUN_42e9c0` `0x0042E9C0` (254), `FUN_42eac0` `0x0042EAC0` (108),
   `FUN_42fe20` `0x0042FE20` (617), `FUN_430090` `0x00430090` (144), `FUN_430120`
-  `0x00430120` (209) reconstructed in the new matching source
-  `tools/matching/data/src/game/pmt_loader.cpp` (2,613 recorded bytes; previously no
-  body). `tools/matching/unicorn/compare_pmt_loader.py` + `pmt_loader_runner.cpp`
-  compare the PC bytes in Unicorn with the compiled reconstruction: 8 scenarios /
-  249 output lines / 0 mismatches. Status stays **behavior tested** (not byte
-  matched).
-- Changed paths: `tools/matching/data/src/game/pmt_loader.cpp` (new),
-  `tools/matching/unicorn/{compare_pmt_loader.py,pmt_loader_runner.cpp,README.md}`,
-  `docs/decomp/{PROGRESS.md,FUNCTION_MAP.md,HANDOFF.md}`.
-- Test results: `compare_pmt_loader.py` → `pmt loader: 249 lines, 0 mismatches
-  (8 scenarios)`; `pmt_loader.cpp` compiles cleanly with MSVC 14.44
-  (`/c /O2 /Ob1 /Gy /arch:SSE`); `git diff --check` clean. `mtool.py` byte matching
-  skipped: no Visual C++ 13.10.3077 compiler, no `objdump`, no `work/matching`
-  config, reference-image hash mismatch (details in [PROGRESS.md](PROGRESS.md)).
-- Uncertainties: `0x42FE20` and `0x430090` call `4239C0`, `423CF0`, `423E30`,
-  `423BD0`, `440D50/90/70/10/30`, `411940`, `411A50`, `49A650`, `malloc`, `536D82`
-  and `4021B0` which the oracle stubs; `40FD70` is called with LTCG register
-  arguments (EAX/ECX/EDX) and `536D82` is `__stdcall`; `0x430120` takes the slot in
-  ESI as a live-in register from `0x42FE20`.
-- Next task: reconstruct the remaining 8 missing game functions (1,385 bytes),
-  starting with the stream-thread job cluster (`0x423F90` 248, `0x424430` 182,
-  `0x423400` 158, `0x4244F0` 135, `0x424580` 122), then `0x42A0A0` (527),
-  `0x438D10` (8) and `0x4B0780` (5). Byte-match work resumes when the VC 13.10.3077
-  environment and reference image are available.
+  `0x00430120` (209) reconstructed in
+  `tools/matching/data/src/game/pmt_loader.cpp` (2,613 recorded bytes).
+  `compare_pmt_loader.py` → 8 scenarios / 249 lines / 0 mismatches.
 
 Previous task — Batch 5 ghost record functions reconstructed (`af16908`).
 

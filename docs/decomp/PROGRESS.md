@@ -8,21 +8,48 @@ batch is byte matched.
 ## Continuous work window (updated handoff, commits `a82f35e`, `7ed2662`)
 
 - UTC start: `2026-12-25 23:05 UTC`
-- Latest checkpoint: `2026-12-26 00:19 UTC` — Batch 6 PMT loader reconstruction (this commit).
+- Latest checkpoint: `2026-12-26 00:26 UTC` — Batch 7 stream-thread job helpers (this commit).
 - Totals since the 2026-12-25 priority update:
-  - newly reconstructed functions: **13** (`FUN_4664b0`, `FUN_4665e0`, `FUN_466dd0`,
+  - newly reconstructed functions: **18** (`FUN_4664b0`, `FUN_4665e0`, `FUN_466dd0`,
     `FUN_467a50`, `FUN_42e490`, `FUN_42e4f0`, `FUN_42e850`, `FUN_42e8c0`, `FUN_42e9c0`,
-    `FUN_42eac0`, `FUN_42fe20`, `FUN_430090`, `FUN_430120`; 3,325 recorded bytes);
+    `FUN_42eac0`, `FUN_42fe20`, `FUN_430090`, `FUN_430120`, `FUN_423400`, `FUN_423f90`,
+    `FUN_424430`, `FUN_4244f0`, `FUN_424580`; 4,170 recorded bytes);
   - newly byte-matched functions: **0**;
   - newly matched bytes: **0**;
   - existing functions behaviour-tested: **0** new (24 from Batches 2–4 remain
     `behavior tested`);
   - remaining missing game functions (excluding import thunks and protection entry
-    points): **8**, 1,385 recorded bytes (was 21 functions / 4,710 bytes before
-    Batch 5; 17 functions / 3,998 bytes before Batch 6);
+    points): **3**, 540 recorded bytes (was 21 functions / 4,710 bytes before
+    Batch 5; 8 functions / 1,385 bytes before Batch 7);
   - remaining `NONMATCHING` functions: 1,241 markers in `tools/matching/data/src`;
   - game baseline (unchanged): 2,371 / 4,837 functions (49.02%), 151,816 / 1,137,663
     bytes (13.34%).
+
+## Batch 7 — stream-thread job helpers reconstructed
+
+`tools/matching/data/src/m4/stream_jobs.cpp` (new) reconstructs five PC functions
+around the stream-thread job queues and node pools. `tools/matching/unicorn/compare_stream_jobs.py`
+runs the original PC bytes in Unicorn and the reconstructed C++ (compiled with MSVC
+14.44, x86) through 37 deterministic scenarios (186 compared output lines): 0
+mismatches.
+
+| PC VA | Size | Routine | Behaviour recovered | Status |
+| --- | --- | --- | --- | --- |
+| `0x00423400` | 158 | `FUN_423400` | File-cache slot reservation: scans the `g_955aa0` slots at `g_955a98` (0x10 each) for `(key, subkey)`; a hit stores the index, increments `users` (+0xc) and returns 1; otherwise takes the next free slot from cursor `g_955a9c` (wrapping at count), stores keys, `users++`, advances/wraps the cursor and returns 0. Key in EBX, subkey in EDI, out pointer on the stack. | behavior tested (not byte matched) |
+| `0x00423F90` | 248 | `FUN_423f90` | Read request cancel (`id` in ESI): returns immediately for `0x80000000`; otherwise locks queue A (`g_955aac`/`g_955aa4`), finds the node whose job id (+0xc) matches, sets job+0x10 = 1 and calls the object's cancel callback (job+0x14 → object, object+0x2c → ops, ops+0x14, object pushed), releases the semaphore; repeats for queue B (`g_955a90`/`g_955a88`); resumes the worker thread `g_955a5c`. | behavior tested (not byte matched) |
+| `0x00424430` | 182 | `FUN_424430` | Pool init (pool in EBX, count in EAX, stride in EDI, createSem on stack): allocates `count*(stride+0xc)` through `g_753d2c`, puts element data at the front and `count` 12-byte nodes (data ptr, next, prev) after `count*stride`, links them both ways with null ends, sets head/tail; count 0 clears head/tail/alloc; optionally creates a count-1 semaphore; returns the allocation base. | behavior tested (not byte matched) |
+| `0x004244F0` | 135 | `FUN_4244f0` | Pool alloc (pool in EAX): with a semaphore waits forever and returns 0 on wait failure; takes the head node, clears head/tail when it was the only node or makes the next node's prev null, clears the node's next, releases the semaphore and returns the node. | behavior tested (not byte matched) |
+| `0x00424580` | 122 | `FUN_424580` | Pool free (pool in EAX, node in ESI): with a semaphore waits forever and returns on wait failure; appends the node at the tail (empty pool sets head/tail), links old tail next / node prev, clears node next and prev when empty, releases the semaphore. | behavior tested (not byte matched) |
+
+Evidence: `tools/matching/unicorn/compare_stream_jobs.py` + `stream_jobs_runner.cpp`
+(see [`tools/matching/unicorn/README.md`](../../tools/matching/unicorn/README.md)).
+Local result: `stream jobs: 186 lines, 0 mismatches (5 functions)`. The matching
+source also compiles cleanly with MSVC 14.44 (`cl /c /O2 /Ob1 /Gy /arch:SSE`).
+Import slots resolved from the stub emulation: `0x596114` `WaitForSingleObject`,
+`0x596118` `CreateSemaphoreA`, `0x59611c` `ReleaseSemaphore`, `0x596120`
+`SuspendThread`, `0x596124` `ResumeThread`. `0x424430`, `0x4244F0` and `0x424580`
+contain 16-byte protection junk blocks (`eb 0e "Ma0WyG1km" <id>`) inside their
+recorded ranges.
 
 ## Batch 6 — PMT bank loader reconstructed (course loading)
 

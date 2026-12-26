@@ -287,3 +287,41 @@ arguments in registers (record EAX, material ECX, group EDX); `0x430120` reads t
 slot from ESI, which `0x42FE20` sets up. Compared outputs: object/texture handle
 arrays, buffer contents, material call log, bank cursor globals, stream state
 globals, block relocations and slot fields.
+
+## Stream-thread job helpers (0x423400, 0x423F90, 0x424430, 0x4244F0, 0x424580)
+
+`compare_stream_jobs.py` drives the reconstructed
+`tools/matching/data/src/m4/stream_jobs.cpp` (compiled with MSVC 14.44) and the
+original PC bytes in Unicorn through 37 scenarios (186 compared output lines):
+file-cache slot reservation (hit, new slot, cursor wrap, key/subkey distinction,
+`users == 0` hit), pool init (count 0, count 1/2/3, semaphore flag), pool alloc
+(empty, 3 nodes over 4 calls, wait failure, wait success, empty with semaphore),
+pool free (empty, 2 nodes, 1 node, wait failure, wait success), pool
+init/alloc/alloc/free integration, and request cancel (early `0x80000000` return,
+match in queue A, B, both, last node, not found, wait failures on A/B).
+
+Build the x86 runner (same manual `INCLUDE`/`LIB` setup as the other runners):
+
+```sh
+cl /nologo /O2 /EHsc /DSTREAM_JOBS_RUNNER /I tools\matching\data\include ^
+  /Fe:stream_jobs_runner.exe tools\matching\unicorn\stream_jobs_runner.cpp ^
+  tools\matching\data\src\m4\stream_jobs.cpp
+```
+
+```sh
+python tools/matching/unicorn/compare_stream_jobs.py \
+  --image unpacked_image.bin --runner stream_jobs_runner.exe
+# expected: stream jobs: 186 lines, 0 mismatches (5 functions)
+```
+
+The oracle maps the `0x590000`-byte image at `0x400000` plus stack, heap, table,
+pool, job/object and queue-node regions and hooks the IAT targets resolved from
+the stub emulation: `0x596114` `WaitForSingleObject`, `0x596118`
+`CreateSemaphoreA`, `0x59611c` `ReleaseSemaphore`, `0x596124` `ResumeThread`
+(`0x596120` is `SuspendThread`), `0x580253` (`g_753d2c` malloc) and the cancel
+callback stub. Register calling conventions match the PC code: `423400` key in
+EBX / subkey in EDI / out on the stack; `423F90` id in ESI; `424430` count in
+EAX / pool in EBX / stride in EDI / createSem on the stack; `4244F0` pool in
+EAX; `424580` pool in EAX / node in ESI. Compared outputs: return values, slot
+table, pool head/tail/semaphore and all node links, allocation sizes and offsets,
+and the call trace of wait/create/release/resume/malloc/cancel.
