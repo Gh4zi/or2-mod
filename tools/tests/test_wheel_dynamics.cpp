@@ -48,8 +48,12 @@ namespace
             unsigned surface;
             float expected;
         };
+        // Surface values taken from the PC 0x00500B30 switch tree: 1 -> 0.0,
+        // 4/8/16/0x8000 -> 0.7 (PC 0x005C403C), every other tested bit pattern -> 1.0.
         constexpr SurfaceCase cases[] = {
-            {0, 1.f}, {1, 0.f}, {4, 0.7f}, {8, 0.7f}, {16, 0.7f}, {0x8000, 0.7f}, {0x8001, 1.f}
+            {0, 1.f}, {1, 0.f}, {2, 1.f}, {4, 0.7f}, {8, 0.7f}, {16, 0.7f},
+            {0x100, 1.f}, {0x400, 1.f}, {0x8000, 0.7f}, {0x8001, 1.f},
+            {0x100000, 1.f}, {0x200000, 1.f}, {0x400000, 1.f}, {0x800000, 1.f}
         };
         for (const auto& [surface, expected] : cases)
         {
@@ -59,6 +63,42 @@ namespace
             for (auto wheel : wheels)
                 require(wheel.f32(0xe8) == expected, "fallback road grip");
         }
+        // Exact PC constants: 0x005C403C (0.7f) and 0x0062806C (1.0f).
+        for (auto wheel : wheels)
+            wheel.put32(0x14, 4);
+        get_road_mu(fixture.e(), fixture.w(), {});
+        require(wheels[0].u32(0xe8) == 0x3f333333u, "PC 0x005C403C constant bits");
+        for (auto wheel : wheels)
+            wheel.put32(0x14, 0);
+        get_road_mu(fixture.e(), fixture.w(), {});
+        require(wheels[0].u32(0xe8) == 0x3f800000u, "PC 0x0062806C constant bits");
+
+        // PC 0x00518420 assMuControl runs as the tail call of GetRoadMu and
+        // propagates Mu across axles using the wheel angles at +0xEE.
+        // Rear-left negative angle: front-right inherits the lower front-left Mu.
+        wheels[0].putf(0xe8, 0.2f);
+        wheels[1].putf(0xe8, 0.9f);
+        wheels[2].putf(0xe8, 0.1f);
+        wheels[3].putf(0xe8, 0.5f);
+        wheels[2].put16(0xee, static_cast<std::uint16_t>(-1));
+        wheels[3].put16(0xee, 0);
+        ass_mu_control(fixture.w());
+        require(wheels[0].f32(0xe8) == 0.2f && wheels[1].f32(0xe8) == 0.2f &&
+                    wheels[2].f32(0xe8) == 0.2f && wheels[3].f32(0xe8) == 0.5f,
+                "assMuControl negative rear-left rule");
+        // Rear-right positive angle: front-left inherits the lower front-right Mu,
+        // then the higher front Mu reaches the rear axle.
+        wheels[0].putf(0xe8, 0.9f);
+        wheels[1].putf(0xe8, 0.5f);
+        wheels[2].putf(0xe8, 0.1f);
+        wheels[3].putf(0xe8, 0.2f);
+        wheels[2].put16(0xee, 0);
+        wheels[3].put16(0xee, 1);
+        ass_mu_control(fixture.w());
+        for (auto wheel : wheels)
+            require(wheel.f32(0xe8) == 0.5f, "assMuControl positive rear-right rule");
+        for (auto wheel : wheels)
+            wheel.put16(0xee, 0);
 
         RoadMuSource road{true, nullptr, nullptr};
         rejects([&]{ get_road_mu(fixture.e(), fixture.w(), road); });
@@ -73,10 +113,103 @@ namespace
         for (auto wheel : wheels)
             require(wheel.f32(0xe8) == 0.25f, "road service overrides fallback");
     }
+
+    void check_tire_grip_pc_values()
+    {
+        // PC 0x00500C60 tire_grip (Lindbergh 0x08067E94 CalcTireGrip).
+        // PC order per wheel: ratio = load(+0x34) / reference(+0x38);
+        // coefficient = clamp(max - (max - second) * ratio^2, 0, max) with
+        // max/second at +0xE40/+0xED8 (front) and +0xE8C/+0xF24 (rear);
+        // grip(+0xC0) = mu(+0xE8) * coefficient * ((event[4] & 0x100000) ? +0x38 : +0x34);
+        // a nonzero byte at event+0x283 forces grip to zero.
+        Fixture x;
+        auto e = x.e(), w = x.w(), p = x.p();
+        auto wheels = embedded_wheels(w);
+
+        // Normal grip: ratio 1, max 2, second 1 -> coefficient 1, mu 1, load 3000.
+        tire_grip(e, w, p, wheels);
+        for (auto q : wheels)
+            require(q.f32(0xc0) == 3000.0f, "PC normal grip");
+
+        // Low grip: road Mu 0.25 (e.g. a lookup result) scales the same coefficient.
+        for (auto q : wheels)
+            q.putf(0xe8, 0.25f);
+        tire_grip(e, w, p, wheels);
+        for (auto q : wheels)
+            require(q.f32(0xc0) == 750.0f, "PC low grip");
+
+        // Boundary: zero load ratio with the 0x100000 flag selects the reference
+        // load and the coefficient lands on max (2): 0.25 * 2 * 3000 = 1500.
+        p.putf(0xed8, 0.0f);
+        p.putf(0xf24, 0.0f);
+        e.put32(4, 0x100000);
+        for (auto q : wheels)
+        {
+            q.putf(0x34, 0.0f);
+            q.putf(0x38, 3000.0f);
+            q.putf(0xe8, 0.25f);
+        }
+        tire_grip(e, w, p, wheels);
+        for (auto q : wheels)
+            require(q.f32(0xc0) == 1500.0f, "PC coefficient upper clamp boundary");
+
+        // Boundary: ratio 1 with second 0 gives coefficient 0 -> zero grip.
+        e.put32(4, 0);
+        for (auto q : wheels)
+            q.putf(0x34, 3000.0f);
+        tire_grip(e, w, p, wheels);
+        for (auto q : wheels)
+            require(q.f32(0xc0) == 0.0f, "PC coefficient zero boundary");
+
+        // Clamp: ratio 4/3 with second 0 drives the coefficient negative -> 0.
+        for (auto q : wheels)
+            q.putf(0x34, 4000.0f);
+        tire_grip(e, w, p, wheels);
+        for (auto q : wheels)
+            require(q.f32(0xc0) == 0.0f, "PC coefficient lower clamp");
+
+        // Load selection flag: ratio 0.5, coefficient 2 - 1 * 0.25 = 1.75.
+        p.putf(0xed8, 1.0f);
+        p.putf(0xf24, 1.0f);
+        for (auto q : wheels)
+        {
+            q.putf(0x34, 1500.0f);
+            q.putf(0x38, 3000.0f);
+            q.putf(0xe8, 1.0f);
+        }
+        tire_grip(e, w, p, wheels);
+        for (auto q : wheels)
+            require(q.f32(0xc0) == 2625.0f, "PC load from +0x34");
+        e.put32(4, 0x100000);
+        tire_grip(e, w, p, wheels);
+        for (auto q : wheels)
+            require(q.f32(0xc0) == 5250.0f, "PC load from +0x38 with 0x100000");
+
+        // Axle parameter selection: front +0xE40/+0xED8, rear +0xE8C/+0xF24.
+        e.put32(4, 0);
+        p.putf(0xe40, 4.0f);
+        p.putf(0xed8, 1.0f);
+        p.putf(0xe8c, 2.0f);
+        p.putf(0xf24, 2.0f);
+        for (auto q : wheels)
+            q.putf(0x34, 3000.0f);
+        tire_grip(e, w, p, wheels);
+        require(wheels[0].f32(0xc0) == 3000.0f && wheels[1].f32(0xc0) == 3000.0f,
+                "PC front axle parameters");
+        require(wheels[2].f32(0xc0) == 6000.0f && wheels[3].f32(0xc0) == 6000.0f,
+                "PC rear axle parameters");
+
+        // Disable flag: a nonzero byte at event+0x283 zeroes grip.
+        e.put8(0x283, 1);
+        tire_grip(e, w, p, wheels);
+        for (auto q : wheels)
+            require(q.f32(0xc0) == 0.0f, "PC disabled grip flag");
+    }
 }
 
 int main(){try{
     check_road_grip();
+    check_tire_grip_pc_values();
     Fixture x;auto e=x.e(),w=x.w(),p=x.p();auto wheels=embedded_wheels(w);auto t=x.tables();
     for(unsigned i=0;i<4;++i){wheels[i].put32(0x10,0x12345678+i);require(w.u32(0x258+i*0xf4+0x10)==0x12345678+i,"bounded embedded wheel view");}
     rejects([&]{(void)embedded_wheels(w.sub(0,0x620));});

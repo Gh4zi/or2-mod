@@ -159,6 +159,7 @@ void FUN_49dd40();
 void FUN_4b0040();
 void FUN_4b0410();
 void FUN_4b0490();
+void FUN_4b0590();
 void FUN_4e7980();
 void FUN_4ec650();
 void FUN_4ecb00();
@@ -775,6 +776,12 @@ int FUN_4b02a0()
 void FUN_4b0400()
 {
     FUN_4b0040();
+}
+
+// 0x4B0780: table entry (0x59C110) forwarding to the game-state update 0x4B0590.
+void FUN_4b0780()
+{
+    FUN_4b0590();
 }
 
 void FUN_4b0790()
