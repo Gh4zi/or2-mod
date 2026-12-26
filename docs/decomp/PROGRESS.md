@@ -8,11 +8,71 @@ batch is byte matched.
 ## Continuous work window (updated handoff, commits `a82f35e`, `7ed2662`)
 
 - UTC start: `2026-12-25 23:05 UTC`
-- Latest checkpoint: `2026-12-25 23:26 UTC` — Batch 2 harness (`f19ee9a`), docs (`f37205c`),
-  collision response oracle (`6426a58`), wall response chain oracle (`37bac9d`).
-- Totals: **0 byte matched** functions/bytes via `mtool.py` (toolchain unavailable locally);
-  existing functions verified against PC bytes: 24 (Batch 2: 4, Batch 3: 7, Batch 4: 13),
-  all `behavior tested`; newly implemented functions: 0 so far in this window.
+- Latest checkpoint: `2026-12-26 00:05 UTC` — Batch 5 ghost record reconstruction (this commit).
+- Totals since the 2026-12-25 priority update:
+  - newly reconstructed functions: **4** (`FUN_4664b0`, `FUN_4665e0`, `FUN_466dd0`,
+    `FUN_467a50`; 712 recorded bytes);
+  - newly byte-matched functions: **0**;
+  - newly matched bytes: **0**;
+  - existing functions behaviour-tested: **0** new (24 from Batches 2–4 remain
+    `behavior tested`);
+  - remaining missing game functions (excluding import thunks and protection entry
+    points): **17**, 3,998 recorded bytes (was 21 functions / 4,710 bytes before
+    Batch 5);
+  - remaining `NONMATCHING` functions: 1,241 markers in `tools/matching/data/src`;
+  - game baseline (unchanged): 2,371 / 4,837 functions (49.02%), 151,816 / 1,137,663
+    bytes (13.34%).
+
+## Batch 5 — ghost record functions reconstructed (race flow)
+
+`tools/matching/data/src/game/ghost_record.cpp` (new) reconstructs four PC functions
+that had no body in the matching tree. `tools/matching/unicorn/compare_ghost_record.py`
+runs the original PC bytes in Unicorn and the reconstructed C++ (compiled with MSVC
+14.44, x86) through 16 deterministic scenarios (34 compared output lines): 0 mismatches.
+
+| PC VA | Size | Routine | Behaviour recovered | Status |
+| --- | --- | --- | --- | --- |
+| `0x004664B0` | 300 | `FUN_4664b0` | if `count` and `4505D0() > 600`: copy name from `0x830C10` to record `+0x104`, magic `"NHOT"`, car byte from AX (negative → `450320()`), `time = 451180(1)`, 15×4 lap table via `450610`, `count = [0x7F8EF4]`, `size = 4662F0(record)`, `malloc(0x9E00)`, zero, copy `0x9CAC`, CRC with `+0xFC = 0xFFFF` via `449A80(buf, size)` into `+0xFC` and `[0x7F9228]+0xFC`, free. | behavior tested (not byte matched) |
+| `0x004665E0` | 186 | `FUN_4665e0` | same record update without the `count`/`4505D0` gate, the time and the lap table. | behavior tested (not byte matched) |
+| `0x00466DD0` | 126 | `FUN_466dd0` | if `[0x7F92B8]`: when `[0x7F9224]` has `"NHOT"` at `+0x13958` and `465EC0()`, copy `0x272B` dwords to `[0x7F9228]`, `4665E0(48B320())`, `[0x7F92C4] = 0`; returns AL=1 unless tag missing. | behavior tested (not byte matched) |
+| `0x00467A50` | 100 | `FUN_467a50` | if `[0x7F92B8] == 0`: if `4962A0()` clears `[0x7F92C4]`; else when `465EC0()`: `4675F0(48B320(), 0x830C10)`, `4664B0(48B320())`, `[0x7F92C4] = 0`; returns AL=1. | behavior tested (not byte matched) |
+
+Evidence: `tools/matching/unicorn/compare_ghost_record.py` +
+`ghost_record_runner.cpp` + `ghost_name_hook.h` (see
+[`tools/matching/unicorn/README.md`](../../tools/matching/unicorn/README.md)).
+Local result: `ghost record: 34 lines, 0 mismatches (16 scenarios)`. The matching
+source also compiles cleanly with MSVC 14.44 (`cl /c /O2 /Ob1 /Gy /arch:SSE`).
+
+## Matching toolchain blocker (reported 2026-12-26)
+
+Byte matching is blocked by the environment, not by the sources:
+
+1. **No Visual C++ 13.10.3077 compiler.** Only MSVC 14.44.35207 (VS 2022
+   BuildTools, x86/x64) is installed. The legitimate free Visual C++ Toolkit 2003
+   installer (`VCToolkitSetup.exe`, 32,952,488 bytes, SHA-256
+   `03aad135c22e953e0928b118705338afdbd08abf8e4039038ef77945504e65fa`) was obtained
+   from the archive.org mirror, but (a) the toolkit compiler is 13.10.3052, not
+   13.10.3077, and (b) the installer requires elevation (WinError 740); after
+   patching its embedded manifest to `asInvoker` it starts but exits 1645 because
+   its .NET Framework 1.1 prerequisite cannot run on this Windows 11 machine
+   without elevation. No compiler was installed.
+2. **No GNU `objdump`.** `mtool.py` disassembles through `objdump` (default
+   `C:\devkitPro\msys2\usr\bin\objdump.exe`); devkitPro/msys64/LLVM are absent.
+   Python `capstone` 5.0.7 is available if a fallback disassembler is added.
+3. **No `work/matching/config.json`** and no `work/` directory; the pipeline has
+   never been run in this checkout.
+4. **Reference image mismatch.** `functions.csv` / the restored PE image is
+   `0x58F400` bytes, SHA-256 `8e564ef6425f4048c4d5a0c065632064b2b44e4072391ef99d9bc79774c27b51`;
+   the pinned image in `tools/run_pc_oracle.py` is `5,828,096` bytes, SHA-256
+   `7c4e8ec6fcc54e04bfd82e6165e789dfe462e898dcde6f1107d7cc72799fa93d`; the Unicorn
+   oracle uses the `0x590000`-byte image `9c44ba7d…4d3b`. The hash difference must
+   be resolved before any match result can be trusted.
+5. **Protection junk blocks.** The unpacked image contains 86 occurrences of
+   `eb 0e 4d 61 30 57 79 47 31 6b 6d <id>` (`jmp +0x0e` over the 14-byte marker
+   `"Ma0WyG1km"` + dword id) inside 43 function ranges (e.g. `0x466dd0`,
+   `0x467a50`, `0x423670`, `0x42ebf0`). Compiler output cannot contain these
+   bytes, so those functions cannot match their full recorded ranges without a
+   documented normalisation step.
 
 ## Batch 3 — collision response verification
 

@@ -217,3 +217,37 @@ orderings, sound queue dedup/cursor wrap, zero and non-unit normals, zero
 tangent vectors, NaN-free special angles and the crush/assist/regular heading
 branches. Route indices stay in `0..15` and stage numbers in `0..63` so both
 the PC bytes and the native validation paths stay in their documented domain.
+
+## Ghost record functions (0x4664B0, 0x4665E0, 0x466DD0, 0x467A50)
+
+`compare_ghost_record.py` drives the reconstructed
+`tools/matching/data/src/game/ghost_record.cpp` (compiled with MSVC 14.44) and
+the original PC bytes in Unicorn through 16 scenarios (34 compared output
+lines): early-return gates, the full record build with checksum, negative
+colour lookup, downloaded-ghost tag/copy paths and the ranking-save paths.
+
+Build the x86 runner (from a VS2022 developer prompt; the forced include only
+declares the test name buffer that replaces the absolute PC address
+`0x830C10`; the matching build uses the address):
+
+```sh
+cl /nologo /O2 /EHsc /I tools\matching\data\include ^
+  /DGHOST_NAME_ADDR=test_name_buf /FI tools\matching\unicorn\ghost_name_hook.h ^
+  /Fe:ghost_record_runner.exe tools\matching\unicorn\ghost_record_runner.cpp ^
+  tools\matching\data\src\game\ghost_record.cpp
+```
+
+```sh
+python tools/matching/unicorn/compare_ghost_record.py \
+  --image unpacked_image.bin --runner ghost_record_runner.exe
+# expected: ghost record: 34 lines, 0 mismatches (16 scenarios)
+```
+
+Compared outputs: the 0x120-byte record header (magic, time, 15x4 lap table,
+count, CRC, size, name, car byte), the 0x7F92C4 flag, the return AL values and
+the call log (call counts, 449A60 copy arguments, 449A80 input length and
+pre-call CRC, 4675F0 id/name).
+
+Note: `0x466DD0` and `0x467A50` contain 14-byte protection junk blocks
+(`eb 0e "Ma0WyG1km" ...`) at their recorded start and before the epilogue, so
+compiler output cannot reproduce their full recorded byte ranges.
