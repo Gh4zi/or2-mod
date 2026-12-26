@@ -15,6 +15,8 @@
 #include "driving/pc_crash.hpp"            // 513650 motion channels (course objects)
 #include <array>
 #include <cstring>
+#include <memory>
+#include <optional>
 #include <cstdio>
 #include <cstdlib>
 #include "platform/gameplay_diagnostics.hpp"   // OR2_HIT_CARS_REFERENCE (diag reference)
@@ -1753,8 +1755,49 @@ struct T {
         pf(r+0x2c,d);
         p8(r+0x35,dist_class(d));
     }
-    // 46D250: rescore the open pairs (state 9 only), pair new cars along the player's chain, spin 8037B0.
+    // Port enhancement (enhancements/frame_rate.hpp, after OutRun2006Tweaks by emoose): above 60
+    // frames per second the pair records (their two positions, the angles, the line length and
+    // the heart's score scale) and the hearts' spin 804384 are drawn between the last two ticks'
+    // values, so the lines and hearts follow the cars drawn between ticks. A pair that just
+    // linked up has no previous value and is drawn as the tick left it. HeartCtrl (cut the line)
+    // reads the records and 46D250 adds to the spin: the tick's values come back first.
     void ha_pairs_46d250(){
+        if(!enhancements::display_frames()){ha_pairs_body_46d250();return;}
+        constexpr std::size_t PairBytes=10u*0x38u;
+        // The previous tick's values, and the tick's own, taken at the first display after the
+        // ticks (code after 46D250 in the same tick, 46EE60, may still change the records).
+        struct Pairs {std::array<std::uint8_t,PairBytes> before{},after{};float spin_before{},spin_after{};bool taken{},spin_taken{};};
+        const driving::Bytes table=m.bytes(0x800af8u,PairBytes),spin=m.bytes(0x804384u,4);
+        auto p=std::make_shared<Pairs>();
+        std::memcpy(p->before.data(),table.data(),PairBytes);p->spin_before=spin.f32(0);
+        ha_pairs_body_46d250();
+        bool linked=false;   // nothing to draw between ticks without a linked pair
+        for(std::size_t r=0;r<PairBytes&&!linked;r+=0x38u)linked=table.u32(r)!=0x19au&&table.u32(r+4)!=0x19au;
+        if(!linked)return;
+        const auto turn=[](float a,float b,float t){
+            float d=b-a;constexpr float pi=3.14159265358979f;
+            while(d>pi)d-=2.f*pi;while(d<-pi)d+=2.f*pi;
+            return a+d*t;};
+        enhancements::display_note(table.data(),[table,p,turn]{
+            if(!p->taken){std::memcpy(p->after.data(),table.data(),PairBytes);p->taken=true;}
+            const float t=enhancements::display_scene_blend();
+            const driving::Bytes was(p->before.data(),PairBytes),now(p->after.data(),PairBytes);
+            for(std::size_t r=0;r<PairBytes;r+=0x38u){
+                if(now.u32(r)==0x19au||now.u32(r+4)==0x19au)continue;
+                if(was.u32(r)!=now.u32(r)||was.u32(r+4)!=now.u32(r+4))continue;   // just linked up
+                for(std::size_t o:{0x8u,0xcu,0x10u,0x14u,0x18u,0x1cu,0x2cu,0x30u})
+                    table.putf(r+o,was.f32(r+o)+(now.f32(r+o)-was.f32(r+o))*t);
+                table.putf(r+0x20,turn(was.f32(r+0x20),now.f32(r+0x20),t));   // shortest way round
+                table.putf(r+0x24,turn(was.f32(r+0x24),now.f32(r+0x24),t));
+            }
+        },[table,p]{if(p->taken)std::memcpy(table.data(),p->after.data(),PairBytes);});
+        enhancements::display_note(spin.data(),[spin,p,turn]{
+            if(!p->spin_taken){p->spin_after=spin.f32(0);p->spin_taken=true;}
+            spin.putf(0,turn(p->spin_before,p->spin_after,enhancements::display_scene_blend()));
+        },[spin,p]{if(p->spin_taken)spin.putf(0,p->spin_after);});
+    }
+    // 46D250: rescore the open pairs (state 9 only), pair new cars along the player's chain, spin 8037B0.
+    void ha_pairs_body_46d250(){
         const std::uint32_t pl=player();
         std::uint8_t left=10;
         for(std::uint32_t r=0x800af8u;r<0x800d28u;r+=0x38u){
@@ -1821,9 +1864,48 @@ struct T {
         }
         return 0;
     }
+    // Port enhancement (enhancements/frame_rate.hpp, after OutRun2006Tweaks by emoose): the
+    // markers' world points (+28 / +34) are baked here from their car's display matrix +B0, which
+    // above 60 frames per second is drawn between ticks: they are baked again from the replayed
+    // matrix for each display. HeartCtrl collects a heart by these points: the tick's come back
+    // before the next tick.
+    void ha_markers_46db60(){
+        ha_markers_body_46db60();
+        // As 46DB60: only in state 11, where the ring's ids name live cars (older records keep ids).
+        if(!enhancements::display_frames()||call(0x45c440u,{})!=0xbu)return;
+        constexpr std::size_t RingBytes=32u*0x5cu;
+        struct Marker {std::size_t k;std::uint32_t id;driving::Bytes body;};
+        struct Ring {std::vector<Marker> cars;std::array<std::uint8_t,RingBytes> tick{};bool taken{};};
+        const driving::Bytes table=m.bytes(0x8037c8u,RingBytes);
+        auto ring=std::make_shared<Ring>();
+        for(std::size_t k=0;k<32u;++k){
+            const std::uint32_t id=table.u32(k*0x5cu);
+            if(id==0x19au||id>=0x20u||(u8(0x79fb48u+id)&3u)!=2u)continue;
+            const std::uint32_t car=work(id);
+            if(!car)continue;
+            ring->cars.push_back({k,id,m.bytes(car+0xb0u,64)});
+        }
+        if(ring->cars.empty())return;
+        enhancements::display_note(table.data(),[table,ring]{
+            if(!ring->taken){std::memcpy(ring->tick.data(),table.data(),RingBytes);ring->taken=true;}
+            auto& s=enhancements::display_matrices();
+            for(const auto& [k,id,body]:ring->cars){
+                const std::size_t r=k*0x5cu;
+                if(table.u32(r)!=id)continue;   // freed (or given to another car) later in the tick
+                driving::pc_matrix_push_load(s,body);
+                for(std::size_t j=0;j<2u;++j){
+                    if(!table.u32(r+0x4cu+j*4u))continue;
+                    const driving::CourseProbe local{table.f32(r+4u+j*12u),table.f32(r+8u+j*12u),table.f32(r+0xcu+j*12u)};
+                    const auto world=driving::pc_matrix_point(s,local);
+                    table.putf(r+0x28u+j*12u,world.x);table.putf(r+0x2cu+j*12u,world.y);table.putf(r+0x30u+j*12u,world.z);
+                }
+                driving::pc_matrix_pop(s);
+            }
+        },[table,ring]{if(ring->taken)std::memcpy(table.data(),ring->tick.data(),RingBytes);});
+    }
     // 46DB60 (state 11): one marker per live car (+0 id, +4 two local points 5B3DC0, +28 their world
     // points, +4C two flags, +58 age); markers whose car is gone or whose points are all off are freed.
-    void ha_markers_46db60(){
+    void ha_markers_body_46db60(){
         if(call(0x45c440u,{})!=0xbu)return;
         for(std::uint32_t id=9;id<0x20u;++id){
             if((u8(0x79fb48u+id)&3u)!=2u)continue;

@@ -4,6 +4,8 @@
 #include "enhancements/arcade_models.hpp"
 #include "enhancements/camera_views.hpp"
 #include "enhancements/fireworks.hpp"
+#include "enhancements/frame_rate.hpp"
+#include <memory>
 #include "enhancements/node_lists.hpp"
 #include "enhancements/tweaks.hpp"
 #include "enhancements/xbox_stages.hpp"
@@ -400,7 +402,8 @@ void race_area_sky_ids_44c420(PcRaceContext& c,std::uint32_t out,std::uint32_t s
     }
     m.putf(out+0x14,0.f);m.putf(out+0x18,0.f);
 }
-std::uint32_t race_area_fade_44c530(PcRaceContext& c){
+namespace {
+std::uint32_t race_area_fade_body_44c530(PcRaceContext& c){
     auto& m=c.m;const std::uint32_t car=m.u32(0x799d18u);
     if(m.u32(car+0x5c)==0){m.putf(0x7d3184u,F1);return 0;}
     const std::int16_t cx=m.i16(car+0x64);
@@ -415,6 +418,29 @@ std::uint32_t race_area_fade_44c530(PcRaceContext& c){
     if(0.f>x0){m.putf(0x7d3184u,0.f);return 1;}
     if(x0>F1){m.putf(0x7d3184u,F1);return 0;}
     return 1;
+}
+}
+// Port enhancement (enhancements/frame_rate.hpp, after OutRun2006Tweaks by emoose): the new stage
+// rises out of the ground (44DE10 scales Y by [7D3184]) by a value this tick sets from the player's
+// trip meter (+2B0), linear in it, so it stepped at 60 Hz above 60 frames per second. Its rise is
+// drawn between the last two ticks' values; the drops (1 -> 0 when the next stage comes in range,
+// the resets) stay as they are. LoadNextStage reads the value back: the tick's comes back first.
+std::uint32_t race_area_fade_44c530(PcRaceContext& c){
+    const float before=c.m.f32(0x7d3184u);
+    const std::uint32_t r=race_area_fade_body_44c530(c);
+    if(enhancements::display_frames()){
+        // The tick's value is taken at the first display after the ticks (LoadNextStage / the
+        // area init may still reset it later in the tick).
+        struct Scale {float before,now{};bool taken{};};
+        const driving::Bytes cell=c.m.bytes(0x7d3184u,4);
+        auto v=std::make_shared<Scale>(Scale{before});
+        enhancements::display_note(cell.data(),
+            [cell,v]{
+                if(!v->taken){v->now=cell.f32(0);v->taken=true;}
+                if(v->now>v->before)cell.putf(0,v->before+(v->now-v->before)*enhancements::display_scene_blend());},
+            [cell,v]{if(v->taken)cell.putf(0,v->now);});
+    }
+    return r;
 }
 std::uint32_t race_area_geometry_load_44c310(PcRaceContext& c,std::uint32_t token,std::uint32_t lane){
     Port p(c);auto& m=c.m;

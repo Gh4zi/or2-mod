@@ -25,6 +25,7 @@ namespace outrun::enhancements
 			std::uint32_t rate{60};
 			std::uint64_t generation{};
 			float blend{1.f};
+			float scene_blend{1.f};
 			std::uint32_t ticks{1};
 			std::uint64_t tick_serial{};
 			std::vector<Replay> replays;                // builders of the last tick, in order
@@ -74,10 +75,15 @@ namespace outrun::enhancements
 		return state().blend;
 	}
 
+	float display_scene_blend()
+	{
+		return state().scene_blend;
+	}
+
 	void display_before_tick()
 	{
 		auto& s = state();
-		s.blend = 1.f;
+		s.blend = s.scene_blend = 1.f;
 		++s.tick_serial;
 		// Newest first: a value changed by two replays gets its tick value back last.
 		for (auto it = s.pending.rbegin(); it != s.pending.rend(); ++it)
@@ -102,7 +108,7 @@ namespace outrun::enhancements
 		if (!display_frames())
 			return;
 		s.ticks = ticks;
-		s.blend = std::clamp(blend, 0.f, 1.f);
+		s.blend = s.scene_blend = std::clamp(blend, 0.f, 1.f);
 		// The values stay interpolated through the draw; display_before_tick
 		// puts them back. A builder that fails keeps its tick result on screen.
 		// Cars first: the characters and the camera follow their replayed +B0.
@@ -169,7 +175,9 @@ namespace outrun::enhancements
 				    const float delta = car.f32(0x14 + 4 * axis) - car.f32(0x16c + 4 * axis);
 				    distance_squared += delta * delta;
 			    }
-			    driving::PcDispMatrixContext display{s.scratch, distance_squared > 100.f ? 1.f : blend(), scene_code};
+			    const float car_blend = blend();
+			    s.scene_blend = car_blend;
+			    driving::PcDispMatrixContext display{s.scratch, distance_squared > 100.f ? 1.f : car_blend, scene_code};
 			    driving::pc_calc_disp_matrix(car, display);
 			    std::memcpy(car.data() + 0xd28, d28.data(), 12);
 		    },

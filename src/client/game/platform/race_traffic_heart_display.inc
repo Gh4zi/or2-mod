@@ -18,7 +18,13 @@
         for(std::uint32_t k=0;k<32;++k){
             const std::uint32_t m=0x8037c8u+k*0x5cu;
             if(u32(m)==0x19au)continue;
-            const float a=driving::x87_float(X87(std::int32_t(i16(m+0x58))*0x444)*X87(K(0x628254u)));
+            // Port enhancement (enhancements/frame_rate.hpp, after OutRun2006Tweaks by emoose): +58
+            // advances once per tick (46DB60), so above 60 frames per second the spin, bob and squash
+            // take the phase between the last two ticks instead of stepping at 60 Hz.
+            const std::int32_t step=std::int32_t(i16(m+0x58))*0x444;
+            const X87 phase=enhancements::display_frames()
+                ?X87(double(step)-double(1.f-enhancements::display_scene_blend())*double(0x444)):X87(step);
+            const float a=driving::x87_float(phase*X87(K(0x628254u)));
             const float s=driving::x87_float(driving::x87_sin(X87(a))*X87(K(0x628064u))+X87(K(0x62806cu)));
             const float inv=driving::x87_float(X87(K(0x62806cu))/X87(s));
             for(std::uint32_t j=0;j<2;++j){
@@ -53,8 +59,23 @@
             if(!(std::int32_t(i16(car+0x64))-std::int32_t(i16(pl+0x64))<10))continue;
             const std::int16_t f=i16(car+0xb66);
             const float sc=f<=0x19?K(0x5b006cu):ssub(K(0x5b006cu),smul(float(std::int32_t(f)-0x19),K(0x5b0068u)));
-            call(0x4295d0u,{0x2c00e5u,car+0x14,0xffffffffu,std::uint32_t(std::int32_t(f)),bits(sc),0xbca3d70au,0,0,0});
-            p16(car+0xb66,u16(car+0xb66)+1u);
+            // Port enhancement (enhancements/frame_rate.hpp, after OutRun2006Tweaks by emoose): above 60
+            // frames per second the bubble goes where the car is drawn (4A2650: +16C -> +14 by the
+            // blend; a car moved more than 10 units in a tick is drawn where the tick left it), and
+            // its animation (+B66) advances once per tick, not once per display.
+            std::uint32_t at=car+0x14;
+            std::optional<Frame> drawn;   // only above 60 frames per second: the PC's scratch stays as it was
+            if(enhancements::display_frames()){
+                float d2=0.f;for(std::uint32_t q=0;q<12;q+=4){const float d=f32(car+0x14+q)-f32(car+0x16c+q);d2+=d*d;}
+                const float t=d2>100.f?1.f:enhancements::display_scene_blend();
+                if(t<1.f){
+                    drawn.emplace(*this,0x10u);
+                    for(std::uint32_t q=0;q<12;q+=4)pf((*drawn)(q),f32(car+0x16c+q)+(f32(car+0x14+q)-f32(car+0x16c+q))*t);
+                    at=(*drawn)(0);
+                }
+            }
+            call(0x4295d0u,{0x2c00e5u,at,0xffffffffu,std::uint32_t(std::int32_t(f)),bits(sc),0xbca3d70au,0,0,0});
+            if(enhancements::display_ticks())p16(car+0xb66,u16(car+0xb66)+1u);
             if(!(std::int32_t(i16(car+0xb66))<i32(0x7f1984u)))p16(car+0xb66,std::uint16_t(u32(0x7f1984u)-1u));
         }
     }

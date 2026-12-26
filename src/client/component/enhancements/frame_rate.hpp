@@ -22,6 +22,11 @@ bool display_frames();
 // 634B34 for the display builders: 1.0 during ticks; after them, the time of
 // the frame between the last two ticks (0 = previous tick, 1 = last tick).
 float display_blend();
+// The blend the cars of this frame were drawn with (4493E0: 1.0 under an AUTOSCENE or a camera
+// override): what effects baked from car positions use, so they stay on the cars. Valid in
+// display_note replays (cars replay first) and in the displays after them; display_blend() when
+// no car was replayed.
+float display_scene_blend();
 
 // 417C7B: before each tick (puts back what the last replays changed) and once
 // after the ticks, before the scene is drawn, with the sub-tick time 0..1.
@@ -57,6 +62,7 @@ inline std::uint64_t display_generation(){return 0u;}
 inline void set_display_rate(std::uint32_t){}
 inline bool display_frames(){return false;}
 inline float display_blend(){return 1.0f;}   // 634B34
+inline float display_scene_blend(){return 1.0f;}
 inline void display_before_tick(){}
 inline void display_after_ticks(float,std::uint32_t){}
 inline std::uint32_t display_ticks(){return 1u;}
