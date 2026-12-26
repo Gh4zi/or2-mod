@@ -1,18 +1,15 @@
---- a/src/platform/pc_render_flush.hpp
-+++ b/src/platform/pc_render_flush.hpp
-@@ -20,6 +20,7 @@
- #include "platform/pc_render_state.hpp"
- #include <array>
- #include <functional>
+--- a/src/client/game/platform/pc_render_flush.hpp
++++ b/src/client/game/platform/pc_render_flush.hpp
+@@ -1,3 +1,4 @@
 +#include "platform/psp_stage_runtime.hpp"
- #include <map>
- #include <unordered_map>
- #include "platform/render_worker.hpp"
-@@ -133,6 +134,7 @@
-     std::uint32_t queue_tag{};    // identifies the flushed queue's matrix pool
-     // The game matrix stack (89B564) for 405F00's view z (per-primitive draws); none: identity.
-     driving::PcMatrixStack* matrices{};
+ #pragma once
+ #include "platform/pc_native_pass_traversal.hpp"
+ // PC render-queue flush 405890 and its state machine, ported down to the
+@@ -273,6 +274,7 @@
+     // A clear bit proves that no key in the list maps to that bit.
+     std::function<std::uint64_t(std::uint32_t list)> colour_list_key_mask;
+ #endif
 +    std::function<std::shared_ptr<psp::Model>(std::uint32_t)> psp_bank;
  };
- // 408C80 colour lists of the EXE (64D120 per car model: NULL-terminated
- // pointer lists of {texture ID, alternatives...}): entry[index] for key.
+ #if OR2_GAMEPLAY_DIAGNOSTICS
+ inline std::uint64_t pc_colour_list_key_bit(std::uint32_t key){

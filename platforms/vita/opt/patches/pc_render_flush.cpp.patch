@@ -1,30 +1,20 @@
---- a/src/platform/pc_render_flush.cpp
-+++ b/src/platform/pc_render_flush.cpp
+--- a/src/client/game/platform/pc_render_flush.cpp
++++ b/src/client/game/platform/pc_render_flush.cpp
 @@ -1,3 +1,5 @@
 +#include "platform/vita_actor_pack.hpp"
 +#include <memory>
- #include "enhancements/fsr_motion.hpp"
- #include <memory>
- #include "system/port_fault.hpp"
-@@ -75,12 +77,13 @@
-     render_state::PixelPipeline& px;
-     render_state::TransformState& tf;
-     render_state::AnimationState& anim;
-+    u32 actor_pass_blend=Unknown;
-     explicit Flush(PcFlushContext& ctx):c(ctx),d(ctx.device),g(ctx.g),mc(g.material()),px(g.pixel()),tf(g.transform()),anim(g.animation()){}
+ #include "platform/pc_scene_services.hpp"
+ #include "platform/pc_effect_pipeline.hpp"
+ #include "platform/pc_render_texture_state.hpp"
+@@ -334,6 +336,7 @@
+         pc_prepared_recipe_merge_reasons(work.reasons);}}
  
--    // 4088F0 / 408920 / 408960 and the inline Get/compare/Set copies.
--    void rs(u32 state,u32 value){if(d.get_render_state(state)!=value)d.set_render_state(state,value);}
--    void tss(u32 stage,u32 type,u32 value){if(d.get_texture_stage_state(stage,type)!=value)d.set_texture_stage_state(stage,type,value);}
--    void samp(u32 stage,u32 type,u32 value){if(d.get_sampler_state(stage,type)!=value)d.set_sampler_state(stage,type,value);}
-+    // 4088F0 / 408920 / 408960: ordered writes; relay removes identical states.
-+    void rs(u32 state,u32 value){d.set_render_state(state,value);}
-+    void tss(u32 stage,u32 type,u32 value){d.set_texture_stage_state(stage,type,value);}
-+    void samp(u32 stage,u32 type,u32 value){d.set_sampler_state(stage,type,value);}
-     void vsc(u32 reg,const float* v,u32 n){d.set_vertex_shader_constant_f(reg,v,n);}
-     void vsc(u32 reg,const u32 (&v)[4]){const auto f=render_state::load4(v);vsc(reg,f.data(),1);}
-     void vsc_exe(u32 reg,u32 va){const Vec4 v{exe_f(va),exe_f(va+4),exe_f(va+8),exe_f(va+12)};vsc(reg,v.data(),1);}
-@@ -213,7 +216,7 @@
+     // 4088F0 / 408920 / 408960 and the inline Get/compare/Set copies.
++    u32 actor_pass_blend=Unknown;
+     void rs(u32 state,u32 value){ds.render(state,value);}
+     void tss(u32 stage,u32 type,u32 value){ds.stage(stage,type,value);}
+     void samp(u32 stage,u32 type,u32 value){ds.sampler(stage,type,value);}
+@@ -507,7 +510,7 @@
          const auto& p=g.pass(k);
          if(!p.enabled)return false;
          using namespace d3d9;
@@ -33,72 +23,83 @@
          blend_40ae80(p.colour_write,p.alpha_test,p.alpha_ref);
          return true;
      }
-@@ -742,11 +745,15 @@
-         }
-         if((high&0xf0000000u)&&!(sampler_flags&0x8eu))tf.texture_matrix_type[s]=0;
-     }
-+    // Vita PSP CALL(0): an additive reflection inside the opaque mesh list.
-+    // Each material restores the enclosing pass so later opaque draws stay opaque.
-+    void actor_blend(u32 flags){if(actor_pass_blend==Unknown)actor_pass_blend=d.get_render_state(d3d9::RS_ALPHABLENDENABLE);rs(d3d9::RS_ALPHABLENDENABLE,actor_pass_blend||bool(flags&0x80000000u));}
-     // 408C80: material of one draw (render states, three texture layers,
-     // colours, then the pixel pipeline).
-     void material_408c80(const DrawEntry& e,const PcPmtResources& bank,u32 material_offset){
+@@ -1132,6 +1135,8 @@
+     void material_408c80(const DrawEntry& e,const PcPmtResources& bank,u32 material_offset,const PmtMaterial* prepared_material=nullptr){
          OR2_PERF_ZONE("408C80 material");
-         const auto mat=pmt<PmtMaterial>(bank.system,material_offset);
-+        actor_blend(mat.flags);
-         if(!bank.texture_table_24)throw std::runtime_error("408C80 bank without texture table (uninitialised on the PC)");
-         if(const auto changed=mc.material_flags^mat.flags){
-             OR2_PERF_ZONE("408C80: 408F90 states");
-@@ -789,6 +796,7 @@
-             }
-         }
+         const auto mat=prepared_material?*prepared_material:pmt<PmtMaterial>(bank.system,material_offset);
++        if(actor_pass_blend==Unknown)actor_pass_blend=pc_get_render_state(d,d3d9::RS_ALPHABLENDENABLE);
++        rs(d3d9::RS_ALPHABLENDENABLE,actor_pass_blend||bool(mat.flags&0x80000000u));
+         const bool arcade_water=((mat.flags>>19)&15u)==5u&&
+             pmt_u32(bank.system,e.object)==enhancements::ArcadeObjectLightingTag;
+         static constexpr std::array<u32,6> CubeStates{d3d9::SAMP_MINFILTER,d3d9::SAMP_MAGFILTER,d3d9::SAMP_MIPFILTER,
+@@ -1237,6 +1242,7 @@
+             constexpr std::array<u32,6> Values{1u,2u,0u,1u,0u,0u};
+             for(unsigned k=0;k<CubeStates.size();++k)samp(3,CubeStates[k],Values[k]);
          }
 +        if(mat.flags&0x80000000u)stage_alpha_mode4(0); // TFUNC RGBA: sample alpha participates in SrcAlpha + One
          const auto object_key=g.object_key(e.resource,e.object); // symbolic object pointer
-         if(mc.colour_index!=mat.colour_index||mc.object_key!=object_key){
-             const bool ambient_pass=mc.colour_index==Unknown;
-@@ -1067,6 +1075,7 @@
-         std::array<MatrixKey,64> last{};
-         std::int32_t valid=0;
-         begin_408af0();
-+        psp::FlushBatch native(c);
-         auto load_matrices=[&](const DrawEntry& e){
-             OR2_PERF_ZONE("405890 matrices");
-             const MatrixKey world{tag,e.matrix};
-@@ -1108,7 +1117,9 @@
+         const bool cube_sky=arcade_combiner&&(e.flags&(DrawFlagCubeSky|DrawFlagCubeSkyFade));
+         if(cube_sky||cube_sky_fog_disabled){
+@@ -3011,7 +3017,11 @@
+         // Alpha, animation, palette/morph, near-body and mirrored exceptions
+         // retain their order. Coplanar opaque surfaces still require image A/B.
+         auto& opaque_order=q.opaque_trial_order;opaque_order.clear();
+-        if(g_render_opaque_sort&&!gameplay_diag::wireframe_all()&&g.pass(0).z_write&&!g.pass(0).alpha_blend){
++        psp::FlushBatch psp_batch(c);
++        const bool has_psp=std::any_of(order.begin(),order.begin()+count,[&](u32 index){
++            return (q.entries.at(index)[13]&psp::NativeEntry)!=0;
++        });
++        if(!has_psp&&g_render_opaque_sort&&!gameplay_diag::wireframe_all()&&g.pass(0).z_write&&!g.pass(0).alpha_blend){
+             auto& keys=q.opaque_trial_keys;keys.resize(count);opaque_order.resize(count);
+             auto& eligible=q.opaque_trial_eligible;eligible.assign(count,0);
+             for(u32 p=0;p<u32(count);++p){
+@@ -3061,8 +3071,9 @@
+             valid=0;
          };
-         if(pass_404600(0)){
-             for(std::int32_t i=count-1;i>=0;--i){
--                auto& e=entry(q.entries.at(order[std::size_t(i)]));
-+                auto& words=q.entries.at(order[std::size_t(i)]);
-+                if(native.add(q,words,0))continue;
-+                auto& e=entry(words);
-                 auto& bank=bank_of(e);
-                 const auto flags=pmt_u32(bank.system,e.node);
-                 if(!(flags&1u))continue;
-@@ -1118,9 +1129,12 @@
-                 draw_404700(e,bank);
-             }
+         if(pass_begin(0)){
+-            if(!complete_pass(0))for(std::int32_t i=count-1;i>=0;--i){
++            if(has_psp||!complete_pass(0))for(std::int32_t i=count-1;i>=0;--i){
+                 const auto position=opaque_order.empty()?u32(i):opaque_order[u32(count-1-i)];
++                if(has_psp&&psp_batch.add(q,q.entries.at(order[position]),0))continue;
+                 auto& e=entry(q.entries.at(order[position]));
+                 const auto state=dispatch(position,e);auto& bank=*state.bank;const auto flags=state.flags;
+ #if OR2_GAMEPLAY_DIAGNOSTICS
+@@ -3080,9 +3091,10 @@
          }
-+        native.flush();
-         if(pass_404600(1)){
+         scene_boundary();
+         native_flush();
++        psp_batch.flush();
+         if(pass_begin(1)){
+             static const bool force_405cf0=std::getenv("OR2_FORCE_405CF0")!=nullptr;
+-            const bool accepted=!force_405cf0&&complete_pass(1);
++            const bool accepted=!has_psp&&!force_405cf0&&complete_pass(1);
+             if(!accepted){
+                 if(pass_work&&pass_work->active()){
+                     handback(PcPassMaterialTerminalUse::LegacyConsumer);
+@@ -3092,11 +3104,12 @@
+                     (void)pass_begin(1);
+                 }
              for(std::int32_t i=0;i<count;++i){
--                auto& e=entry(q.entries.at(order[std::size_t(i)]));
-+                auto& words=q.entries.at(order[std::size_t(i)]);
-+                if(native.add(q,words,1))continue;
-+                auto& e=entry(words);
-                 auto& bank=bank_of(e);
-                 const auto flags=pmt_u32(bank.system,e.node);
-                 if(!(flags&2u))continue;
-@@ -1132,6 +1146,7 @@
-                 draw_404700(e,bank);
+-                if(!force_405cf0&&(!surface_disabled_dispatch_fast||(surface_collection&&g_surface_batches_cpu_fast))&&
++                if(has_psp&&psp_batch.add(q,q.entries.at(order[std::size_t(i)]),1))continue;
++                if(!has_psp&&!force_405cf0&&(!surface_disabled_dispatch_fast||(surface_collection&&g_surface_batches_cpu_fast))&&
+                    surface_run(q,order,i,tag,last,valid,load_matrices,extras,dispatch))continue;
+                 auto& e=entry(q.entries.at(order[std::size_t(i)]));
+                 const auto state=dispatch(u32(i),e);auto& bank=*state.bank;const auto flags=state.flags;
+-                if(prepared_enabled&&!force_405cf0&&flags==0x2au){
++                if(!has_psp&&prepared_enabled&&!force_405cf0&&flags==0x2au){
+                     auto& work=*c.prepared_recipes->workspace;
+                     if(work.blocked){++work.reasons.attempts;++work.reasons.decisions[std::size_t(PcPreparedRecipeReason::AlreadyBlocked)];}
+                     else if(prepared_run(q,order,i,tag,last,valid,load_matrices,extras,state))continue;
+@@ -3116,6 +3129,7 @@
              }
          }
-+        native.flush();
-         end_408bb0();
-         d.set_indices(0);
-         d.set_stream_source(0,0,0,0);
-@@ -1191,6 +1206,7 @@
+         } // complete original alpha replay
++        psp_batch.flush();
+         handback(PcPassMaterialTerminalUse::QueueCleanup);
+         scene_boundary();
+         native_flush();
+@@ -3226,6 +3240,7 @@
      if(auto* p=span(a,64)){std::memcpy(p,m.data(),64);return;}
      for(unsigned k=0;k<16;++k)putf(a+k*4,m[k]);}
  bool pc_colour_list_alt_408c80(std::uint32_t list,std::uint32_t key,std::uint32_t index,std::uint32_t& alt){
@@ -106,20 +107,19 @@
      for(std::uint32_t p=list;;p+=4){
          const auto entry=pc_shader_data_u32(p);
          if(!entry)return false;
-@@ -1236,6 +1252,7 @@
-     struct Alt{u32 list,key,index,alt;bool found;};
-     auto alts=std::make_shared<std::vector<Alt>>();
+@@ -3325,6 +3340,7 @@
+     auto alts=std::make_shared<std::unordered_map<AltKey,Alt,AltHash>>();
+     alts->reserve(snapshot->entries.size());
      if(c.colour_alt)for(auto& words:snapshot->entries){
 +        if(words[13]&psp::NativeEntry)continue;
          const auto& e=entry(words);
          if(!e.colour_list)continue;
          auto* bank=c.bank(e.resource);if(!bank)continue;
-@@ -1270,7 +1287,7 @@
-             [alts](u32 list,u32 key,u32 index,u32& alt){
-                 for(const auto& a:*alts)if(a.list==list&&a.key==key&&a.index==index){alt=a.alt;return a.found;}
-                 return false;},
--            ctx->queue_tag,stack_bytes?&stack:nullptr};
-+            ctx->queue_tag,stack_bytes?&stack:nullptr,ctx->psp_bank};
-         if(!ctx->colour_alt)local.colour_alt=nullptr;
-         for(auto& u:undo)if(u.resource&PcRenderQueue::DeferredOverride){   // 4056D0 overrides recorded on the main thread
-             u.resource&=~PcRenderQueue::DeferredOverride;
+@@ -3373,6 +3389,7 @@
+                 if(it==alts->end())return false;
+                 alt=it->second.value;return it->second.found;},
+             native_traversal?traversal_queue_tag:ctx->queue_tag,stack_bytes?&stack:nullptr,native_traversal?nullptr:ctx->goal_trace};
++        if(!native_traversal)local.psp_bank=ctx->psp_bank;
+         if(native_traversal?!traversal_has_colour_alt:!ctx->colour_alt)local.colour_alt=nullptr;
+         local.colour_provider_snapshot_safe=colour_provider_snapshot_safe;
+         if(native_traversal){
