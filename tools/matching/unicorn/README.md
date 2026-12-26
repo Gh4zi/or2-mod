@@ -251,3 +251,39 @@ pre-call CRC, 4675F0 id/name).
 Note: `0x466DD0` and `0x467A50` contain 14-byte protection junk blocks
 (`eb 0e "Ma0WyG1km" ...`) at their recorded start and before the epilogue, so
 compiler output cannot reproduce their full recorded byte ranges.
+
+## PMT loader functions (0x42E490, 0x42E4F0, 0x42E850, 0x42E8C0, 0x42E9C0, 0x42EAC0, 0x42FE20, 0x430090, 0x430120)
+
+`compare_pmt_loader.py` drives the reconstructed
+`tools/matching/data/src/game/pmt_loader.cpp` (compiled with MSVC 14.44) and the
+original PC bytes in Unicorn through 8 scenarios (249 compared output lines):
+object load (2 objects), object creation failure, texture load (cube + ordinary),
+texture failure, sentinel handle, and the streamed bank load state machine in
+three variants (normal, texture creation failure, data clear).
+
+Build the x86 runner (same manual `INCLUDE`/`LIB` setup as the other runners; the
+forced `/DPMT_RUNNER` drops the kernel32 `dllimport` on `SuspendThread` so the
+harness stub links):
+
+```sh
+cl /nologo /O2 /EHsc /DPMT_RUNNER /I tools\matching\data\include ^
+  /Fe:pmt_loader_runner.exe tools\matching\unicorn\pmt_loader_runner.cpp ^
+  tools\matching\data\src\game\pmt_loader.cpp
+```
+
+```sh
+python tools/matching/unicorn/compare_pmt_loader.py \
+  --image unpacked_image.bin --runner pmt_loader_runner.exe
+# expected: pmt loader: 249 lines, 0 mismatches (8 scenarios)
+```
+
+The oracle maps the `0x590000`-byte image at `0x400000` plus the bank/system/
+video/device/stub/handle/heap/stack regions, hooks the device vtables
+(`CreateVertexBuffer`, `CreateIndexBuffer`, `Release`, `Lock`, `Unlock`), the D3DX
+from-memory texture thunks (`0x439412`, `0x439406`, `0x43940c`) and the callees
+`40FD70`, `440D50/90/70/10/30`, `4239C0/CF0/E30/BD0`, `411940`, `411A50`,
+`49A650`, `536D82` (`__stdcall`), `4021B0` and `malloc`. `40FD70` receives its
+arguments in registers (record EAX, material ECX, group EDX); `0x430120` reads the
+slot from ESI, which `0x42FE20` sets up. Compared outputs: object/texture handle
+arrays, buffer contents, material call log, bank cursor globals, stream state
+globals, block relocations and slot fields.

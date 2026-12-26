@@ -8,20 +8,48 @@ batch is byte matched.
 ## Continuous work window (updated handoff, commits `a82f35e`, `7ed2662`)
 
 - UTC start: `2026-12-25 23:05 UTC`
-- Latest checkpoint: `2026-12-26 00:05 UTC` — Batch 5 ghost record reconstruction (this commit).
+- Latest checkpoint: `2026-12-26 00:19 UTC` — Batch 6 PMT loader reconstruction (this commit).
 - Totals since the 2026-12-25 priority update:
-  - newly reconstructed functions: **4** (`FUN_4664b0`, `FUN_4665e0`, `FUN_466dd0`,
-    `FUN_467a50`; 712 recorded bytes);
+  - newly reconstructed functions: **13** (`FUN_4664b0`, `FUN_4665e0`, `FUN_466dd0`,
+    `FUN_467a50`, `FUN_42e490`, `FUN_42e4f0`, `FUN_42e850`, `FUN_42e8c0`, `FUN_42e9c0`,
+    `FUN_42eac0`, `FUN_42fe20`, `FUN_430090`, `FUN_430120`; 3,325 recorded bytes);
   - newly byte-matched functions: **0**;
   - newly matched bytes: **0**;
   - existing functions behaviour-tested: **0** new (24 from Batches 2–4 remain
     `behavior tested`);
   - remaining missing game functions (excluding import thunks and protection entry
-    points): **17**, 3,998 recorded bytes (was 21 functions / 4,710 bytes before
-    Batch 5);
+    points): **8**, 1,385 recorded bytes (was 21 functions / 4,710 bytes before
+    Batch 5; 17 functions / 3,998 bytes before Batch 6);
   - remaining `NONMATCHING` functions: 1,241 markers in `tools/matching/data/src`;
   - game baseline (unchanged): 2,371 / 4,837 functions (49.02%), 151,816 / 1,137,663
     bytes (13.34%).
+
+## Batch 6 — PMT bank loader reconstructed (course loading)
+
+`tools/matching/data/src/game/pmt_loader.cpp` (new) reconstructs nine PC functions
+of the PMT bank loader (object/texture bank load and release, streamed bank load
+state machine). `tools/matching/unicorn/compare_pmt_loader.py` runs the original PC
+bytes in Unicorn and the reconstructed C++ (compiled with MSVC 14.44, x86) through
+8 deterministic scenarios (249 compared output lines): 0 mismatches.
+
+| PC VA | Size | Routine | Behaviour recovered | Status |
+| --- | --- | --- | --- | --- |
+| `0x0042E490` | 82 | `FUN_42e490` | Start object load: `base = *bank->system_ref`; `bank->system = base`; `bank->object_table = base+0x14` with `*(base+0x14) = base+0x18`; `object_count = *(base+4)`; `g_95b230 = 0`; `g_95b234 = 0x18`; `bank->texture_table = 0`. | behavior tested (not byte matched) |
+| `0x0042E4F0` | 849 | `FUN_42e4f0` | One object per call: relocate 13 object pointers by system base; for each group (0x2c bytes) and frame create vertex/index buffers (Lock/Unlock, source bytes from video), call `40FD70(rec, material, group)` per material (0x18-byte records, 0x58-byte materials), advance `g_95b230`/`g_95b234`; returns 1 at end. | behavior tested (not byte matched) |
+| `0x0042E850` | 97 | `FUN_42e850` | Start texture load: handle table at `base + g_95b234`, first word points to handles; advance cursor by `count*4 + 4`; `texture_records = base + offset + 0xc`; `g_957be0 = records`; `g_95b22c = 0`. | behavior tested (not byte matched) |
+| `0x0042E8C0` | 253 | `FUN_42e8c0` | One texture per call: 0x14-byte record, source offset `+4`, format `+0xd`, size `+0x10 + 0x80`; cube path when `*(video+source+0x70) != 0` (`D3DXCreateCubeTextureFromFileInMemoryEx`, -1/-1, filters 1/1), else `D3DXCreateTextureFromFileInMemoryEx` (mips 4, filter 1, mip filter 3); failures store 0; advance record +0x14 and index; returns 1 at end. | behavior tested (not byte matched) |
+| `0x0042E9C0` | 254 | `FUN_42e9c0` | Release vertex/index buffers for `count` objects from the object table (vertex slots `g*16+f*4`, index slots `g*4`), clearing handles; clears `bank->object_table`. | behavior tested (not byte matched) |
+| `0x0042EAC0` | 108 | `FUN_42eac0` | Release `count` texture handles from the texture table, skipping null and the `g_8a89f4` sentinel; clears `bank->texture_table`. | behavior tested (not byte matched) |
+| `0x0042FE20` | 617 | `FUN_42fe20` | Streamed bank load step for `g_956d88[index]`: `440D50(kind in {4,5,7,9})`, `SuspendThread(g_955a5c)`, state 1 open (`4239C0(name, "cx")`) + 8-byte header read (`423CF0`), state 2 wait (`423E30`) then allocate `g_95a540+8` with trailer, `411940`, system block + data reads, state 3/4 wait then `430090` + `423BD0` + state 5, state 5 `430120` then status 2/state 3/`411A50` clear; `440D70`/`440D90(0)` epilogue. | behavior tested (not byte matched) |
+| `0x00430090` | 144 | `FUN_430090` | Relocate loaded system block: block `+14`/`+1c` and entry table `+14` entries `+4` by block base; `slot->table = g_95a540 - count*4 + block`; `slot->records = block + *(block+4) + 0xc`; `g_95a548 = records`; `g_95b25c = 0`. | behavior tested (not byte matched) |
+| `0x00430120` | 209 | `FUN_430120` | One texture of loaded block per call: entry `[slot+4]+8` count, record at `g_95a548`, format byte `+0xd` and size `+0x10` gate, `D3DXCreateTextureFromFileInMemory` into `slot->table + g_95b25c*4`, failure logs `536D82(hr)` via `4021B0`; advances `g_95a548` by 0x14 and `g_95b25c`; returns 1 at end. Takes the slot in ESI (live-in from `42FE20`). | behavior tested (not byte matched) |
+
+Evidence: `tools/matching/unicorn/compare_pmt_loader.py` + `pmt_loader_runner.cpp`
+(see [`tools/matching/unicorn/README.md`](../../tools/matching/unicorn/README.md)).
+Local result: `pmt loader: 249 lines, 0 mismatches (8 scenarios)`. The matching
+source also compiles cleanly with MSVC 14.44 (`cl /c /O2 /Ob1 /Gy /arch:SSE`).
+`0x536D82` is `__stdcall` (one stack argument, `ret 4`); `40FD70` is called with
+LTCG register arguments (record in EAX, material in ECX, group in EDX).
 
 ## Batch 5 — ghost record functions reconstructed (race flow)
 

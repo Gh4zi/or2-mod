@@ -73,39 +73,47 @@ Create these files alongside this handoff as evidence becomes available.
 
 ## Current handoff
 
-Continuous work window started `2026-12-25 23:05 UTC`; latest checkpoint `2026-12-26 00:05 UTC`.
+Continuous work window started `2026-12-25 23:05 UTC`; latest checkpoint `2026-12-26 00:19 UTC`.
 
-Task 4 — Batch 5 ghost record functions reconstructed (race flow), matching toolchain
-blocker documented (this commit).
+Task 5 — Batch 6 PMT loader functions reconstructed (course loading).
+
+- Last reviewed routines: `FUN_42e490` `0x0042E490` (82 bytes), `FUN_42e4f0`
+  `0x0042E4F0` (849), `FUN_42e850` `0x0042E850` (97), `FUN_42e8c0` `0x0042E8C0`
+  (253), `FUN_42e9c0` `0x0042E9C0` (254), `FUN_42eac0` `0x0042EAC0` (108),
+  `FUN_42fe20` `0x0042FE20` (617), `FUN_430090` `0x00430090` (144), `FUN_430120`
+  `0x00430120` (209) reconstructed in the new matching source
+  `tools/matching/data/src/game/pmt_loader.cpp` (2,613 recorded bytes; previously no
+  body). `tools/matching/unicorn/compare_pmt_loader.py` + `pmt_loader_runner.cpp`
+  compare the PC bytes in Unicorn with the compiled reconstruction: 8 scenarios /
+  249 output lines / 0 mismatches. Status stays **behavior tested** (not byte
+  matched).
+- Changed paths: `tools/matching/data/src/game/pmt_loader.cpp` (new),
+  `tools/matching/unicorn/{compare_pmt_loader.py,pmt_loader_runner.cpp,README.md}`,
+  `docs/decomp/{PROGRESS.md,FUNCTION_MAP.md,HANDOFF.md}`.
+- Test results: `compare_pmt_loader.py` → `pmt loader: 249 lines, 0 mismatches
+  (8 scenarios)`; `pmt_loader.cpp` compiles cleanly with MSVC 14.44
+  (`/c /O2 /Ob1 /Gy /arch:SSE`); `git diff --check` clean. `mtool.py` byte matching
+  skipped: no Visual C++ 13.10.3077 compiler, no `objdump`, no `work/matching`
+  config, reference-image hash mismatch (details in [PROGRESS.md](PROGRESS.md)).
+- Uncertainties: `0x42FE20` and `0x430090` call `4239C0`, `423CF0`, `423E30`,
+  `423BD0`, `440D50/90/70/10/30`, `411940`, `411A50`, `49A650`, `malloc`, `536D82`
+  and `4021B0` which the oracle stubs; `40FD70` is called with LTCG register
+  arguments (EAX/ECX/EDX) and `536D82` is `__stdcall`; `0x430120` takes the slot in
+  ESI as a live-in register from `0x42FE20`.
+- Next task: reconstruct the remaining 8 missing game functions (1,385 bytes),
+  starting with the stream-thread job cluster (`0x423F90` 248, `0x424430` 182,
+  `0x423400` 158, `0x4244F0` 135, `0x424580` 122), then `0x42A0A0` (527),
+  `0x438D10` (8) and `0x4B0780` (5). Byte-match work resumes when the VC 13.10.3077
+  environment and reference image are available.
+
+Previous task — Batch 5 ghost record functions reconstructed (`af16908`).
 
 - Last reviewed routines: `FUN_4664b0` `0x004664B0` (300 bytes), `FUN_4665e0`
   `0x004665E0` (186), `FUN_466dd0` `0x00466DD0` (126), `FUN_467a50` `0x00467A50`
   (100) reconstructed in the new matching source
-  `tools/matching/data/src/game/ghost_record.cpp` (712 recorded bytes; previously no
-  body). `tools/matching/unicorn/compare_ghost_record.py` +
-  `ghost_record_runner.cpp` + `ghost_name_hook.h` compare the PC bytes in Unicorn with
-  the compiled reconstruction: 16 scenarios / 34 output lines / 0 mismatches. Status
-  stays **behavior tested** (not byte matched).
-- Changed paths: `tools/matching/data/src/game/ghost_record.cpp` (new),
-  `tools/matching/unicorn/{compare_ghost_record.py,ghost_record_runner.cpp,ghost_name_hook.h,README.md}`,
-  `docs/decomp/{PROGRESS.md,FUNCTION_MAP.md,HANDOFF.md}`.
-- Test results: `compare_ghost_record.py` → `ghost record: 34 lines, 0 mismatches
-  (16 scenarios)`; `ghost_record.cpp` compiles cleanly with MSVC 14.44
-  (`/c /O2 /Ob1 /Gy /arch:SSE`); `git diff --check` clean. `mtool.py` byte matching
-  skipped: no Visual C++ 13.10.3077 compiler, no `objdump`, no `work/matching`
-  config, reference-image hash mismatch (details in [PROGRESS.md](PROGRESS.md)).
-- Uncertainties: `0x466DD0` and `0x467A50` contain 14-byte protection junk blocks
-  (`eb 0e "Ma0WyG1km" <id>`) inside their recorded ranges, so compiler output cannot
-  reproduce those bytes; the oracle stubs the callees `4505D0`, `450320`, `451180`,
-  `450610`, `449A60`, `449A80`, `465EC0`, `48B320`, `4675F0`, `4962A0` and models
-  `449A80` as a byte sum (only argument order/length are compared).
-- Next task: reconstruct the remaining 17 missing game functions (3,998 bytes), starting
-  with the course-loading PMT cluster (`0x42E4F0` 849, `0x42FE20` 617, `0x42E9C0` 254,
-  `0x42E8C0` 253, `0x430120` 209, `0x430090` 144, `0x42EAC0` 108, `0x42E850` 97,
-  `0x42E490` 82), then the stream-thread job cluster (`0x423F90` 248, `0x424430` 182,
-  `0x423400` 158, `0x4244F0` 135, `0x424580` 122), `0x42A0A0` (527), `0x438D10` (8)
-  and `0x4B0780` (5). Byte-match work resumes when the VC 13.10.3077 environment and
-  reference image are available.
+  `tools/matching/data/src/game/ghost_record.cpp` (712 recorded bytes). The
+  `compare_ghost_record.py` harness (16 scenarios / 34 lines / 0 mismatches)
+  remains committed. Status stays **behavior tested**.
 
 Previous task — Batch 3 collision response and Batch 4 wall response chain verified against the PC
 build (`6426a58`, `37bac9d`).
