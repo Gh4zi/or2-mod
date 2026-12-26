@@ -239,24 +239,28 @@ int main()
     // 7) 467A50 paths
     reset();
     g_7f92b8 = 1;
-    printf("467a50-pending ret=%d 7f92c4=%d\n", (int)(unsigned char)FUN_467a50(), g_7f92c4);
+    int ret = (unsigned char)FUN_467a50();
+    printf("467a50-pending ret=%d 7f92c4=%d\n", ret, g_7f92c4);
 
     reset();
     s_4962a0 = 1;
+    ret = (unsigned char)FUN_467a50();
     printf("467a50-4962a0 ret=%d 7f92c4=%d n4962a0=%d\n",
-           (int)(unsigned char)FUN_467a50(), g_7f92c4, n_4962a0);
+           ret, g_7f92c4, n_4962a0);
 
     reset();
     s_465ec0 = 0;
+    ret = (unsigned char)FUN_467a50();
     printf("467a50-deny ret=%d 7f92c4=%d n465ec0=%d n4675f0=%d\n",
-           (int)(unsigned char)FUN_467a50(), g_7f92c4, n_465ec0, n_4675f0);
+           ret, g_7f92c4, n_465ec0, n_4675f0);
 
     reset();
     g_7f8ef4 = 4;
     s_48b320 = 0x33;
     strcpy(test_name_buf, "JOE");
+    ret = (unsigned char)FUN_467a50();
     printf("467a50-save ret=%d 7f92c4=%d n48b320=%d n4675f0=%d id=%d name=%s\n",
-           (int)(unsigned char)FUN_467a50(), g_7f92c4, n_48b320, n_4675f0,
+           ret, g_7f92c4, n_48b320, n_4675f0,
            last_4675f0_id, last_4675f0_name);
     dump_ghost("467a50-save");
     return 0;
