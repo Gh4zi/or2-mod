@@ -288,13 +288,14 @@ slot from ESI, which `0x42FE20` sets up. Compared outputs: object/texture handle
 arrays, buffer contents, material call log, bank cursor globals, stream state
 globals, block relocations and slot fields.
 
-## Stream-thread job helpers (0x423400, 0x423F90, 0x424430, 0x4244F0, 0x424580)
+## Stream-thread job helpers (0x423400, 0x423F90, 0x424080, 0x424430, 0x4244F0, 0x424580)
 
 `compare_stream_jobs.py` drives the reconstructed
-`tools/matching/data/src/m4/stream_jobs.cpp` (compiled with MSVC 14.44) and the
-original PC bytes in Unicorn through 37 scenarios (186 compared output lines):
+`tools/matching/data/src/m4/stream_jobs.cpp` and the
+original PC bytes in Unicorn through 38 scenarios (190 compared output lines):
 file-cache slot reservation (hit, new slot, cursor wrap, key/subkey distinction,
-`users == 0` hit), pool init (count 0, count 1/2/3, semaphore flag), pool alloc
+`users == 0` hit, duplicate keys, unsigned wrap, last free slot, skipping busy slots),
+cached path reset with adjacent bytes preserved, pool init (count 0, count 1/2/3, semaphore flag), pool alloc
 (empty, 3 nodes over 4 calls, wait failure, wait success, empty with semaphore),
 pool free (empty, 2 nodes, 1 node, wait failure, wait success), pool
 init/alloc/alloc/free integration, and request cancel (early `0x80000000` return,
@@ -311,7 +312,7 @@ cl /nologo /O2 /EHsc /DSTREAM_JOBS_RUNNER /I tools\matching\data\include ^
 ```sh
 python tools/matching/unicorn/compare_stream_jobs.py \
   --image unpacked_image.bin --runner stream_jobs_runner.exe
-# expected: stream jobs: 186 lines, 0 mismatches (5 functions)
+# expected: stream jobs: 190 lines, 0 mismatches (6 functions)
 ```
 
 The oracle maps the `0x590000`-byte image at `0x400000` plus stack, heap, table,

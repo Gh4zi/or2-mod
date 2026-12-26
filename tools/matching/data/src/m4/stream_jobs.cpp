@@ -166,6 +166,14 @@ void FUN_423f90(int id)
     ResumeThread(g_955a5c);
 }
 
+// 0x424080: FUN_43fa20 tail-calls this to clear the cached disc path.
+extern char g_95b008[];
+
+void FUN_424080()
+{
+    g_95b008[0] = 0;
+}
+
 // 0x424430: initialise a pool of `count` nodes of `stride` bytes (pool in EBX,
 // count in EAX, stride in EDI, createSem on the stack).  The allocation is
 // `count * (stride + 0xc)` bytes: the element data first, then the 12-byte

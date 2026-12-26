@@ -456,6 +456,9 @@ static void run_423f90(void)
     scn_cancel("k10", 0x66, 0, 0, e1, 2, e6, 6);
 }
 
+char g_95b008[] = "ABCD";
+void FUN_424080();
+
 int main(void)
 {
     g_753d2c = stub_malloc;
@@ -466,6 +469,10 @@ int main(void)
     run_424580();
     run_pool_integration();
     run_423f90();
+    FUN_424080();
+    u32 path;
+    memcpy(&path, g_95b008, sizeof(path));
+    emit("424080 path=%08x\n", path);
     fwrite(g_out, 1, g_outlen, stdout);
     fflush(stdout);
     return 0;

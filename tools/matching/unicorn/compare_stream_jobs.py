@@ -4,6 +4,7 @@
 Compares the original PC bytes of
   0x423400  file-cache slot reservation
   0x423F90  read request cancel
+  0x424080  clear cached disc path
   0x424430  pool init
   0x4244F0  pool alloc
   0x424580  pool free
@@ -455,6 +456,9 @@ class Pc:
         self.run_424580()
         self.run_pool_integration()
         self.run_423f90()
+        self.p32(0x95b008, 0x44434241)
+        self.call(0x424080)
+        self.emit("424080 path=%08x" % self.g32(0x95b008))
         return self.out
 
 
@@ -487,7 +491,7 @@ def main():
     if mismatches:
         print("FAIL: %d mismatching lines" % mismatches, file=sys.stderr)
         return 1
-    print("stream jobs: %d lines, 0 mismatches (5 functions)" % len(expected))
+    print("stream jobs: %d lines, 0 mismatches (6 functions)" % len(expected))
     return 0
 
 
