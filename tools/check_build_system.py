@@ -1,27 +1,11 @@
-"""Forbid new CMake recipes and calls while old targets await native validation."""
+"""Reject project-owned CMake recipes and build invocations."""
 from pathlib import Path
 import re
 import subprocess
 
-# Remove each exception when the corresponding target passes its parity checks.
-legacy = {
-    "CMakeLists.txt",
-    "platforms/linux/CMakeLists.txt",
-    "platforms/mac/CMakeLists.txt",
-    "platforms/ps4/title/CMakeLists.txt",
-    "platforms/ps5/CMakeLists.txt",
-    "platforms/ps5/title/CMakeLists.txt",
-    "platforms/vita/CMakeLists.txt",
-    "platforms/vita/tests/CMakeLists.txt",
-    "platforms/windows/CMakeLists.txt",
-    "platforms/xbox/CMakeLists.txt",
-    "src/client/component/enhancements/fsr_build/CMakeLists.txt",
-    "src/client/component/render/common_sources.cmake",
-}
-
 
 def check(path):
-    if path.as_posix() in legacy or path.resolve() == Path(__file__).resolve():
+    if path.resolve() == Path(__file__).resolve():
         return
     if re.fullmatch(r"CMakeLists\.txt|.*\.cmake|CMake(User)?Presets\.json", path.name, re.I):
         yield str(path)

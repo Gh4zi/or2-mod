@@ -7,8 +7,12 @@ export OR2_VITA_FFMPEG="${OR2_VITA_FFMPEG:-$PWD/build-vita-deps/ffmpeg}"
 out="$PWD/build/vita"
 gen="$out/generated"
 mkdir -p "$gen" work/deliver/vita
-# Only the generated overlay is regenerated. Never patch the shared checkout.
-rm -rf "$out/opt/src"
+for lib in avformat avcodec swscale swresample avutil; do
+    if [[ ! -s "$OR2_VITA_FFMPEG/lib/lib$lib.a" ]]; then
+        echo "Missing lib$lib.a in $OR2_VITA_FFMPEG/lib. Run platforms/vita/tools/build-ffmpeg.sh first." >&2
+        exit 1
+    fi
+done
 python3 platforms/vita/opt/apply_patches.py "$PWD" "$out/opt"
 python3 platforms/vita/tools/glsl_to_cg.py platforms/switch/shaders "$gen/vita_blobs.inc"
 python3 platforms/vita/tools/make_livearea.py assets/branding/icon.png assets/branding/bg.png "$gen"
@@ -17,7 +21,7 @@ arm-vita-eabi-ld --verbose | awk '/^=+$/ {part++; next} part == 1' |
     sed 's/\. = DATA_SEGMENT_ALIGN (/\. = . + 0x2000;\n  . = DATA_SEGMENT_ALIGN (/' > "$gen/vita.ld"
 grep -q ' + 0x2000;' "$gen/vita.ld"
 premake5 --port=vita gmake2
-make -C "$out" config=release -j"${OR2_BUILD_JOBS:-4}" CXX=arm-vita-eabi-g++ AR=arm-vita-eabi-ar
+make -C "$out" config=release -j"${OR2_BUILD_JOBS:-4}" CXX="${OR2_CXX_LAUNCHER:+$OR2_CXX_LAUNCHER }arm-vita-eabi-g++" AR=arm-vita-eabi-ar
 gl=(-lvitaGL)
 if [[ -n ${OR2_VITA_VITAGL:-} ]]; then gl=("$OR2_VITA_VITAGL/lib/libvitaGL.a"); fi
 arm-vita-eabi-g++ -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -mthumb \
@@ -38,3 +42,4 @@ for file in icon0.png livearea/contents/{bg.png,startup.png,template.xml}; do
     assets+=(-a "$gen/sce_sys/$file=sce_sys/$file")
 done
 vita-pack-vpk -s "$out/param.sfo" -b "$out/eboot.bin" "${assets[@]}" work/deliver/vita/OR2-Mod.vpk
+python3 tools/verify_package.py work/deliver/vita/OR2-Mod.vpk

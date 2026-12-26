@@ -9,7 +9,9 @@ set -euo pipefail
 : "${VITASDK:?set VITASDK}"
 work=$1 prefix=$2
 version=7.1.1 sha=733984395e0dbbe5c046abda2dc49a5544e7e0e1e2366bba849222ae9e3a03b1
-mkdir -p "$work" && cd "$work"
+mkdir -p "$work" "$prefix"
+prefix=$(realpath "$prefix")
+cd "$work"
 [ -f ffmpeg-$version.tar.xz ] || curl -fsSLO https://ffmpeg.org/releases/ffmpeg-$version.tar.xz
 echo "$sha  ffmpeg-$version.tar.xz" | sha256sum -c -
 rm -rf ffmpeg-$version && tar xf ffmpeg-$version.tar.xz && cd ffmpeg-$version

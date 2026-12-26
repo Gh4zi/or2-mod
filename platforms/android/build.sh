@@ -21,7 +21,7 @@ if [[ ! -s "$jni/libSDL2.so" ]]; then
 fi
 premake5 --port=android gmake2
 make -C build/android config=release -j"${OR2_BUILD_JOBS:-4}" \
-    CXX="$tools/aarch64-linux-android28-clang++" CC="$tools/aarch64-linux-android28-clang" AR="$tools/llvm-ar"
+    CXX="${OR2_CXX_LAUNCHER:+$OR2_CXX_LAUNCHER }$tools/aarch64-linux-android28-clang++" CC="$tools/aarch64-linux-android28-clang" AR="$tools/llvm-ar"
 cp build/android/bin/Release/libmain.so "$jni/"
 "$tools/llvm-readelf" -h "$jni/libmain.so" | grep 'Machine:.*AArch64'
 gradle --no-daemon -p platforms/android assembleDebug

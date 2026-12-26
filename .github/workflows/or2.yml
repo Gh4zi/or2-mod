@@ -16,6 +16,9 @@ concurrency:
   cancel-in-progress: false
 permissions:
   contents: read
+env:
+  CCACHE_MAXSIZE: 600M
+  CCACHE_COMPILERCHECK: content
 jobs:
   host:
     runs-on: ubuntu-latest
@@ -40,15 +43,30 @@ jobs:
             esac
           done
           for script in tools/*.sh; do bash -n "$script"; done
-      - name: Build Premake 5
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: cpp-v1-${{ runner.os }}-${{ runner.arch }}-host-${{ github.sha }}
+          restore-keys: cpp-v1-${{ runner.os }}-${{ runner.arch }}-host-
+      - name: Install host build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y uuid-dev
+          sudo apt-get install -y uuid-dev ccache
+          echo /usr/lib/ccache >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        id: premake
+        with:
+          path: ${{ runner.temp }}/premake/bin/release/premake5
+          key: premake-${{ runner.os }}-${{ runner.arch }}-a96fe76fe35d23307420af3f6afca1295eda46ab
+      - name: Build Premake 5
+        if: steps.premake.outputs.cache-hit != 'true'
+        run: |
           git clone --depth 1 --branch v5.0.0-beta2 https://github.com/premake/premake-core "$RUNNER_TEMP/premake"
           cd "$RUNNER_TEMP/premake"
           test "$(git rev-parse HEAD)" = a96fe76fe35d23307420af3f6afca1295eda46ab
           CFLAGS=-Wno-error=implicit-function-declaration make -f Bootstrap.mak linux
-          echo "$PWD/bin/release" >> "$GITHUB_PATH"
+      - name: Enable Premake
+        run: echo "$RUNNER_TEMP/premake/bin/release" >> "$GITHUB_PATH"
       - name: Check Premake project generation without platform SDKs
         env:
           OR2_PROJECT_CHECK: "1"
@@ -104,7 +122,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        port: [linux, android, ps5]
+        port: [linux, android, ps5, vita]
         exclude:
           - port: ${{ (github.event_name == 'push' || inputs.ps5) && 'none' || 'ps5' }}
     steps:
@@ -119,10 +137,40 @@ jobs:
         run: |
           chmod +x "$RUNNER_TEMP/bin/premake5"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      - name: Install shader tools
+      - uses: actions/cache@v4
+        if: matrix.port != 'ps5'
+        with:
+          path: ~/.cache/ccache
+          key: cpp-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.port }}-${{ github.sha }}
+          restore-keys: cpp-v1-${{ runner.os }}-${{ runner.arch }}-${{ matrix.port }}-
+      - name: Enable compiler cache
         if: matrix.port != 'ps5'
         run: |
           sudo apt-get update
+          sudo apt-get install -y ccache
+          echo /usr/lib/ccache >> "$GITHUB_PATH"
+          echo OR2_CXX_LAUNCHER=ccache >> "$GITHUB_ENV"
+          echo NDK_CCACHE=ccache >> "$GITHUB_ENV"
+      - name: Build Vita VPK
+        if: matrix.port == 'vita'
+        env:
+          VITASDK: ${{ runner.temp }}/vitasdk
+        run: |
+          git clone --depth 1 --branch v0.1.6 https://github.com/vitasdk/vdpm "$RUNNER_TEMP/vdpm"
+          (cd "$RUNNER_TEMP/vdpm" && ./bootstrap-vitasdk.sh)
+          export PATH="$VITASDK/bin:$PATH"
+          vdpm install vitaGL vitaShaRK libmathneon libvorbis libogg zlib
+          bash platforms/vita/tools/build-ffmpeg.sh build-vita-deps/src build-vita-deps/ffmpeg
+          OR2_BUILD_JOBS=2 premake5 --port=vita package
+      - uses: actions/upload-artifact@v4
+        if: matrix.port == 'vita'
+        with:
+          name: OR2-Mod-Vita
+          path: work/deliver/vita/OR2-Mod.vpk
+          if-no-files-found: error
+      - name: Install shader tools
+        if: matrix.port == 'linux' || matrix.port == 'android'
+        run: |
           sudo apt-get install -y glslang-tools spirv-tools ninja-build
       - name: Compile Linux Vulkan client
         if: matrix.port == 'linux'
@@ -200,7 +248,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd packages
-          diff -u <(printf '%s\n' OR2-Mod-Linux.tar.gz OR2-Mod-debug.apk OutRun2006-PS5-vulkan-native.zip | sort) \
+          diff -u <(printf '%s\n' OR2-Mod-Linux.tar.gz OR2-Mod-debug.apk OR2-Mod.vpk OutRun2006-PS5-vulkan-native.zip | sort) \
                   <(find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort)
           for package in ./*; do test -f "$package" && test -s "$package" || exit 1; done
           sha256sum ./* > SHA256SUMS

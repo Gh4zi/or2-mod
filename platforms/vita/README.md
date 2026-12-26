@@ -115,11 +115,11 @@ With the SDK dependencies installed, run `premake5 --port=vita package` from the
 
 
 VitaSDK (with vdpm: `vitaGL vitaShaRK libmathneon libvorbis libogg zlib`),
-Premake 5 beta 2, Make and Python 3. FFmpeg comes from `platforms/vita/tools/build-ffmpeg.sh`
+Premake 5 beta 2, Make, patch and Python 3.11 or newer. FFmpeg comes from `platforms/vita/tools/build-ffmpeg.sh`
 (VitaSDK's package has no Bink support for the title movie):
 
 ```
-platforms/vita/tools/build-ffmpeg.sh build-vita-deps/src build-vita-deps/ffmpeg
+bash platforms/vita/tools/build-ffmpeg.sh build-vita-deps/src build-vita-deps/ffmpeg
 premake5 --port=vita package
 ```
 
@@ -127,9 +127,9 @@ The script disables FFmpeg assembly. In FFmpeg 7.1.1 the ARM NEON unscaled
 YUV-to-RGBA wrapper returns zero instead of the number of output rows; the
 movie decoder rejects that incomplete-frame result and the title stays black.
 Use the portable build for this port, including when reusing an existing
-dependency prefix. The local WSL build uses `~/or2vita-deps/ffmpeg-noasm`.
+dependency prefix. Set `OR2_VITA_FFMPEG` to use a different installation prefix.
 
-The output is `build-vita/OutRun2006-Vita.vpk`. `platforms/vita/tools/glsl_to_cg.py`
+The output is `work/deliver/vita/OR2-Mod.vpk`. `platforms/vita/tools/glsl_to_cg.py`
 turns the generated D3D9 shader blobs (`platforms/switch/shaders`) into Cg;
 `platforms/vita/tools/make_livearea.py` makes the bubble and LiveArea images from the
 project's `icon.png` and `bg.png`. `platforms/vita/tests/cg_check.cpp` and

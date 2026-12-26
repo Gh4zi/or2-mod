@@ -57,6 +57,10 @@ return function(port, out)
             removefiles { render .. "vulkan/vk_typed.cpp" }
         end
     elseif port == "vita" then
+        filter "configurations:Release"
+            optimize "On"
+            symbols "On"
+        filter {}
         defines { "__vita__=1", "OR2_VITA=1", "OR2_VITA_OPT=1", "OR2_NO_TRANSLATIONS=1",
                   "OR2_X87_CHEAP_RENDER=1", "OR2_X87_CHEAP=1", "OR2_F24_OFF=1" }
         buildoptions { "-mcpu=cortex-a9", "-mfpu=neon", "-mfloat-abi=hard", "-mthumb",
