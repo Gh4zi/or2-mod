@@ -53,12 +53,9 @@ build/host/bin/Debug/control-tests
 - **r4dius** — Original OutRun 2 decompilation and ports
 - **dmillerzx** — Android build configuration and Coast 2 Coast fixes
 - **emoose** — OutRun2006Tweaks
+- **Sega** — OutRun is a Sega trademark.
 
-## Notices
-
-See [third-party notices](docs/THIRD_PARTY_NOTICES.md) for dependency licenses and acknowledgments.
-
-OutRun is a Sega trademark. This project is independent of Sega and Sumo Digital.
+This project is independent of Sega and Sumo Digital.
 
 ## Decompilation progress
 
