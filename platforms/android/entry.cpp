@@ -118,5 +118,7 @@ extern "C" DECLSPEC int SDL_main(int argc, char** argv) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "OR2-Mod", message.c_str(), nullptr);
         return 1;
     }
+    // Keep SDL's resizable window from reopening portrait orientations.
+    SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
     return or2_linux_main(argc, argv);
 }

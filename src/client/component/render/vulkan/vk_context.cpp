@@ -1543,7 +1543,12 @@ void Context::submit(){
         // fence (waited before the slot records again) bounds frames in flight.
 #ifdef OR2_VK_WINDOW
         const auto presented=vkQueuePresentKHR(queue_,&p);
-        if(presented==VK_ERROR_OUT_OF_DATE_KHR||presented==VK_SUBOPTIMAL_KHR)swapchain_stale_=true;
+        if(presented==VK_ERROR_OUT_OF_DATE_KHR)swapchain_stale_=true;
+        else if(presented==VK_SUBOPTIMAL_KHR){
+#ifndef __ANDROID__
+            swapchain_stale_=true;
+#endif
+        }
         else require(presented,"Present Vulkan frame");
 #else
         require(vkQueuePresentKHR(queue_,&p),"Present Vulkan frame");
@@ -1703,6 +1708,11 @@ void Context::create_swapchain(){
     }
 #endif
     swap.preTransform=caps.currentTransform;
+#ifdef __ANDROID__
+    // The renderer draws in window coordinates without pre-rotating its output.
+    if(caps.supportedTransforms & VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR)
+        swap.preTransform=VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
+#endif
     swap.compositeAlpha=(caps.supportedCompositeAlpha&VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR)?VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR:VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR;
     swap.presentMode=VK_PRESENT_MODE_FIFO_KHR;
     if(!window_vsync){   // above the monitor's rate: no vertical sync when the surface offers it
@@ -1743,7 +1753,14 @@ Texture Context::display_target(){
             const auto result=vkAcquireNextImageKHR(device_,swapchain_,std::numeric_limits<std::uint64_t>::max(),frames_[frame_].acquired,VK_NULL_HANDLE,&swap_index_);
             window_wait_ns+=std::uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now()-waited).count());
             if(result==VK_SUCCESS)break;
-            if(result==VK_SUBOPTIMAL_KHR){swapchain_stale_=true;break;}
+            if(result==VK_SUBOPTIMAL_KHR){
+                // Android can report compositor rotation every frame. Resize and
+                // OUT_OF_DATE still trigger recreation independently.
+#ifndef __ANDROID__
+                swapchain_stale_=true;
+#endif
+                break;
+            }
             if(result==VK_ERROR_OUT_OF_DATE_KHR&&attempt==0){create_swapchain();if(swap_images_.empty())return host_display_;continue;}
             require(result,"Acquire window image");
         }
