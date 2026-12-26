@@ -58,6 +58,12 @@ All tools are in `tools/matching` and run with Windows Python.
 - `mtool.py asm VA...` compact listing of original functions.
 - `mtool.py todo` next candidates, callees with register conventions first.
 - `mtool.py report` writes `PROGRESS.md`.
+- `toolkit_extract.py` unpacks the free Visual C++ Toolkit 2003 (cl 13.10.3052)
+  from `VCToolkitSetup.exe` without installing it (Windows, needs `olefile`).
+- `objdump_shim.py` / `objdump_shim.bat` provide the objdump subset `mtool.py`
+  needs through capstone when GNU binutils is absent (`OBJDUMP`).
+- `unicorn/unpack_image.py --imports-out/--ref-exe` emits the IAT slot map and a
+  reference PE with a synthetic import directory for the unpacked image.
 - `libmatch.py LIB...` finds library functions.
 - `gen_trivial.py`, `gen_dtors.py` write the one-instruction functions and
   the empty virtual destructors.

@@ -8,24 +8,93 @@ batch is byte matched.
 ## Continuous work window (updated handoff, commits `a82f35e`, `7ed2662`)
 
 - UTC start: `2026-12-25 23:05 UTC`
-- Latest checkpoint: `2026-12-26 00:36 UTC` — Batch 8 final three missing functions (this commit).
+- Latest checkpoint: `2026-12-26 01:15 UTC` — matching toolchain restored (VC 13.10.3052
+  Toolkit 2003) and coverage measured.
 - Totals since the 2026-12-25 priority update:
   - newly reconstructed functions: **21** (`FUN_4664b0`, `FUN_4665e0`, `FUN_466dd0`,
     `FUN_467a50`, `FUN_42e490`, `FUN_42e4f0`, `FUN_42e850`, `FUN_42e8c0`, `FUN_42e9c0`,
     `FUN_42eac0`, `FUN_42fe20`, `FUN_430090`, `FUN_430120`, `FUN_423400`, `FUN_423f90`,
     `FUN_424430`, `FUN_4244f0`, `FUN_424580`, `FUN_42a0a0`, `FUN_438d10`, `FUN_4b0780`;
     4,710 recorded bytes);
-  - newly byte-matched functions: **0**;
-  - newly matched bytes: **0**;
+  - newly byte-matched functions among them: **1** (`FUN_4b0780`, 5 bytes); the other 20
+    remain behaviour tested WIP (diffs listed below) to be worked toward byte matches;
+  - measured byte-matched coverage now (regenerated `tools/matching/data/PROGRESS.md`):
+    **5,011 / 7,338 functions (68.29 %), 621,616 / 1,599,953 bytes (38.85 %)**; game
+    **3,668 / 4,908 (74.74 %)**, 486,877 / 1,132,862 bytes (42.98 %); crt 326 / 874
+    (47,255 bytes), demonware 1,017 / 1,379 (87,484 bytes), dxerr/vorbis/zlib 0. The
+    previously recorded baseline (2,699 / 7,267, 199,099 bytes; game 2,371 / 4,837,
+    151,816 bytes) was stale: the tree already held unmeasured matches (especially
+    demonware) and `functions.csv` now counts 7,338 functions (game 4,908, was 4,837);
   - existing functions behaviour-tested: **0** new (24 from Batches 2–4 remain
     `behavior tested`);
   - remaining missing game functions (excluding import thunks and protection entry
-    points): **0**, 0 recorded bytes (was 21 functions / 4,710 bytes before
-    Batch 5; 8 functions / 1,385 bytes before Batch 7; 3 functions / 540 bytes
-    before Batch 8);
-  - remaining `NONMATCHING` functions: 1,241 markers in `tools/matching/data/src`;
-  - game baseline (unchanged): 2,371 / 4,837 functions (49.02%), 151,816 / 1,137,663
-    bytes (13.34%).
+    points): **0**, 0 recorded bytes (was 21 functions / 4,710 bytes before Batch 5);
+  - remaining `NONMATCHING` functions: 1,169 parsed markers (1,241 grep lines): 1,167
+    still differ, 2 (`0x4135C0`, `0x48E440`) now match (stale markers);
+  - game baseline: see measured totals above.
+
+## Matching toolchain restored — measured byte coverage (2026-12-26 01:15 UTC)
+
+The matching environment blocker is resolved locally:
+
+1. **Compiler and linker.** `tools/matching/toolkit_extract.py` extracts the payload of
+   the free Visual C++ Toolkit 2003 installer (`VCToolkitSetup.exe`, 32,952,488 bytes,
+   SHA-256 `03aad135c22e953e0928b118705338afdbd08abf8e4039038ef77945504e65fa`): it
+   patches a scratch copy (asInvoker manifest, the .NET 1.1 prerequisite call at file
+   offset `0x838a` skipped, certificate directory cleared), captures the MSI the wrapper
+   unpacks into `%TEMP%\_isXXXX` while it exists, extracts its CAB with `tar` and maps
+   cabinet names back to real paths through the MSI File/Directory tables. Result: 182
+   files, `cl.exe` 13.10.3052 and `link.exe` 7.10. Verified: all 182 files hash-identical
+   to the working tree, `cl` reports "Microsoft (R) 32-bit C/C++ Optimizing Compiler
+   Version 13.10.3052 for 80x86". The Toolkit compiler is build 3052, not the 3077 in
+   the EXE Rich header; this is the compiler the existing `NONMATCHING` notes refer to
+   ("3052 vs 3077"), so functions whose codegen differs stay parked.
+2. **Disassembler.** GNU objdump is absent; `tools/matching/objdump_shim.py` (and
+   `objdump_shim.bat`) implements the `-D -b binary -m i386 -M intel --adjust-vma=`
+   subset with capstone 5.0.7. Output verified identical to the Python shim on a sample.
+3. **Reference image.** `tools/matching/unicorn/unpack_image.py` now also emits the IAT
+   slot map and a PE reference image with a synthetic `.idata` section
+   (`--imports-out`, `--ref-exe`), because the Steam stub overwrote the
+   OriginalFirstThunk entries with resolved stub addresses. The real import directory
+   is at VA `0x62DAA8` with FirstThunk slots `0x596000`..`0x5962F4` (180 slots, 11
+   descriptors); the synthetic table names each slot from the emulation map. `.text`
+   bytes are unchanged; image SHA-256 stays `9c44ba7d…4d3b`.
+
+Commands (local, Windows):
+
+```
+python tools/matching/unicorn/unpack_image.py --exe OR2006C2C.EXE --out unpacked_image.bin ^
+  --sha256 9c44ba7d7bb370bf1b0cbeb5c69c51f9aa147598f589ab1150ce852f6f934d3b ^
+  --imports-out import_slots.csv --ref-exe OR2006C2C.ref.exe
+python tools/matching/toolkit_extract.py --setup VCToolkitSetup.exe --out vc71
+set OR2_EXE=...\OR2006C2C.ref.exe
+set OR2_VC71=...\vc71
+set OBJDUMP=...\tools\matching\objdump_shim.bat
+python tools/matching/mtool.py build
+python tools/matching/mtool.py diff
+python tools/matching/mtool.py report
+```
+
+Measured result (`tools/matching/data/PROGRESS.md`): **5,011 / 7,338 functions
+(68.29 %), 621,616 / 1,599,953 bytes (38.85 %)** overall; game **3,668 / 4,908
+(74.74 %)**, 486,877 / 1,132,862 bytes (42.98 %). `mtool.py diff` compared 6,003 mapped
+functions: 4,671 MATCH / 1,332 DIFF (1,507 unmapped symbols learned from the EXE; 4,656
+`ok` results plus 355 auto-matched lib/import-thunk entries in the report). Coverage
+of matched functions was spot-checked: trailing jump tables are covered by the
+relocation checks in `compare()`.
+
+Of the 162 DIFF functions without a `NONMATCHING` marker, 20 are the WIP
+reconstructions from Batches 5–8 (`FUN_42a0a0`, the 4 ghost functions, the 9 PMT
+loader functions, the 5 stream-job helpers; scores 0.043–0.800 under 3052); the rest
+are e.g. `0x57A960`/`0x579880` mp_int helpers and other parked attempts. `FUN_4b0780`
+(5 bytes) and the `FUN_438d10` adjustor thunk are the only Batch 5–8 items already
+matching. `FUN_438d10` is compiler-generated by the `C_4380a0` class and is not in
+`results.json` because the build's adjustor thunk name is not in the symbol map.
+
+Changed paths: `tools/matching/toolkit_extract.py` (new),
+`tools/matching/objdump_shim.py` + `tools/matching/objdump_shim.bat` (new),
+`tools/matching/unicorn/unpack_image.py`, `tools/matching/data/PROGRESS.md`,
+`docs/decomp/{PROGRESS.md,HANDOFF.md}`.
 
 ## Batch 8 — image draw and final thunks reconstructed
 
@@ -129,9 +198,13 @@ Evidence: `tools/matching/unicorn/compare_ghost_record.py` +
 Local result: `ghost record: 34 lines, 0 mismatches (16 scenarios)`. The matching
 source also compiles cleanly with MSVC 14.44 (`cl /c /O2 /Ob1 /Gy /arch:SSE`).
 
-## Matching toolchain blocker (reported 2026-12-26)
+## Matching toolchain blocker (reported 2026-12-26; resolved 01:15 UTC — see section above)
 
-Byte matching is blocked by the environment, not by the sources:
+Items 1–4 below are resolved locally by the Toolkit 2003 extraction, the capstone
+objdump shim and the synthetic import directory; item 5 (protection junk blocks) and the
+3052-vs-3077 compiler-build difference remain. Original report:
+
+Byte matching was blocked by the environment, not by the sources:
 
 1. **No Visual C++ 13.10.3077 compiler.** Only MSVC 14.44.35207 (VS 2022
    BuildTools, x86/x64) is installed. The legitimate free Visual C++ Toolkit 2003

@@ -159,7 +159,92 @@ def unpack(exe_path):
               file=sys.stderr)
 
     out = bytes(uc.mem_read(BASE, len(img)))
-    return out, stop[0]
+    slots = {}
+    for a, n in stub_by_addr.items():
+        if a < API + 0x100:
+            continue
+        pat = struct.pack('<I', a)
+        i = out.find(pat)
+        while i >= 0:
+            if i % 4 == 0 and 0x196000 <= i < 0x197000:
+                slots[BASE + i] = n
+            i = out.find(pat, i + 1)
+    return out, stop[0], slots
+
+
+def build_ref_exe(image, slots):
+    """Wrap the unpacked memory image in a PE file that mtool.py can read.
+
+    The unpacked image's import directory was overwritten by the Steam stub
+    (its OriginalFirstThunk entries hold resolved stub addresses, not name
+    RVAs), so mtool.py cannot parse imports from the dumped header. This adds a
+    synthetic .idata section with one descriptor per contiguous IAT run,
+    pointing FirstThunk at the real slots in .text (0x596000..) and naming each
+    slot from the emulation map. The reference bytes are unchanged.
+    """
+    rows = sorted(slots.items())
+    if not rows:
+        raise ValueError('no import slots found')
+    runs = []
+    cur = [rows[0]]
+    for va, n in rows[1:]:
+        if va == cur[-1][0] + 4:
+            cur.append((va, n))
+        else:
+            runs.append(cur)
+            cur = [(va, n)]
+    runs.append(cur)
+
+    sec_rva = 0x590000
+    ndesc = len(runs) + 1
+    p = ndesc * 20
+    int_off = []
+    for r in runs:
+        int_off.append(p)
+        p += (len(r) + 1) * 4
+    name_off = p
+    name_entries = {}
+    for r in runs:
+        for _, n in r:
+            if n not in name_entries:
+                b = n.encode('latin1') + b'\0'
+                name_entries[n] = (name_off, len(b))
+                name_off += 2 + len(b)
+                if name_off & 1:
+                    name_off += 1
+    buf = bytearray(name_off)
+    for n, (off, ln) in name_entries.items():
+        b = n.encode('latin1') + b'\0'
+        buf[off + 2:off + 2 + len(b)] = b
+    dll_off = len(buf)
+    buf += b'game.dll\0'
+    for i, r in enumerate(runs):
+        struct.pack_into('<IIIII', buf, i * 20, sec_rva + int_off[i], 0, 0,
+                         sec_rva + dll_off, r[0][0] - BASE)
+        for k, (va, n) in enumerate(r):
+            struct.pack_into('<I', buf, int_off[i] + k * 4,
+                             sec_rva + name_entries[n][0])
+        struct.pack_into('<I', buf, int_off[i] + len(r) * 4, 0)
+    while len(buf) % 0x200:
+        buf.append(0)
+
+    hdr = bytearray(image[:0x400])
+    pe = struct.unpack_from('<I', hdr, 0x3c)[0]
+    opt = pe + 24
+    optsz = struct.unpack_from('<H', hdr, pe + 20)[0]
+    struct.pack_into('<H', hdr, pe + 6, 2)
+    struct.pack_into('<I', hdr, opt + 28, BASE)
+    struct.pack_into('<I', hdr, opt + 56, 0x592000)
+    struct.pack_into('<I', hdr, opt + 60, 0x400)
+    for i in range(16):
+        struct.pack_into('<II', hdr, opt + 96 + i * 8, 0, 0)
+    sh = opt + optsz
+    struct.pack_into('<8sIIIIIIHHI', hdr, sh, b'.text\0\0\0', 0x58f000, 0x1000,
+                     0x58f000, 0x400, 0, 0, 0, 0, 0x60000020)
+    struct.pack_into('<8sIIIIIIHHI', hdr, sh + 40, b'.idata\0\0', len(buf), sec_rva,
+                     len(buf), 0x58f400, 0, 0, 0, 0, 0xc0000040)
+    struct.pack_into('<II', hdr, opt + 96 + 8, sec_rva, ndesc * 20)
+    return bytes(hdr) + image[0x1000:0x590000] + bytes(buf)
 
 
 def main():
@@ -168,10 +253,12 @@ def main():
     ap.add_argument('--exe', required=True, help='retail OR2006C2C.EXE')
     ap.add_argument('--out', required=True, help='output memory image path')
     ap.add_argument('--sha256', help='expected output SHA-256 (fails on mismatch)')
+    ap.add_argument('--imports-out', help='write IAT slot VA,name CSV for mtool.py')
+    ap.add_argument('--ref-exe', help='write a PE reference image with a synthetic import directory')
     a = ap.parse_args()
     raw = open(a.exe, 'rb').read()
     print('exe   %d bytes  sha256 %s' % (len(raw), sha256(raw)))
-    out, stopped = unpack(a.exe)
+    out, stopped, slots = unpack(a.exe)
     digest = sha256(out)
     print('image %d bytes  sha256 %s' % (len(out), digest))
     if a.sha256 and digest != a.sha256.lower():
@@ -179,6 +266,15 @@ def main():
         return 1
     with open(a.out, 'wb') as f:
         f.write(out)
+    if a.imports_out:
+        with open(a.imports_out, 'w', newline='\n') as f:
+            for va, n in sorted(slots.items()):
+                f.write('%x,%s\n' % (va, n))
+        print('import slots %d -> %s' % (len(slots), a.imports_out))
+    if a.ref_exe:
+        with open(a.ref_exe, 'wb') as f:
+            f.write(build_ref_exe(out, slots))
+        print('reference PE -> %s' % a.ref_exe)
     return 0
 
 
