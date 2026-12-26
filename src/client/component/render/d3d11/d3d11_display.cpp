@@ -253,8 +253,16 @@ void screenshot(Graphics& g){
 // when it offers it. A rate the output's refresh is a multiple of is paced by
 // the present interval; any other (120 on a 60 or 144 Hz monitor) presents
 // without vertical sync, held to the rate by a high-resolution timer.
+// The present interval only paces while vertical sync really waits: a driver
+// that forces it off (a control panel override) returns each Present at once,
+// and the game, which steps once per frame, ran thousands of frames a second
+// (Windows RTX, 2026-12-26). Frames that keep coming back far sooner than the
+// interval switch to the timer; an occluded or minimized window, whose
+// presents do not wait either, is held by the timer for that frame.
 namespace {
-unsigned g_refresh=0,g_interval=1,g_limit_fps=0;
+unsigned g_refresh=0,g_interval=1,g_limit_fps=0,g_pace_fps=60,g_fast_frames=0,g_checked_frames=0;
+std::chrono::steady_clock::time_point g_last_present{};
+constexpr unsigned VsyncCheckFrames=120,VsyncFastFrames=100;   // 100 of 120 frames under half the interval
 std::uint64_t g_present_wait_ns=0;
 std::chrono::steady_clock::time_point g_next_frame{};
 void wait_until(std::chrono::steady_clock::time_point at){
@@ -282,6 +290,7 @@ void pace_frames(unsigned fps){
     // 59 / 60 / 61 Hz count as 60; 120 Hz as twice 60.
     const bool multiple=k>=1u&&(refresh>k*fps?refresh-k*fps:k*fps-refresh)<=k;
     g_interval=multiple?k:0u;g_limit_fps=multiple?0u:fps;g_next_frame={};
+    g_pace_fps=fps;g_fast_frames=g_checked_frames=0;g_last_present={};
     std::fprintf(stdout,"D3D11 display: %u fps on a %u Hz output (%s)\n",fps,refresh,
         multiple?(std::string("present interval ")+std::to_string(g_interval)).c_str():graphics().tearing?"no vertical sync, timer paced":"vertical sync, timer paced");
 }
@@ -291,12 +300,30 @@ bool D3D11Display::present(std::string& error){
     const bool free_run=g_interval==0u&&g.tearing;
     const HRESULT hr=g.swap_chain->Present(free_run?0u:std::max(1u,g_interval),free_run?DXGI_PRESENT_ALLOW_TEARING:0u);
     if(FAILED(hr)){error="Present failed (HRESULT "+std::to_string(unsigned(hr))+")";return false;}
-    if(g_limit_fps){
-        const auto period=std::chrono::nanoseconds(1000000000ull/g_limit_fps);const auto now=std::chrono::steady_clock::now();
+    const bool occluded=hr==DXGI_STATUS_OCCLUDED;
+    if(const unsigned timer_fps=g_limit_fps?g_limit_fps:(occluded?g_pace_fps:0u)){
+        const auto period=std::chrono::nanoseconds(1000000000ull/timer_fps);const auto now=std::chrono::steady_clock::now();
         if(g_next_frame==std::chrono::steady_clock::time_point{}||now>g_next_frame+period)g_next_frame=now;
         g_next_frame+=period;wait_until(g_next_frame);
     }
     if(g.latency)WaitForSingleObjectEx(g.latency,1000,TRUE);   // a buffer for the next frame (the vertical sync wait)
+    const auto done=std::chrono::steady_clock::now();
+    if(g_interval&&!g_limit_fps&&!occluded){
+        // Vertical sync check: an interval of k at R Hz holds each frame k/R s.
+        if(g_last_present!=std::chrono::steady_clock::time_point{}){
+            const auto half=std::chrono::nanoseconds(500000000ull*g_interval/output_refresh());
+            g_fast_frames+=done-g_last_present<half;
+            if(++g_checked_frames==VsyncCheckFrames){
+                if(g_fast_frames>=VsyncFastFrames){
+                    g_limit_fps=g_pace_fps;g_interval=0;g_next_frame={};
+                    std::fprintf(stdout,"D3D11 display: vertical sync does not wait (%u of %u frames under half the interval), %u fps held by the timer\n",
+                                 g_fast_frames,VsyncCheckFrames,g_pace_fps);
+                }
+                g_fast_frames=g_checked_frames=0;
+            }
+        }
+    }else g_fast_frames=g_checked_frames=0;
+    g_last_present=occluded?std::chrono::steady_clock::time_point{}:done;
     g_present_wait_ns+=std::uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now()-begin).count());
     if(!d3d11_pump_window_events()){error="window closed";return false;}
     return true;
