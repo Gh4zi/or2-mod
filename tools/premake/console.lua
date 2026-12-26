@@ -61,26 +61,30 @@ return function(port, out)
             optimize "On"
             symbols "On"
         filter {}
-        defines { "__vita__=1", "OR2_VITA=1", "OR2_VITA_OPT=1", "OR2_NO_TRANSLATIONS=1",
+        defines { "__vita__=1", "OR2_VITA=1", "OR2_NO_TRANSLATIONS=1",
                   "OR2_X87_CHEAP_RENDER=1", "OR2_X87_CHEAP=1", "OR2_F24_OFF=1" }
         buildoptions { "-mcpu=cortex-a9", "-mfpu=neon", "-mfloat-abi=hard", "-mthumb",
                        "-fno-rtti", "-std=gnu++17" }
+        local optimized = os.getenv("OR2_VITA_OPT") == "ON"
+        includedirs { required("OR2_VITA_FFMPEG") .. "/include", "platforms/vita/source" }
+        if os.getenv("OR2_VITA_VITAGL") then
+            includedirs { os.getenv("OR2_VITA_VITAGL") .. "/include" }
+        end
+        removefiles { "src/**_tr.cpp", "src/**_vulkan.cpp" }
+        files { "src/client/game/platform/render_capture_jpeg.cpp" }
+        if not optimized then return end
+        defines { "OR2_VITA_OPT=1" }
         local opt = out .. "/opt/"
-        local includes = { required("OR2_VITA_FFMPEG") .. "/include", "platforms/vita/opt/src" }
+        local includes = { "platforms/vita/opt/src" }
         for _, dir in ipairs({"game","loader","component"}) do
             table.insert(includes, opt .. "src/client/" .. dir)
         end
         table.insert(includes, opt .. "src/common")
-        if os.getenv("OR2_VITA_VITAGL") then
-            table.insert(includes, os.getenv("OR2_VITA_VITAGL") .. "/include")
-        end
         for _, dir in ipairs(includes) do
             buildoptions { '-iquote "' .. path.getabsolute(dir) .. '"' }
         end
         includedirs(includes)
-        includedirs { "platforms/vita/source" }
-        removefiles { "src/**_tr.cpp", "src/**_vulkan.cpp" }
-        files { "src/client/game/platform/render_capture_jpeg.cpp", "platforms/vita/opt/src/platform/*.cpp" }
+        files { "platforms/vita/opt/src/platform/*.cpp" }
         for _, unit in ipairs(os.matchfiles(opt .. "src/**.cpp")) do
             local original = path.getrelative(path.getabsolute(opt), path.getabsolute(unit))
             removefiles { original }

@@ -11,9 +11,6 @@ on:
         required: true
         type: boolean
         default: true
-concurrency:
-  group: or2-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
 permissions:
   contents: read
 env:
@@ -116,6 +113,9 @@ jobs:
           retention-days: 1
 
   clients:
+    concurrency:
+      group: or2-${{ github.ref }}-${{ matrix.port }}
+      cancel-in-progress: false
     needs: host
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -160,6 +160,9 @@ jobs:
           (cd "$RUNNER_TEMP/vdpm" && ./bootstrap-vitasdk.sh)
           export PATH="$VITASDK/bin:$PATH"
           vdpm install vitaGL vitaShaRK libmathneon libvorbis libogg zlib <<< "y"
+          if [[ ${OR2_VITA_OPT:-OFF} == ON ]]; then
+            python3 platforms/vita/opt/apply_patches.py . build/vita/opt
+          fi
           bash platforms/vita/tools/build-ffmpeg.sh build-vita-deps/src build-vita-deps/ffmpeg
           OR2_BUILD_JOBS=2 premake5 --port=vita package
       - uses: actions/upload-artifact@v4

@@ -1,5 +1,7 @@
 #include "system/log_file.hpp"   // R18t: the single log, LOG FILE
+#if defined(OR2_VITA_OPT)
 #include "platform/vita_actor_pack.hpp"
+#endif
 #include "video_settings.hpp"
 // PS Vita entry: the vitaGL renderer, SceAudioOut, SceCtrl (through the shared
 // DualSense-layout adapter) around the shared game host (src/runtime/game_host);
@@ -377,7 +379,9 @@ int main(int argc,char** argv){
 
     // Built after the EXE image is installed: the context copies EXE-owned tables.
     vr::vita_trace("exe ready");
+#if defined(OR2_VITA_OPT)
     {std::string message;outrun::platform::vita_actor_configure(retail_root,rt::home(),message);vr::vita_trace(message.c_str());}
+#endif
     auto context_owner=std::make_unique<outrun::platform::NativeRuntimeContext>();
     auto& context=*context_owner;
     diag.runtime=&context;

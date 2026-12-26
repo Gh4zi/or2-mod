@@ -4,7 +4,11 @@ The game as a homebrew VPK for a PS Vita (or PS TV) running HENkaku /
 Ensō. Nothing from the original game is in the VPK: it reads your own Steam
 game folder from the memory card.
 
-Status: in development. The game boots, plays races to the finish and runs
+The default VPK uses the shared renderer and game code. The experimental
+`OR2_VITA_OPT=ON` overlay still needs rebasing against current shared sources.
+PSP stages, actor packs and the extra render worker depend on that overlay.
+
+Earlier hardware results follow. The game boots, plays races to the finish and runs
 the menus on hardware, but is still slow: about 13 frames per second in a
 race at 960x544 (last measure, see [NATIVE_PSP.md](NATIVE_PSP.md), R17), far
 from the 30 frames per second aimed at.

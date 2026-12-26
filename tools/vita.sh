@@ -13,7 +13,15 @@ for lib in avformat avcodec swscale swresample avutil; do
         exit 1
     fi
 done
-python3 platforms/vita/opt/apply_patches.py "$PWD" "$out/opt"
+if [[ ${OR2_VITA_OPT:-OFF} == ON ]]; then
+    python3 platforms/vita/opt/apply_patches.py "$PWD" "$out/opt"
+fi
+# A change of overlay mode changes both macros and header search order.
+mode=${OR2_VITA_OPT:-OFF}
+if [[ ! -f "$out/.mode" || $(cat "$out/.mode") != "$mode" ]]; then
+    rm -rf "$out/obj" "$out/bin"
+    echo "$mode" > "$out/.mode"
+fi
 python3 platforms/vita/tools/glsl_to_cg.py platforms/switch/shaders "$gen/vita_blobs.inc"
 python3 platforms/vita/tools/make_livearea.py assets/branding/icon.png assets/branding/bg.png "$gen"
 # Reserve space for the module header inserted by vita-elf-create.
