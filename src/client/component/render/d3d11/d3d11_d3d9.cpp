@@ -8,6 +8,7 @@
 #include "fxaa_hlsl.hpp"
 #include "surface_hlsl.hpp"
 #include "platform/pc_surface_batch_family.hpp"
+#include <memory>
 #include "platform/pc_surface_batch_indices.hpp"
 #include "platform/pc_dds_alpha_provenance.hpp"
 #include "platform/structural_cpu_trials.hpp"
@@ -993,7 +994,9 @@ bool D3D11D3D9Device::submit_native(std::uint32_t type,std::int32_t base,std::ui
     ID3D11VertexShader* shader;
     if(auto it=vs_by_handle_.find(vertex_shader);it!=vs_by_handle_.end()&&native_signature_)shader=it->second;
     else{
-        ComPtr<ID3DBlob> code;shader=vertex_program(program,native_signature_?nullptr:&code);
+        // std::addressof, not &code: WRL's &ComPtr is a ComPtrRef, and `cond?nullptr:&code` turns
+        // nullptr into a ComPtrRef of a null pointer whose conversion writes through it (crash).
+        ComPtr<ID3DBlob> code;shader=vertex_program(program,native_signature_?nullptr:std::addressof(code));
         if(!native_signature_){
             if(!code)return false;   // compiled before without its bytecode kept (cannot happen: the first program keeps it)
             native_signature_=code;
