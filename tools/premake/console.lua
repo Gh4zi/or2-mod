@@ -71,7 +71,6 @@ return function(port, out)
             includedirs { os.getenv("OR2_VITA_VITAGL") .. "/include" }
         end
         removefiles { "src/**_tr.cpp", "src/**_vulkan.cpp" }
-        files { "src/client/game/platform/render_capture_jpeg.cpp" }
         if not optimized then return end
         defines { "OR2_VITA_OPT=1" }
         local opt = out .. "/opt/"

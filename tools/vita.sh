@@ -29,7 +29,7 @@ arm-vita-eabi-ld --verbose | awk '/^=+$/ {part++; next} part == 1' |
     sed 's/\. = DATA_SEGMENT_ALIGN (/\. = . + 0x2000;\n  . = DATA_SEGMENT_ALIGN (/' > "$gen/vita.ld"
 grep -q ' + 0x2000;' "$gen/vita.ld"
 premake5 --port=vita gmake2
-make -C "$out" config=release -j"${OR2_BUILD_JOBS:-4}" CXX="${OR2_CXX_LAUNCHER:+$OR2_CXX_LAUNCHER }arm-vita-eabi-g++" AR=arm-vita-eabi-ar
+make -k -C "$out" config=release -j"${OR2_BUILD_JOBS:-4}" CXX="${OR2_CXX_LAUNCHER:+$OR2_CXX_LAUNCHER }arm-vita-eabi-g++" AR=arm-vita-eabi-ar
 gl=(-lvitaGL)
 if [[ -n ${OR2_VITA_VITAGL:-} ]]; then gl=("$OR2_VITA_VITAGL/lib/libvitaGL.a"); fi
 arm-vita-eabi-g++ -mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -mthumb \
