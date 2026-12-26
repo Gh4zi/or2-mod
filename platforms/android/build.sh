@@ -26,6 +26,13 @@ make -C build/android config=release -j"${OR2_BUILD_JOBS:-4}" \
 runtime="$tools/../sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"
 cp build/android/bin/Release/libmain.so "$runtime" "$jni/"
 "$tools/llvm-readelf" -h "$jni/libmain.so" | grep 'Machine:.*AArch64'
+# Catch direct ARM physical timer reads even when inlined into a game loader.
+"$tools/llvm-objdump" -d --no-show-raw-insn "$jni/libmain.so" | awk '
+    tolower($0) ~ /mrs[[:space:]].*cntpct_el0/ {
+        if (!found++) print "Unsafe Android timer instruction: " $0 > "/dev/stderr"
+    }
+    END { if (found) exit 1 }
+'
 gradle --no-daemon -p platforms/android assembleDebug
 mkdir -p work/deliver/android
 apk=(platforms/android/build/outputs/apk/debug/*.apk)
