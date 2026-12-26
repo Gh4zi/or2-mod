@@ -326,7 +326,7 @@ extern "C" HRESULT __stdcall D3DXCreateCubeTextureFromFileInMemoryEx(IDirect3DDe
     return fail ? (HRESULT)0x88760B59 : 0;
 }
 
-extern "C" __declspec(dllimport) DWORD __stdcall SuspendThread(void *thread);
+extern "C" __declspec(dllimport) DWORD __stdcall ResumeThread(void *thread);
 
 // ---- stubs for direct callees
 static u32 off_sys(const void *p)
@@ -463,9 +463,9 @@ void FUN_4021b0(const char *format, ...)
     tr("4021b0 fmt=%s arg=%s", format ? fb : "null", arg ? arg : "null");
 }
 
-DWORD __stdcall SuspendThread(void *thread)
+DWORD __stdcall ResumeThread(void *thread)
 {
-    tr("SuspendThread %x", (u32)(size_t)thread);
+    tr("ResumeThread %x", (u32)(size_t)thread);
     return 0;
 }
 

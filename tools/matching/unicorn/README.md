@@ -262,7 +262,7 @@ texture failure, sentinel handle, and the streamed bank load state machine in
 three variants (normal, texture creation failure, data clear).
 
 Build the x86 runner (same manual `INCLUDE`/`LIB` setup as the other runners; the
-forced `/DPMT_RUNNER` drops the kernel32 `dllimport` on `SuspendThread` so the
+forced `/DPMT_RUNNER` drops the kernel32 `dllimport` on `ResumeThread` so the
 harness stub links):
 
 ```sh

@@ -51,7 +51,7 @@ S_UNLOCK = STUBS + 0x40
 S_TEXMEM = STUBS + 0x50
 S_TEXEX = STUBS + 0x60
 S_CUBEEX = STUBS + 0x70
-S_SUSPEND = STUBS + 0x80
+S_RESUME = STUBS + 0x80
 
 V_42E490, V_42E4F0, V_42E850, V_42E8C0 = 0x42e490, 0x42e4f0, 0x42e850, 0x42e8c0
 V_42E9C0, V_42EAC0, V_42FE20 = 0x42e9c0, 0x42eac0, 0x42fe20
@@ -116,7 +116,7 @@ class Pc:
             S_CVB: self.h_create_vb, S_CIB: self.h_create_ib,
             S_REL: self.h_release, S_LOCK: self.h_lock, S_UNLOCK: self.h_unlock,
             S_TEXMEM: self.h_texmem, S_TEXEX: self.h_texex, S_CUBEEX: self.h_cubeex,
-            S_SUSPEND: self.h_suspend,
+            S_RESUME: self.h_resume,
             V_40FD70: self.h_40fd70, V_440D50: self.h_440d50,
             V_440D90: self.h_440d90, V_440D70: self.h_440d70,
             V_440D10: self.h_440d10, V_440D30: self.h_440d30,
@@ -129,8 +129,8 @@ class Pc:
         }
         iat = u32(image, 0x596124 - BASE)
         if not (IAT_BASE <= iat < IAT_BASE + 0x10000):
-            raise RuntimeError("unexpected SuspendThread IAT target %08x" % iat)
-        self.hooks[iat] = self.h_suspend
+            raise RuntimeError("unexpected ResumeThread IAT target %08x" % iat)
+        self.hooks[iat] = self.h_resume
         for addr in self.hooks:
             mu.hook_add(UC_HOOK_CODE, self.hook, begin=addr, end=addr)
         mu.mem_write(STACK_TOP - 4, struct.pack("<I", RET))
@@ -306,10 +306,10 @@ class Pc:
                    filt, mipf, key, 1 if si else 0, 1 if pal else 0, res))
         self._ret_stdcall(mu, 0x88760B59 if fail else 0, 14)
 
-    def h_suspend(self, mu):
+    def h_resume(self, mu):
         esp = mu.reg_read(UC_X86_REG_ESP)
         thread = self.g32(esp + 4)
-        self.tr("SuspendThread %x" % thread)
+        self.tr("ResumeThread %x" % thread)
         self._ret_stdcall(mu, 0, 1)
 
     # ---- direct callee stubs

@@ -61,9 +61,9 @@ extern "C" HRESULT __stdcall D3DXCreateCubeTextureFromFileInMemoryEx(
     IDirect3DDevice9 *, const void *, unsigned int, unsigned int, unsigned int,
     DWORD, int, int, DWORD, DWORD, DWORD, void *, void *, void **);
 #ifdef PMT_RUNNER
-extern "C" DWORD __stdcall SuspendThread(void *);
+extern "C" DWORD __stdcall ResumeThread(void *);
 #else
-extern "C" __declspec(dllimport) DWORD __stdcall SuspendThread(void *);
+extern "C" __declspec(dllimport) DWORD __stdcall ResumeThread(void *);
 #endif
 
 // Bank header (PcPmtResources on the PC: +00 system base, +04 texture records,
@@ -417,7 +417,7 @@ int FUN_42fe20(int index, void *arg2)
     int result = 1;
     int kind = slot->kind;
     FUN_440d50(kind == 7 || kind == 5 || kind == 4 || kind == 9);
-    SuspendThread(g_955a5c);
+    ResumeThread(g_955a5c);
     switch (g_95b254)
     {
     case 1:
