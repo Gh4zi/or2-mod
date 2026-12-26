@@ -81,16 +81,46 @@ public final class GameFolderActivity extends Activity {
     }
 
     private void showReport() {
+        IMPORTS.execute(() -> {
+            String report = readReport();
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                new AlertDialog.Builder(this).setTitle("Last game report")
+                    .setMessage(report).setPositiveButton("Close", null)
+                    .setNeutralButton("Copy", (dialog, which) -> {
+                        getSystemService(android.content.ClipboardManager.class).setPrimaryClip(
+                            android.content.ClipData.newPlainText("OR2 crash report", report));
+                    }).show();
+            });
+        });
+    }
+
+    private String readReport() {
         long launch = getPreferences(MODE_PRIVATE).getLong("launch", 0);
         StringBuilder text = new StringBuilder();
         if (android.os.Build.VERSION.SDK_INT >= 30 && launch > 0) {
             android.app.ActivityManager manager = getSystemService(android.app.ActivityManager.class);
-            for (android.app.ApplicationExitInfo exit : manager.getHistoricalProcessExitReasons(null, 0, 1)) {
+            for (android.app.ApplicationExitInfo exit : manager.getHistoricalProcessExitReasons(null, 0, 16)) {
                 if (exit.getTimestamp() < launch) continue;
+                if (exit.getReason() != android.app.ApplicationExitInfo.REASON_CRASH_NATIVE
+                        && exit.getReason() != android.app.ApplicationExitInfo.REASON_CRASH
+                        && exit.getReason() != android.app.ApplicationExitInfo.REASON_LOW_MEMORY
+                        && exit.getReason() != android.app.ApplicationExitInfo.REASON_SIGNALED
+                        && exit.getReason() != android.app.ApplicationExitInfo.REASON_ANR) continue;
                 text.append("Android exit reason ").append(exit.getReason())
                     .append(", status ").append(exit.getStatus())
                     .append("\n").append(exit.getDescription())
                     .append("\nLast RSS ").append(exit.getRss() / 1024).append(" MiB\n");
+                if (android.os.Build.VERSION.SDK_INT >= 31 &&
+                        exit.getReason() == android.app.ApplicationExitInfo.REASON_CRASH_NATIVE) {
+                    try (java.io.InputStream input = exit.getTraceInputStream()) {
+                        if (input != null) text.append(NativeTrace.read(input));
+                        else text.append("Android has no saved trace.\n");
+                    } catch (IOException | RuntimeException ex) {
+                        text.append("Could not read native trace.\n");
+                    }
+                }
+                break;
             }
         }
         for (String name : new String[]{"crash.txt", "game-exit.txt"}) {
@@ -105,8 +135,7 @@ public final class GameFolderActivity extends Activity {
             }
         }
         if (text.length() == 0) text.append("No exit report recorded yet.");
-        new AlertDialog.Builder(this).setTitle("Last game report")
-            .setMessage(text.toString()).setPositiveButton("Close", null).show();
+        return text.toString();
     }
 
     private void showMenu(String message) {
