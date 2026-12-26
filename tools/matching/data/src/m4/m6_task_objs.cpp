@@ -128,6 +128,12 @@ struct Base_4380a0
     char pad4[0x14];
 };
 
+// The secondary Base_4380a0 vtable (0x627FD8) holds the compiler-generated
+// adjustor thunk FUN_438d10 (`sub ecx, 0x14; jmp ??_GC_4380a0`) for the scalar
+// deleting destructor of the complete object at 0x4380D0.  Verified with
+// MSVC 14.44: compiling this class emits the same `sub ecx, 0x14; jmp` thunk
+// (adjustor{20}, vector deleting destructor slot in newer toolchains; VC 7.1
+// puts the scalar deleting destructor slot there).
 struct C_4380a0 : B_48f910, Base_4380a0
 {
     Ref_4380a0<Counted_4380a0> ref;

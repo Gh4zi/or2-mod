@@ -325,3 +325,51 @@ EAX / pool in EBX / stride in EDI / createSem on the stack; `4244F0` pool in
 EAX; `424580` pool in EAX / node in ESI. Compared outputs: return values, slot
 table, pool head/tail/semaphore and all node links, allocation sizes and offsets,
 and the call trace of wait/create/release/resume/malloc/cancel.
+
+## Image draw 0x42A0A0
+
+`compare_sprite_image.py` drives the reconstructed
+`tools/matching/data/src/m4/sprite_image.cpp` (compiled with MSVC 14.44) and the
+original PC bytes in Unicorn through 19 scenarios (79 compared output lines):
+missing global sprite, direct texture, token/bank resolution (loaded bank,
+wrong bank state, bank `>= 0x4b`, null texture handle, last valid bank 74),
+default rect from the texture size, partial left/right and top/bottom rects,
+right-edge crop boundaries (width 1, 2, >2), mirror flags (bit 0/1, including
+`e = flags ^ 2`), centre modes (`flags & 4` zero, `flags & 8` half extent, both),
+screen scale globals `0x740c94`/`0x740c98`, zero scale sign bits and negative
+rect extents.
+
+Build the x86 runner (same manual `INCLUDE`/`LIB` setup as the other runners):
+
+```sh
+cl /nologo /O2 /EHsc /I tools\matching\data\include ^
+  /Fe:sprite_image_runner.exe tools\matching\unicorn\sprite_image_runner.cpp ^
+  tools\matching\data\src\m4\sprite_image.cpp
+```
+
+```sh
+python tools/matching/unicorn/compare_sprite_image.py \
+  --image unpacked_image.bin --runner sprite_image_runner.exe
+# expected: sprite image: 79 lines, 0 mismatches (19 scenarios)
+```
+
+The oracle maps the `0x590000`-byte image at `0x400000` plus stack, trampoline,
+stub and fake-object regions, installs the game x87 control word `0x007F`
+through `fldcw`, and hooks: the fake texture vtable slot `+0x44`
+(`GetLevelDesc`, this on the stack, stdcall 3 args, `D3DSURFACE_DESC` Width at
+`+0x18`/Height at `+0x1c`), the `D3DXMatrixTransformation2D` thunk `0x439400`
+(IAT slot `0x596294`, stdcall 7 args), the fake sprite vtable slots `+0x14`
+(`SetTransform`) and `+0x24` (`Draw(tex, rect, 0, 0, color)`). The original
+function takes the record in ESI (live-in LTCG register argument). Compared
+outputs: `GetLevelDesc` call trace, the seven D3DX arguments (null pointers,
+scale/rotation/translation float bits), the 16 matrix floats passed to
+`SetTransform`, the final `Draw` texture/rect/color and the absence of calls on
+early-return paths. The runner stub implements the same D3DX matrix formula
+(`diag(Sx,Sy,1,1)`, multiplied by `Rz(rotation)` when non-zero, then translation
+added) and sets `_PC_24`.
+
+The remaining two thunks have no Unicorn harness: `FUN_4b0780` (`0x4B0780`) is a
+5-byte tail jump to `0x4B0590` emitted by `getters.cpp`, and `FUN_438d10`
+(`0x438D10`) is the `sub ecx, 0x14; jmp 0x4380D0` adjustor thunk emitted by the
+multiple-inheritance class `C_4380a0` in `m6_task_objs.cpp` (verified by
+compiling the class with MSVC 14.44 and inspecting the object).
