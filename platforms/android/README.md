@@ -14,7 +14,12 @@ The build compiles SDL2 from a pinned release and packages the native libraries 
 
 ## Game data
 
-Launch once to create the app folder. Copy the contents of your Steam installation into `Android/data/org.or2mod.client/files/pc/` on the device, then relaunch. The app uses its own storage. Back up saves before uninstalling.
+Extract your Steam game into a subfolder such as `Downloads/OutRun2006`.
+Tap **Select game folder**, open the folder containing `OR2006C2C.EXE`,
+then tap **Use this folder** and **Allow**. Keep OR2-Mod open during import.
+The app copies the folder into its own storage once, so leave room for a second copy.
+Tap **Play** after import. **Change game folder** replaces the imported copy.
+Changes in Downloads require a new import. Back up saves before uninstalling.
 
 ## Controls and downloads
 
