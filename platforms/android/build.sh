@@ -22,11 +22,13 @@ fi
 premake5 --port=android gmake2
 make -C build/android config=release -j"${OR2_BUILD_JOBS:-4}" \
     CXX="${OR2_CXX_LAUNCHER:+$OR2_CXX_LAUNCHER }$tools/aarch64-linux-android28-clang++" CC="$tools/aarch64-linux-android28-clang" AR="$tools/llvm-ar"
-cp build/android/bin/Release/libmain.so "$jni/"
+# Gradle packages prebuilt JNI libraries, so stage the matching NDK runtime too.
+runtime="$tools/../sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"
+cp build/android/bin/Release/libmain.so "$runtime" "$jni/"
 "$tools/llvm-readelf" -h "$jni/libmain.so" | grep 'Machine:.*AArch64'
 gradle --no-daemon -p platforms/android assembleDebug
 mkdir -p work/deliver/android
 apk=(platforms/android/build/outputs/apk/debug/*.apk)
 test "${#apk[@]}" = 1
-for lib in main SDL2; do unzip -t "${apk[0]}" "lib/$abi/lib$lib.so"; done
+for lib in main SDL2 c++_shared; do unzip -t "${apk[0]}" "lib/$abi/lib$lib.so"; done
 cp "${apk[0]}" work/deliver/android/OR2-Mod-debug.apk

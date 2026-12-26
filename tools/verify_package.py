@@ -21,7 +21,7 @@ def verify(path):
         with zipfile.ZipFile(path) as archive:
             require(archive.testzip() is None, "ZIP integrity check failed")
             if path.name == "OR2-Mod-debug.apk":
-                for lib in ("main", "SDL2"):
+                for lib in ("main", "SDL2", "c++_shared"):
                     name = f"lib/arm64-v8a/lib{lib}.so"
                     with archive.open(name) as stream:
                         header = stream.read(20)
