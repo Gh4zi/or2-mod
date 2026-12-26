@@ -298,14 +298,19 @@ bool D3D11Display::present(std::string& error){
     auto& g=graphics();screenshot(g);
     const auto begin=std::chrono::steady_clock::now();
     const bool free_run=g_interval==0u&&g.tearing;
+    // The timer holds the Present itself, not the frame after it: each present then lands on the
+    // rate's period whatever the frame cost, where waiting after it moved every present by the
+    // next frame's work (1-4 ms at 120 fps: uneven frames on screen, Windows RTX 2026-12-26).
+    const auto hold=[](unsigned fps){
+        const auto period=std::chrono::nanoseconds(1000000000ull/fps);const auto now=std::chrono::steady_clock::now();
+        if(g_next_frame==std::chrono::steady_clock::time_point{}||now>g_next_frame+period)g_next_frame=now;
+        g_next_frame+=period;wait_until(g_next_frame);
+    };
+    if(g_limit_fps)hold(g_limit_fps);
     const HRESULT hr=g.swap_chain->Present(free_run?0u:std::max(1u,g_interval),free_run?DXGI_PRESENT_ALLOW_TEARING:0u);
     if(FAILED(hr)){error="Present failed (HRESULT "+std::to_string(unsigned(hr))+")";return false;}
     const bool occluded=hr==DXGI_STATUS_OCCLUDED;
-    if(const unsigned timer_fps=g_limit_fps?g_limit_fps:(occluded?g_pace_fps:0u)){
-        const auto period=std::chrono::nanoseconds(1000000000ull/timer_fps);const auto now=std::chrono::steady_clock::now();
-        if(g_next_frame==std::chrono::steady_clock::time_point{}||now>g_next_frame+period)g_next_frame=now;
-        g_next_frame+=period;wait_until(g_next_frame);
-    }
+    if(!g_limit_fps&&occluded)hold(g_pace_fps);
     if(g.latency)WaitForSingleObjectEx(g.latency,1000,TRUE);   // a buffer for the next frame (the vertical sync wait)
     const auto done=std::chrono::steady_clock::now();
     if(g_interval&&!g_limit_fps&&!occluded){
