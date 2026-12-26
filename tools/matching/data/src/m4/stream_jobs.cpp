@@ -83,35 +83,30 @@ int FUN_423400(u32 key, u32 subkey, u32 *out)
 {
     u32 count = g_955aa0;
     CacheSlot *table = (CacheSlot *)g_955a98;
-    if (count != 0)
+    for (u32 i = 0; i < count; ++i)
     {
-        for (u32 i = 0; i < count; i++)
+        if (table[i].key == key && table[i].subkey == subkey)
         {
-            if (table[i].key == key && table[i].subkey == subkey)
-            {
-                *out = i;
-                table[i].users++;
-                return 1;
-            }
+            *out = i;
+            ++table[i].users;
+            return 1;
         }
     }
+
     u32 i = g_955a9c;
-    for (;;)
+    while (table[i].users != 0)
     {
-        if (table[i].users == 0)
-            break;
-        i++;
-        if (i >= count)
+        if (++i >= count)
             i = 0;
     }
+
     *out = i;
     table[i].key = key;
     table[i].subkey = subkey;
-    table[i].users = table[i].users + 1;
-    i++;
-    if (i >= count)
-        i = 0;
-    g_955a9c = i;
+    ++table[i].users;
+    g_955a9c = i + 1;
+    if (g_955a9c >= count)
+        g_955a9c = 0;
     return 0;
 }
 

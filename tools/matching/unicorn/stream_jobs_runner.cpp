@@ -248,6 +248,10 @@ static void run_423400(void)
     scn_423400("c6", 2, 0, t6, 7, 9);
     scn_423400("c7", 2, 0, t6, 7, 8);
     scn_423400("c8", 2, 0, t8, 5, 6);
+    CacheSlot duplicate[2] = {{7, 0, 8, 0xffffffffu}, {7, 0, 8, 2}};
+    scn_423400("first-hit", 2, 1, duplicate, 7, 8);
+    scn_423400("last-free", 4, 3, t1, 9, 1);
+    scn_423400("skip-busy", 4, 0, t1, 9, 1);
 }
 
 // ---- 0x424430 scenarios

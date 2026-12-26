@@ -250,6 +250,10 @@ class Pc:
         self.scn_423400("c6", 2, 0, t6, 7, 9)
         self.scn_423400("c7", 2, 0, t6, 7, 8)
         self.scn_423400("c8", 2, 0, t8, 5, 6)
+        duplicate = [(7, 0, 8, 0xffffffff), (7, 0, 8, 2)]
+        self.scn_423400("first-hit", 2, 1, duplicate, 7, 8)
+        self.scn_423400("last-free", 4, 3, t1, 9, 1)
+        self.scn_423400("skip-busy", 4, 0, t1, 9, 1)
 
     # ---- 0x424430
     def scn_424430(self, tag, count, stride, create_sem):
