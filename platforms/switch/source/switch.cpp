@@ -161,12 +161,14 @@ private:
 //                          remappable in Options > Controls > Configuration); 0 = the
 //                          earlier direct Switch mapping
 struct Options {
+    bool video_shortcuts{false};
     bool reflections{true},widescreen{true},pc_input{true};outrun::enhancements::Antialiasing aa{outrun::enhancements::Antialiasing::Fxaa};
     outrun::enhancements::WideAspect wide{};bool aspect_set{};   // aspect=21:9 / 32:9 (letterboxed); aspect= wins over widescreen=
     unsigned handheld_scale{100},docked_scale{100},gpu_handheld{outrun::switch_runtime::DefaultHandheldGpuMhz},gpu_docked{0},cpu{0};
 } g_options;
 const char* const OptionsDefault=
     "# OutRun 2006 NX options (edit and restart)\n"
+    "# Set video_shortcuts=1 for LS scale, RS antialiasing and ZL+RS FXAA preset\nvideo_shortcuts=0\n"
     "reflections=1\nwidescreen=1\nantialiasing=fxaa\nhandheld_scale=100\ndocked_scale=100\n"
     "# clocks in MHz; handheld defaults to 384, other 0 values use the system default\ngpu_handheld_mhz=384\ngpu_docked_mhz=0\ncpu_mhz=0\n";
 unsigned pick(unsigned v,std::initializer_list<unsigned> allowed){for(auto a:allowed)if(v==a)return v;return 0u;}
@@ -183,7 +185,8 @@ void load_options(){
         std::string l(line);while(!l.empty()&&(l.back()==10||l.back()==13||l.back()==32))l.pop_back();
         const auto eq=l.find('=');if(l.empty()||l[0]=='#'||eq==std::string::npos)continue;
         const std::string k=l.substr(0,eq);const unsigned v=unsigned(std::strtoul(l.c_str()+eq+1,nullptr,10));
-        if(k=="reflections")g_options.reflections=v!=0;
+        if(k=="video_shortcuts")g_options.video_shortcuts=v==1u;
+        else if(k=="reflections")g_options.reflections=v!=0;
         else if(k=="widescreen"){if(!g_options.aspect_set)g_options.widescreen=v!=0;}   // an aspect= key wins in any order
         else if(k=="aspect"){outrun::enhancements::VideoSettings a;if(outrun::enhancements::parse_aspect(l.substr(eq+1),a)){g_options.widescreen=a.widescreen;g_options.wide=a.wide;g_options.aspect_set=true;}}
         else if(k=="antialiasing")outrun::enhancements::parse_antialiasing(l.substr(eq+1),g_options.aa);
@@ -507,6 +510,8 @@ void platform_keys(rt::GameHost& s,outrun::switch_runtime::SwitchRenderer* rende
     if((held&HidNpadButton_Minus)&&(down&(HidNpadButton_StickL|HidNpadButton_StickR)))return;
 #endif
 
+    // Filter only the local graphics shortcuts, after diagnostic recovery.
+    if(!g_options.video_shortcuts)down&=~std::uint64_t(HidNpadButton_StickL|HidNpadButton_StickR);
     if((held&HidNpadButton_ZL)&&(down&HidNpadButton_StickR)&&!(held&HidNpadButton_Minus)){
         const auto current=outrun::switch_runtime::g_fxaa_quality_preset;
         const unsigned next=current==2u?0u:2u;
