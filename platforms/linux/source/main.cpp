@@ -406,15 +406,21 @@ int or2_linux_main(int argc,char** argv){
         if(held&rt::PadZR)sample.r2=255;if(held&rt::PadZL)sample.l2=255;
         if(held&&!sample.connected){sample.connected=true;sample.left_x=sample.left_y=sample.right_x=sample.right_y=128;}
 #ifdef __ANDROID__
-        // Map the same touch frame to the stick consumed by the driving code.
-        const auto directions = previous_touch & held & (rt::PadLeft | rt::PadRight);
-        if (directions == rt::PadLeft)
-            sample.left_x = 0;
-        else if (directions == rt::PadRight)
-            sample.left_x = 255;
-        else if (directions) {
-            sample.left_x = 128;
-            sample.buttons &= ~std::uint32_t(to_dualsense(directions));
+        // Driving reserves horizontal D-pad bits before map_input. Read touch directly.
+        const auto directions = previous_touch & (rt::PadLeft | rt::PadRight);
+        if (directions) {
+            if (!sample.connected) {
+                sample.connected = true;
+                sample.left_y = sample.right_x = sample.right_y = 128;
+            }
+            if (directions == rt::PadLeft)
+                sample.left_x = 0;
+            else if (directions == rt::PadRight)
+                sample.left_x = 255;
+            else {
+                sample.left_x = 128;
+                sample.buttons &= ~std::uint32_t(to_dualsense(directions));
+            }
         }
 #endif
         out=input_adapter.update(sample,diag.runtime?diag.runtime->mode_state.current:0u);
