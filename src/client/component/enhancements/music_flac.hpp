@@ -10,7 +10,9 @@
 
 namespace outrun::enhancements {
 // STREAMINFO and the byte range of the frames ([first, size)).
-struct FlacInfo { std::uint32_t rate{},channels{},bits{}; std::uint64_t samples{}; std::size_t first{},size{}; };
+struct FlacInfo { std::uint32_t rate{},channels{},bits{}; std::uint64_t samples{}; std::size_t first{},size{};
+    std::uint64_t loop_start{},loop_end{}; // source samples [start,end), zero end disables tagged looping
+};
 bool music_flac_parse(const std::vector<std::uint8_t>& file,FlacInfo& out);
 // The frame at byte offset `at` (or the next valid one), appended as interleaved stereo 16-bit;
 // returns the offset after it, `info.size` at the end of the file.

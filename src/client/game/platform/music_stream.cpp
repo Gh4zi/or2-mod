@@ -117,6 +117,9 @@ namespace outrun::platform
 		bool flac{};
 		enhancements::FlacInfo flac_info;
 		std::size_t flac_at{};
+		std::size_t loop_frame{}, loop_skip{};
+		std::uint64_t flac_sample{};
+		std::vector<std::int16_t> short_loop;
 #if defined(OR2_HAVE_VORBIS)
 		OggVorbis_File vf{};
 
@@ -157,7 +160,9 @@ namespace outrun::platform
 			wav = false;
 			wav_at = 0;
 			flac = false;
-			flac_at = 0;
+			flac_at = loop_frame = loop_skip = 0;
+			flac_sample = 0;
+			short_loop.clear();
 			open = false;
 			ended = false;
 			pending.clear();
@@ -295,7 +300,24 @@ namespace outrun::platform
 			auto& s = *impl_;
 			for (int attempt = 0; attempt < 2; ++attempt)
 			{
-				if (s.flac_at >= s.flac_info.size)
+				const auto& info = s.flac_info;
+				const bool tagged = s.loop && info.loop_end != 0;
+				std::size_t skip = 0;
+				if (tagged && s.flac_sample == info.loop_end && s.loop_frame)
+				{
+					// Avoid repeatedly decoding a full frame for very short loops.
+					if (!s.short_loop.empty())
+					{
+						s.pending.insert(s.pending.end(), s.short_loop.begin(), s.short_loop.end());
+						++stats.loops;
+						return true;
+					}
+					s.flac_at = s.loop_frame;
+					s.flac_sample = info.loop_start;
+					skip = s.loop_skip;
+					++stats.loops;
+				}
+				else if (s.flac_at >= info.size)
 				{
 					if (!s.loop)
 					{
@@ -303,13 +325,38 @@ namespace outrun::platform
 						++stats.ends;
 						return true;
 					}
-					s.flac_at = s.flac_info.first;
+					s.flac_at = info.first;
+					s.flac_sample = 0;
 					++stats.loops;
 				}
-				const std::size_t had = s.pending.size();
-				s.flac_at = enhancements::music_flac_decode(s.file, s.flac_info, s.flac_at, s.pending);
-				if (s.pending.size() > had)
-					return true;
+
+				const auto frame = s.flac_at;
+				const auto had = s.pending.size();
+				s.flac_at = enhancements::music_flac_decode(s.file, info, frame, s.pending);
+				if (s.pending.size() == had)
+					continue;
+				if (tagged)
+				{
+					// Remember the compressed frame containing the start. Both points
+					// can fall inside the same frame. Keep previously queued PCM intact.
+					const auto frames = (s.pending.size() - had) / 2;
+					if (!s.loop_frame && info.loop_start >= s.flac_sample && info.loop_start < s.flac_sample + frames)
+					{
+						s.loop_frame = frame;
+						s.loop_skip = std::size_t(info.loop_start - s.flac_sample);
+					}
+					if (skip)
+						s.pending.erase(s.pending.begin() + had, s.pending.begin() + had + skip * 2);
+					s.flac_sample += frames - skip;
+					if (s.flac_sample > info.loop_end)
+					{
+						s.pending.resize(s.pending.size() - std::size_t(s.flac_sample - info.loop_end) * 2);
+						s.flac_sample = info.loop_end;
+					}
+					if (frame == s.loop_frame && s.flac_sample == info.loop_end && !skip)
+						s.short_loop.assign(s.pending.begin() + had + s.loop_skip * 2, s.pending.end());
+				}
+				return true;
 			}
 			return fail(error, "music: no FLAC frame after a loop");
 		}

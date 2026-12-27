@@ -9,6 +9,7 @@
 #include "enhancements/tweaks.hpp"
 #include <algorithm>
 #include <cstring>
+#include <string_view>
 
 namespace outrun::enhancements
 {
@@ -191,7 +192,7 @@ namespace outrun::enhancements
 						if (lead < count)
 						{
 							zeros += std::uint32_t(lead);
-							cache <<= lead + 1;
+							cache = lead == 63 ? 0 : cache << (lead + 1);
 							count -= lead + 1;
 							return zeros;
 						}
@@ -447,6 +448,66 @@ namespace outrun::enhancements
 			next = b.offset();
 			return true;
 		}
+		// FLAC Vorbis comments use little-endian lengths inside a big-endian block.
+		void read_loop_tags(const std::vector<std::uint8_t>& file, std::size_t at, std::size_t end, FlacInfo& info)
+		{
+			auto field = [&](std::string_view& value)
+			{
+				if (end - at < 4)
+					return false;
+				const auto size = u32(file, at);
+				at += 4;
+				if (size > end - at)
+					return false;
+				value = std::string_view(reinterpret_cast<const char*>(file.data() + at), size);
+				at += size;
+				return true;
+			};
+
+			std::string_view tag;
+			if (!field(tag) || end - at < 4) // vendor
+				return;
+			const auto count = u32(file, at);
+			at += 4;
+			constexpr std::uint64_t missing = 1ull << 36; // STREAMINFO sample count is 36 bits
+			std::uint64_t start = missing, stop = missing, length = missing;
+			for (std::uint32_t i = 0; i < count; ++i)
+			{
+				if (!field(tag))
+					return;
+				const auto eq = tag.find('=');
+				if (eq != 9 && eq != 7 && eq != 10)
+					continue;
+				std::string key(tag.substr(0, eq));
+				for (auto& c : key)
+					if (c >= 'a' && c <= 'z')
+						c = char(c - 'a' + 'A');
+				auto* target = key == "LOOPSTART" ? &start : key == "LOOPEND" ? &stop :
+							   key == "LOOPLENGTH" ? &length : nullptr;
+				if (!target)
+					continue;
+				if (*target != missing || tag.size() == eq + 1)
+					return;
+				std::uint64_t value = 0;
+				for (char c : tag.substr(eq + 1))
+				{
+					if (c < '0' || c > '9')
+						return;
+					value = value * 10 + (c - '0');
+					if (value >= missing)
+						return;
+				}
+				*target = value;
+			}
+			if (length != missing)
+				stop = start + length;
+			if (start < stop && stop <= info.samples)
+			{
+				info.loop_start = start;
+				info.loop_end = stop;
+			}
+		}
+
 	}
 
 	bool music_flac_parse(const std::vector<std::uint8_t>& f, FlacInfo& info)
@@ -462,7 +523,7 @@ namespace outrun::enhancements
 				return false;
 			const std::uint32_t head = f[o], length = be(f, o + 1, 3);
 			const std::size_t body = o + 4;
-			if (body + length > f.size())
+			if (length > f.size() - body)
 				return false;
 			if ((head & 0x7fu) == 0u && length >= 34u)
 			{
@@ -473,6 +534,8 @@ namespace outrun::enhancements
 				info.samples = packed & 0xfffffffffull;
 				streaminfo = true;
 			}
+			else if ((head & 0x7fu) == 4u && streaminfo)
+				read_loop_tags(f, body, body + length, info);
 			o = body + length;
 			if (head & 0x80u)
 				break;
