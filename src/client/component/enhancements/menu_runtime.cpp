@@ -2,7 +2,7 @@
 #include "menu_profiles_generated.hpp"
 #include "platform/frontend_title_widgets.hpp"
 #include "settings_rows.hpp"
-#include "enhancements_menu.hpp"
+#include "enhancements/enhancements_menu.hpp"
 #include "tweaks.hpp"
 #include "ui_text.hpp"
 #include "camera_views.hpp"

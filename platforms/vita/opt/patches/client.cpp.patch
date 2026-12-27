@@ -92,10 +92,10 @@
  		return t;
 +	}
 +
-+	bool menu_music_play(void* user, unsigned, unsigned track, unsigned loop);
-+
 +	namespace
 +	{
++		bool menu_music_play(void* user, unsigned, unsigned track, unsigned loop);
++
 +		// Vita R18c: the last track the game asked for (401000), played again when the AUDIO / MUSIC rows
 +		// change (vita_audio_options.hpp); cleared by 401030 (the game stopped its music).
 +		struct VitaMusicRequest
