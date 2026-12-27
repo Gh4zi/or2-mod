@@ -9,6 +9,7 @@
 //                             older build's caches elsewhere are not used: built again)
 // Older installs keep working: the Steam game at the root (or a platform's older place) is used
 // when pc/ has none, and an older SaveGame/ is taken over once; nothing is ever overwritten.
+#include "system/instance.hpp"
 #include "platform/retail_asset_store.hpp"
 #include <filesystem>
 #include <initializer_list>
@@ -30,6 +31,11 @@ inline std::string game_data_folder(const std::string& folder,std::initializer_l
 // older one is kept).
 inline std::string save_folder(const std::string& folder){
     namespace fs=std::filesystem;std::error_code ec;
+    // A second copy for online tests keeps its own saves and accounts (system/instance.hpp).
+    if(const unsigned n=outrun::system::instance_number();n>=2){
+        const fs::path own=fs::path(folder)/("savegame_"+std::to_string(n));
+        fs::create_directories(own,ec);
+        return own.string();}
     const fs::path target=fs::path(folder)/"savegame",old=fs::path(folder)/"SaveGame";
     if(fs::is_directory(old,ec)){
         if(fs::exists(target,ec)&&fs::equivalent(old,target,ec)){

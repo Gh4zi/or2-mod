@@ -4336,6 +4336,12 @@
         for(std::size_t k=0;k<va.size()&&k<8u;++k)p32(V+std::uint32_t(k)*4u,va[k]);
         call(0x580265u,{M,0x400u,fmt,V});
         p8(M+0x3ffu,0);
+        // Development: OR2_DW_LOG=1 also prints Demonware's own log lines (silent in the retail game).
+        if(static const bool dw_log=std::getenv("OR2_DW_LOG")!=nullptr;dw_log){
+            std::string channel,text;
+            for(std::uint32_t k=0;k<0x96u&&u8(B+k);++k)channel.push_back(char(u8(B+k)));
+            for(std::uint32_t k=0;k<0x3ffu&&u8(M+k);++k)text.push_back(char(u8(M+k)));
+            std::fprintf(stderr,"[dw] %s: %s\n",channel.c_str(),text.c_str());}
         const std::uint32_t lg=logger_523f40();
         if(!u32(lg+4u))logger_root_523e80(lg,0x5ea740u);
         channel_log_525670(u32(lg+4u),u32(h),u32(h+4u),u32(h+8u),B+3u,M);

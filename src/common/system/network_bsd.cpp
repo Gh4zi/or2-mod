@@ -2,6 +2,7 @@
 // BSD sockets; interface discovery and the host test LAN where getifaddrs and
 // Unix sockets exist (Linux, macOS). The PS4 (OpenOrbis) asks NetCtl for its
 // address: its musl getifaddrs speaks Linux netlink, which the console lacks.
+#include "system/instance.hpp"
 #include "system/network_bsd.hpp"
 #if __has_include(<sys/socket.h>)
 #define OR2_NET_BSD 1
@@ -211,7 +212,7 @@ PcNetworkPlatform pc_network_bsd_platform(){
         const BOOL one=TRUE;
         (void)setsockopt(fd,SOL_SOCKET,SO_REUSEADDR,reinterpret_cast<const char*>(&one),sizeof one);
         if(broadcast)(void)setsockopt(fd,SOL_SOCKET,SO_BROADCAST,reinterpret_cast<const char*>(&one),sizeof one);
-        sockaddr_in a{};a.sin_family=AF_INET;a.sin_port=htons(port);a.sin_addr.s_addr=htonl(INADDR_ANY);
+        sockaddr_in a{};a.sin_family=AF_INET;a.sin_port=htons(port);a.sin_addr.s_addr=outrun::system::instance_address();
         if(bind(fd,reinterpret_cast<sockaddr*>(&a),sizeof a)!=0){closesocket(fd);return -1;}
         nonblocking(fd);
         return int(fd);};
@@ -228,6 +229,7 @@ PcNetworkPlatform pc_network_bsd_platform(){
         return n;};
     p.interfaces=[]{
         std::vector<PcNetworkInterface> out;
+        if(const auto own=outrun::system::instance_address()){out.push_back({own,own|htonl(0xffu),htonl(0xffffff00u)});return out;}
         INTERFACE_INFO list[16];DWORD bytes=0;
         const SOCKET s=socket(AF_INET,SOCK_DGRAM,IPPROTO_UDP);if(s==INVALID_SOCKET)return out;
         if(WSAIoctl(s,SIO_GET_INTERFACE_LIST,nullptr,0,list,sizeof list,&bytes,nullptr,nullptr)==0)
@@ -247,6 +249,9 @@ PcNetworkPlatform pc_network_bsd_platform(){
         return out;};
     p.open_tcp=[nonblocking]()->int{
         const SOCKET fd=socket(AF_INET,SOCK_STREAM,IPPROTO_TCP);if(fd==INVALID_SOCKET)return -1;
+        if(const auto own=outrun::system::instance_address()){   // the online services from the copy's own address
+            sockaddr_in a{};a.sin_family=AF_INET;a.sin_addr.s_addr=own;
+            if(bind(fd,reinterpret_cast<sockaddr*>(&a),sizeof a)!=0){closesocket(fd);return -1;}}
         nonblocking(fd);return int(fd);};
     p.connect=[](int fd,std::uint32_t address,std::uint16_t port)->int{
         sockaddr_in a{};a.sin_family=AF_INET;a.sin_port=port;a.sin_addr.s_addr=address;

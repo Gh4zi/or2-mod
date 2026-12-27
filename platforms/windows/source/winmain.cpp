@@ -5,6 +5,7 @@
 #include "sampler.hpp"
 #include "render/d3d9_relay.hpp"
 #include "system/log_file.hpp"   // the single log, LOG FILE
+#include "system/instance.hpp"
 #include <cstdlib>
 #include <windows.h>
 #include <shellapi.h>
@@ -42,7 +43,8 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR,int){
     // silently. The handle stays open until the process ends.
     const HANDLE instance=CreateMutexA(nullptr,FALSE,"OutRun2006: Coast to Coast");
     if(!instance)return 1;
-    if(GetLastError()==ERROR_ALREADY_EXISTS){CloseHandle(instance);return 2;}
+    // OR2_INSTANCE=2 and up: a second copy for online tests (system/instance.hpp).
+    if(GetLastError()==ERROR_ALREADY_EXISTS&&outrun::system::instance_number()<2){CloseHandle(instance);return 2;}
     SetUnhandledExceptionFilter(crash_report);
     // 1 ms system timer for every sleep (audio pump, frame waits), honoured on Windows 11 also
     // while the window is hidden or covered (else its timer requests are ignored then).

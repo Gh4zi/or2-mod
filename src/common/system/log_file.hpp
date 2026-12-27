@@ -4,6 +4,7 @@
 // the environment has OR2_LOG_FILE=1 (test runs). It takes stdout and stderr (the console lines,
 // the end-of-run report, the faults the game survives as "[error]" lines). Off, the game writes no
 // log at all; crash.txt (written on a crash only) stays separate.
+#include "system/instance.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -36,7 +37,9 @@ inline bool log_file_requested(const std::string& folder){
 inline bool log_file_open(const std::string& folder){
     log_file_on()=false;
     if(!log_file_requested(folder))return false;
-    const std::string path=folder+"/"+LogFileName;
+    // A second copy for online tests (system/instance.hpp) logs to outrun2006_<n>.log.
+    const unsigned copy=outrun::system::instance_number();
+    const std::string path=folder+"/"+(copy>=2?"outrun2006_"+std::to_string(copy)+".log":std::string(LogFileName));
     if(std::FILE* f=std::fopen(path.c_str(),"w"))std::fclose(f);else return false;
     // Buffered (256 KiB each), written out by log_file_tick about once a second and at exit:
     // unbuffered, the PS5's libc wrote a system call per character into a growing file, and the
