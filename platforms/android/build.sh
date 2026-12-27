@@ -27,19 +27,38 @@ build_codec() {
     curl -fsSL --retry 3 "$url" -o "$archive"
     echo "$digest  $archive" | sha256sum -c -
     tar -xzf "$archive" -C "$out"
-    cmake -S "$out/$name" -B "$out/$name-build" \
-        -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
-        -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-28 \
-        -DCMAKE_BUILD_TYPE=Release -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
-        -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIBDIR=lib \
-        -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF "${@:4}"
-    cmake --build "$out/$name-build" --target install -j"${OR2_BUILD_JOBS:-4}"
 }
 build_codec libogg-1.3.5 https://downloads.xiph.org/releases/ogg/libogg-1.3.5.tar.gz \
     0eb4b4b9420a0f51db142ba3f9c64b333f826532dc0f48c6410ae51f4799b664
 build_codec libvorbis-1.3.7 https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.gz \
-    0e982409a9c3fc82ee06e08205b1355e5c6aa4c36bca58146ef399621b0ce5ab \
-    -DOGG_INCLUDE_DIR="$prefix/include" -DOGG_LIBRARY="$prefix/lib/libogg.a"
+    0e982409a9c3fc82ee06e08205b1355e5c6aa4c36bca58146ef399621b0ce5ab
+(
+    mkdir -p "$prefix/include/ogg" "$prefix/lib" "$prefix/objects"
+    cd "$prefix/objects"
+    ogg="$out/libogg-1.3.5"
+    vorbis="$out/libvorbis-1.3.7"
+    cp "$ogg/include/ogg/"*.h "$prefix/include/ogg/"
+    cp -R "$vorbis/include/vorbis" "$prefix/include/"
+    cat > "$prefix/include/ogg/config_types.h" <<'EOF'
+#pragma once
+#include <stdint.h>
+typedef int16_t ogg_int16_t;
+typedef uint16_t ogg_uint16_t;
+typedef int32_t ogg_int32_t;
+typedef uint32_t ogg_uint32_t;
+typedef int64_t ogg_int64_t;
+typedef uint64_t ogg_uint64_t;
+EOF
+    compile=("$tools/aarch64-linux-android28-clang" -O3 -fPIC -I"$prefix/include" -I"$vorbis/lib" -c)
+    "${compile[@]}" "$ogg/src/"{bitwise,framing}.c
+    "$tools/llvm-ar" rcs ../lib/libogg.a bitwise.o framing.o
+    sources=(mdct smallft block envelope window lsp lpc analysis synthesis psy info floor1 floor0 res0 mapping0 registry codebook sharedbook lookup bitrate)
+    for unit in "${sources[@]}" vorbisfile; do
+        "${compile[@]}" "$vorbis/lib/$unit.c"
+    done
+    "$tools/llvm-ar" rcs ../lib/libvorbis.a "${sources[@]/%/.o}"
+    "$tools/llvm-ar" rcs ../lib/libvorbisfile.a vorbisfile.o
+)
 premake5 --port=android gmake2
 make -C build/android config=release -j"${OR2_BUILD_JOBS:-4}" \
     CXX="${OR2_CXX_LAUNCHER:+$OR2_CXX_LAUNCHER }$tools/aarch64-linux-android28-clang++" CC="$tools/aarch64-linux-android28-clang" AR="$tools/llvm-ar"
