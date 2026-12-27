@@ -2209,7 +2209,9 @@ struct Q {
                     pf(car+0x44u,f32(car+0x44u)+f32(0x628128u));
                     p32(car+0xbcu,0u);pf(car+0x74u,0.0f);
                     call(0x46c490u,{0xau,0x3f0ccccdu});
-                    pf(car+0x84u,driving::x87_float(callf(0x4fb280u,{u32(e-0x10u),0u,car+0xb0u,1u})));
+                    // The generic call uses ECX=0 and misses the native x87 return.
+                    // Keep the road direction and roll together when the meteor lands.
+                    pf(car+0x84u,driving::x87_float(direction_4fb280(u32(e-0x10u),0u,car+0xb0u,1u)));
 #if defined(__ANDROID__) || (defined(OR2_PS5) && !defined(OR2_PS4))
                     // Capture the landing once, before the grounded model is drawn.
                     char entry[192];
