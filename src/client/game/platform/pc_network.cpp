@@ -1098,7 +1098,12 @@ bool native_network_tick_454670(NativeRuntimeContext& c){
                 state().stats.sent,state().stats.received,session,session?m.u8(session+5):0u,session?m.u8(session+7):0u,session?m.u8(session+8):0u,m.u32(0x830bf0u),m.u8(0x830c00u),
                 m.u32(0x7d68a4u),m.u32(0x7d68a8u),m.u32(0x659944u),m.u32(0x8369c0u),m.u32(0x780258u));
             std::fprintf(stderr,"[net]   mode %u requested %u pending %u event4 %02X work4 %08X %08X\n",c.mode_state.current,c.mode_state.requested,c.mode_state.transition_pending,
-                c.event_state.slots[4].flags,m.u32(0x780440u),m.u32(0x780444u));}
+                c.event_state.slots[4].flags,m.u32(0x780440u),m.u32(0x780444u));
+            // The race end waits for both to be idle (494040): the board request 98A708 (+14 = 9,
+            // +18 / +24 / +28 / +2C = 0) and the stats query 98AAA0 (+4 != 1, +20 / +24 / +28 = 0).
+            try{std::fprintf(stderr,"[net]   request 98A708: event %u step %u tasks %08X %08X %08X %08X | query 98AAA0: event %u step %u tasks %08X %08X %08X\n",
+                m.u32(0x98a70cu),m.u32(0x98a71cu),m.u32(0x98a720u),m.u32(0x98a72cu),m.u32(0x98a730u),m.u32(0x98a734u),
+                m.u32(0x98aaa4u),m.u32(0x98aad4u),m.u32(0x98aac0u),m.u32(0x98aac4u),m.u32(0x98aac8u));}catch(...){}}
         return true;}
     catch(const PcRaceUnmapped& u){OR2_PORT_FAULT();char t[96];std::snprintf(t,sizeof t,"454670: unmapped PC address %08X",u.address);state().stats.last_error=t;}
     catch(const std::exception& e){OR2_PORT_FAULT();state().stats.last_error=std::string("454670: ")+e.what();}
