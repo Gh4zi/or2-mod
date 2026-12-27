@@ -13,6 +13,8 @@
 #include "platform/race_end_runtime.hpp"
 #include "platform/race_manager_runtime.hpp"
 #include "platform/race_area_runtime.hpp"
+#include "platform/race_ghosts_runtime.hpp"
+#include "platform/race_ghosts.hpp"
 #include "driving/pc_x87.hpp"
 #include "driving/service_hole.hpp"
 #include "platform/frontend_profiles.hpp"
@@ -555,6 +557,18 @@ std::uint32_t network_external(NativeRuntimeContext& c,State& s,const PcRaceCall
         case 0x4164d0u:
             if(auto* o=c.event_function36.license_owners)return o->save_common();
             driving::service_hole("network_external","4164D0 without license owners (common.dat not saved)");return 1u;
+        // 465F30: the Time Attack ghost work record [7F9228] (the online upload's "ghost" file, 4375D0).
+        // It lives in the ghost module's memory: a copy of the record goes to the network heap.
+        case 0x465f30u:{
+            auto& g=native_race_ghosts(c);
+            PcRaceMemory gm;g.map(gm);
+            const std::uint32_t record=gm.u32(0x7f9228u);
+            const std::uint32_t copy=s.heap->alloc(PcGhostRecordBytes);
+            if(!copy)throw std::runtime_error("465F30: no network heap for the ghost record");
+            auto* out=m.at(copy,PcGhostRecordBytes,true);
+            if(record)for(std::uint32_t k=0;k<PcGhostRecordBytes;++k)out[k]=gm.u8(record+k);
+            else std::memset(out,0,PcGhostRecordBytes);   // no ghost recorded: an empty blob (size 0 at +100)
+            return copy;}
         case 0x465eb0u:{                                     // text table entry, copied to the pool
             const auto* table=c.event_function36.frontend_text;
             const auto* t=table?table->get(k.args[0]):nullptr;
