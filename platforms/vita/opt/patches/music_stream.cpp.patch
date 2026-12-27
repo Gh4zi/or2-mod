@@ -36,7 +36,7 @@
  		// Port: music_wav, a FLAC file (enhancements/music_flac.hpp).
  		bool flac{};
  		enhancements::FlacInfo flac_info;
-@@ -151,9 +155,10 @@
+@@ -154,9 +158,10 @@
  		void close()
  		{
  #if defined(OR2_HAVE_VORBIS)
@@ -48,7 +48,7 @@
  			wav = false;
  			wav_at = 0;
  			flac = false;
-@@ -166,13 +171,19 @@
+@@ -171,13 +176,19 @@
  			file.clear();
  			read_at = 0;
  		}
@@ -70,7 +70,7 @@
  	}
  
  	bool MusicStream::decoder_available()
-@@ -187,7 +198,23 @@
+@@ -192,7 +203,23 @@
  	bool MusicStream::open(std::vector<std::uint8_t> file, bool loop, std::string& error)
  	{
  		auto& s = *impl_;
@@ -94,7 +94,7 @@
  		if (enhancements::music_wav_parse(file, s.wav_info))
  		{ // Port: music_wav
  			s.file = std::move(file);
-@@ -249,7 +276,8 @@
+@@ -254,7 +281,8 @@
  
  	bool MusicStream::prime(std::string& error)
  	{
@@ -104,7 +104,7 @@
  	}
  
  	void MusicStream::swap(MusicStream& other) noexcept
-@@ -260,6 +288,7 @@
+@@ -265,6 +293,7 @@
  
  	void MusicStream::stop()
  	{
@@ -112,7 +112,7 @@
  		if (impl_->open)
  			++stats.stops;
  		impl_->close();
-@@ -267,32 +296,73 @@
+@@ -272,32 +301,73 @@
  
  	bool MusicStream::playing() const
  	{
@@ -121,11 +121,10 @@
  	}
  
 -	bool MusicStream::refill(std::string& error)
--	{
++	std::shared_ptr<void> MusicStream::lease() const
+ 	{
 -		OR2_PERF_ZONE("music stream decode");
 -		if (impl_->wav)
-+	std::shared_ptr<void> MusicStream::lease() const
-+	{
 +		std::lock_guard<std::mutex> lock(impl_->m);
 +		return impl_->open && !impl_->ended ? std::shared_ptr<void>(impl_) : nullptr;
 +	}
@@ -194,8 +193,23 @@
 +			auto& s = *this;
  			for (int attempt = 0; attempt < 2; ++attempt)
  			{
- 				if (s.flac_at >= s.flac_info.size)
-@@ -300,11 +370,11 @@
+ 				const auto& info = s.flac_info;
+@@ -309,25 +379,25 @@
+ 					if (!s.short_loop.empty())
+ 					{
+ 						s.pending.insert(s.pending.end(), s.short_loop.begin(), s.short_loop.end());
+-						++stats.loops;
++						++loops_ahead;
+ 						return true;
+ 					}
+ 					s.flac_at = s.loop_frame;
+ 					s.flac_sample = info.loop_start;
+ 					skip = s.loop_skip;
+-					++stats.loops;
++					++loops_ahead;
+ 				}
+ 				else if (s.flac_at >= info.size)
+ 				{
  					if (!s.loop)
  					{
  						s.ended = true;
@@ -203,13 +217,14 @@
 +						++ends_ahead;
  						return true;
  					}
- 					s.flac_at = s.flac_info.first;
+ 					s.flac_at = info.first;
+ 					s.flac_sample = 0;
 -					++stats.loops;
 +					++loops_ahead;
  				}
- 				const std::size_t had = s.pending.size();
- 				s.flac_at = enhancements::music_flac_decode(s.file, s.flac_info, s.flac_at, s.pending);
-@@ -314,7 +384,7 @@
+ 
+ 				const auto frame = s.flac_at;
+@@ -361,7 +431,7 @@
  			return fail(error, "music: no FLAC frame after a loop");
  		}
  #if defined(OR2_HAVE_VORBIS)
@@ -218,7 +233,7 @@
  		char raw[8192];
  		int section = 0;
  		for (int attempt = 0; attempt < 4; ++attempt)
-@@ -339,12 +409,12 @@
+@@ -386,12 +456,12 @@
  				if (!s.loop)
  				{
  					s.ended = true;
@@ -233,7 +248,7 @@
  				continue;
  			}
  			if (got == OV_HOLE)
-@@ -359,8 +429,25 @@
+@@ -406,8 +476,25 @@
  
  	bool MusicStream::mix_add(double* acc, std::size_t frames, double gain, std::string& error)
  	{
@@ -260,7 +275,7 @@
  		if (!s.open || s.ended)
  			return true;
  		const double step = double(s.rate) / 48000.0;
-@@ -369,17 +456,17 @@
+@@ -416,17 +503,17 @@
  			const std::size_t index = std::size_t(s.position);
  			// frames index and index+1 (relative to base) must be decoded
  			while (!s.ended && (index + 2u - s.base) * 2u > s.pending.size())
