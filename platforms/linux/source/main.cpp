@@ -394,13 +394,30 @@ int or2_linux_main(int argc,char** argv){
         diag.widescreen=outrun::linux_runtime::g_widescreen;
         if((down&rt::PadMinus)!=0u)g_overlay.on=!g_overlay.on;
 };
-    diag.map_input=[&diag,&pad,&input_adapter,&lifecycle](std::uint64_t held,std::uint64_t,const rt::PadSnapshot&,outrun::platform::NativeInputState& out){
-        pad.sample.buttons=std::uint32_t((pad.sample.buttons&~dualsense_mapped())|to_dualsense(held));
+    diag.map_input=[&](std::uint64_t held,std::uint64_t,const rt::PadSnapshot&,outrun::platform::NativeInputState& out){
+#ifdef __ANDROID__
+        auto sample = pad.sample;
+#else
+        auto& sample = pad.sample;
+#endif
+        sample.buttons=std::uint32_t((sample.buttons&~dualsense_mapped())|to_dualsense(held));
         // The keyboard's pedal keys (game_host keyboard_pad: ZL / ZR) as full triggers; its keys
         // count as a connected pad (sticks centred) when no gamepad is there.
-        if(held&rt::PadZR)pad.sample.r2=255;if(held&rt::PadZL)pad.sample.l2=255;
-        if(held&&!pad.sample.connected){pad.sample.connected=true;pad.sample.left_x=pad.sample.left_y=pad.sample.right_x=pad.sample.right_y=128;}
-        out=input_adapter.update(pad.sample,diag.runtime?diag.runtime->mode_state.current:0u);
+        if(held&rt::PadZR)sample.r2=255;if(held&rt::PadZL)sample.l2=255;
+        if(held&&!sample.connected){sample.connected=true;sample.left_x=sample.left_y=sample.right_x=sample.right_y=128;}
+#ifdef __ANDROID__
+        // Map the same touch frame to the stick consumed by the driving code.
+        const auto directions = previous_touch & held & (rt::PadLeft | rt::PadRight);
+        if (directions == rt::PadLeft)
+            sample.left_x = 0;
+        else if (directions == rt::PadRight)
+            sample.left_x = 255;
+        else if (directions) {
+            sample.left_x = 128;
+            sample.buttons &= ~std::uint32_t(to_dualsense(directions));
+        }
+#endif
+        out=input_adapter.update(sample,diag.runtime?diag.runtime->mode_state.current:0u);
         // The title's quit message, yes: [8A8CAC] ends the PC main loop (417E10 -> 417E1C).
         out.exit_requested|=diag.render_failed||!application_running()||(diag.runtime&&outrun::platform::native_runtime_quit_requested(*diag.runtime));
         if(out.exit_requested)lifecycle.stop();};
