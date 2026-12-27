@@ -47,6 +47,9 @@ return function(port, out)
         if port == "windows" then
             files { src .. "/OutRun2006.rc" }
             links { "xinput", "winhttp" }
+            -- The translated online code (pc_network network_native) nests with a large frame per
+            -- call: creating an account overflowed the default 1 MB main-thread stack (c00000fd).
+            linkoptions { "/STACK:33554432" }
         else
             links { "windowsapp", "shell32" }
         end
