@@ -19,6 +19,27 @@ if [[ ! -s "$jni/libSDL2.so" ]]; then
     echo "ndk-build did not install $jni/libSDL2.so" >&2
     exit 1
 fi
+# Cross-compile static codecs so the APK never depends on host libraries.
+prefix="$out/codecs"
+build_codec() {
+    local name="$1" url="$2" digest="$3"
+    local archive="$out/$name.tar.gz"
+    curl -fsSL --retry 3 "$url" -o "$archive"
+    echo "$digest  $archive" | sha256sum -c -
+    tar -xzf "$archive" -C "$out"
+    cmake -S "$out/$name" -B "$out/$name-build" \
+        -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
+        -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-28 \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+        -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIBDIR=lib \
+        -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF "${@:4}"
+    cmake --build "$out/$name-build" --target install -j"${OR2_BUILD_JOBS:-4}"
+}
+build_codec libogg-1.3.5 https://downloads.xiph.org/releases/ogg/libogg-1.3.5.tar.gz \
+    0eb4b4b9420a0f51db142ba3f9c64b333f826532dc0f48c6410ae51f4799b664
+build_codec libvorbis-1.3.7 https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.gz \
+    0e982409a9c3fc82ee06e08205b1355e5c6aa4c36bca58146ef399621b0ce5ab \
+    -DOGG_INCLUDE_DIR="$prefix/include" -DOGG_LIBRARY="$prefix/lib/libogg.a"
 premake5 --port=android gmake2
 make -C build/android config=release -j"${OR2_BUILD_JOBS:-4}" \
     CXX="${OR2_CXX_LAUNCHER:+$OR2_CXX_LAUNCHER }$tools/aarch64-linux-android28-clang++" CC="$tools/aarch64-linux-android28-clang" AR="$tools/llvm-ar"

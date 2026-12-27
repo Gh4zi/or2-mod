@@ -361,6 +361,10 @@ int or2_linux_main(int argc,char** argv){
             p.connected=true;
             previous_touch=touch & 0xffffu;
             p.held |= previous_touch;
+            const bool left = (previous_touch & rt::PadLeft) != 0;
+            const bool right = (previous_touch & rt::PadRight) != 0;
+            if (left || right)
+                p.left.x = left == right ? 0 : (left ? -32768 : 32767);
         }
         p.down=p.held & ~previous;
         p.up=previous & ~p.held;

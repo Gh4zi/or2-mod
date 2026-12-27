@@ -85,7 +85,10 @@ return function(port, out)
         pic "On"
         files { "platforms/android/entry.cpp" }
         removefiles { src .. "/entry.cpp", src .. "/pack_http.cpp" }
-        includedirs { "work/android/SDL/include" }
+        defines { "OR2_HAVE_VORBIS=1" }
+        includedirs { "work/android/SDL/include", "work/android/codecs/include" }
+        libdirs { "work/android/codecs/lib" }
+        links { "vorbisfile", "vorbis", "ogg", "m" }
         libdirs { "work/android/jni/arm64-v8a" }
         links { "SDL2", "android", "log" }
         linkoptions { "-Wl,--no-undefined", "-Wl,-z,max-page-size=16384" }

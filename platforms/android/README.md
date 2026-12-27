@@ -1,6 +1,6 @@
 # OR2-Mod for Android
 
-Experimental ARM64 target for Android 9 or newer with Vulkan 1.1. The client uses SDL2 and the shared Vulkan renderer. Use a physical controller or the on-screen controls. The current build omits the desktop FFmpeg and Vorbis libraries, so movie playback and streamed music remain unverified.
+Experimental ARM64 target for Android 9 or newer with Vulkan 1.1. The client uses SDL2 and the shared Vulkan renderer. Use a physical controller or the on-screen controls. The build uses CMake to compile static Ogg Vorbis libraries for streamed music. FFmpeg remains disabled.
 
 ## Build
 
