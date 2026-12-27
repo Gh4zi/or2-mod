@@ -2,6 +2,10 @@
 #include "enhancements/hud_widescreen.hpp"
 #include "driving/pc_x87.hpp"
 #include <cstdio>
+#ifdef __ANDROID__
+#include <SDL_system.h>
+#include <SDL_log.h>
+#endif
 #include <cstdlib>
 #include <cstring>
 #include <string>
@@ -2204,6 +2208,21 @@ struct Q {
                     p32(car+0xbcu,0u);pf(car+0x74u,0.0f);
                     call(0x46c490u,{0xau,0x3f0ccccdu});
                     pf(car+0x84u,driving::x87_float(callf(0x4fb280u,{u32(e-0x10u),0u,car+0xb0u,1u})));
+#ifdef __ANDROID__
+                    // Capture the landing once, before the grounded model is drawn.
+                    char entry[192];
+                    std::snprintf(entry,sizeof(entry),"[meteor-land] seg=%u roll=%.2f deg dir=(%.4f,%.4f,%.4f)",
+                        unsigned(u32(e-0x10u)),double(f32(car+0x84u))*57.29577951308232,
+                        double(f32(car+0xb0u)),double(f32(car+0xb4u)),double(f32(car+0xb8u)));
+                    SDL_Log("%s",entry);
+                    if(const char* dir=SDL_AndroidGetExternalStoragePath();dir && *dir){
+                        const auto path=std::string(dir)+"/meteor.log";
+                        if(auto* file=std::fopen(path.c_str(),"a")){
+                            std::fprintf(file,"%s\n",entry);
+                            std::fclose(file);
+                        }
+                    }
+#endif
                     voice3(0x5e5aecu);
                 }
             }
