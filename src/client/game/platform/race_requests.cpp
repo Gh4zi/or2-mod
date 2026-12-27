@@ -2191,11 +2191,11 @@ struct Q {
             const std::uint32_t st=u32(e+0xcu);
             const bool placed=(m.u8(0x79fb48u+std::uint32_t(s))&3u)==2u;
             if(st==1u&&!placed){p32(e,0xfffffffeu);continue;}
-            if(u32(e-4u)!=9u)continue;
+            if(!placed||u32(e-4u)!=9u)continue;
             const std::uint32_t car=u32(0x799b38u+std::uint32_t(s)*0x3cu);
-            if(u32(car+0x5cu)!=0x3du)continue;
+            if(!car||u32(car+0x5cu)!=0x3du)continue;
             if(st==0u){
-                if(placed){p32(car+0xc0u,1u);p32(e+0xcu,1u);voice3(0x5e5af8u);}
+                p32(car+0xc0u,1u);p32(e+0xcu,1u);voice3(0x5e5af8u);
             }else if(u32(car+0xc0u)&&u32(car+0xbcu)&&f32(car+0x44u)>f32(car+0xa8u)){
                 float v[3]{f32(car+0xb0u),f32(car+0xb4u),f32(car+0xb8u)};vadd_40ef10(car+0x40u,v);
                 if(f32(car+0xa8u)>=f32(car+0x44u)){
