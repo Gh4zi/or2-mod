@@ -169,3 +169,22 @@ original PC bytes in Unicorn (21 scenarios, 89 output lines, 0 mismatches via
 | `0x00535E50` | `FUN_535e50` | — | `bdIPDiscoveryPacket::FUN_535e50` and constructor in `tools/matching/data/symbols_dw.csv` | 12-byte Steam range. Sets type 30 and version 1 without writing the value. | Both linked copies identical in VC71 build `359f2912`. | byte matched |
 | `0x00565B80` | `FUN_565b80` | — | `bdStopwatch_565af0::FUN_565b80` and constructor in `tools/matching/data/symbols_dw.csv` | 16-byte Steam range. Clears four consecutive words. | Both linked copies identical in VC71 build `359f2912`. | byte matched |
 | `0x00566230` | `FUN_566230` | — | `bdSequenceNumber::FUN_566230` and constructor in `tools/matching/data/symbols_dw.csv` | 11-byte Steam range. Stores the supplied word. | Both linked copies identical in VC71 build `359f2912`. | byte matched |
+
+## Course streaming and multiplayer
+
+The [Online Arcade reader](https://github.com/CaiusCodes/Outrun-Online-Arcade-XBLA-PC-Recomp/blob/7b9cbc52bcf70e35f4ca743dc9cf7acef0188412/src/file_reader_fixes.cpp)
+distinguishes open, submit and completion. On PC, trace the slot through
+`44FD80`, `44F880` and `44FC60`. The recomp's Windows file-cache prefetch
+and XSession discovery are host additions. Neither belongs in the PC matching DLL.
+The PC host writes 40 bytes of course setup. The Xbox QoS record has the same
+length, but its fields have not been shown to match.
+
+| PC VA | PC routine | Lindbergh symbol | C++ location | Evidence | Differences | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `0x0043D4C0` | `FUN_43d4c0` | — | `tools/matching/data/src/game/accessors.cpp` | Reads the course offset indexed from 0x780208. | Identical at `ef5b444c`. | byte matched |
+| `0x0043DBA0` | `FUN_43dba0` | — | `tools/matching/data/src/m4/course_load.cpp` | Slot 0 requests mode 7, slot 1 mode 2 and slots 2 and 3 mode 8. Poll before resolving the seven section offsets. | See strict range diagnostics. | candidate |
+| `0x00515EC0` | `FUN_515ec0` | — | `tools/matching/data/src/game/accessors.cpp` | Writes the 20-byte online counters only for the online session. | Identical at `ef5b444c`. | byte matched |
+| `0x00515EE0` | `FUN_515ee0` | — | `tools/matching/data/src/game/accessors.cpp` | Writes 40 bytes from 0x65A7A4 to the session writer. | Identical at `ef5b444c`. | byte matched |
+| `0x00456E40` | `FUN_456e40` | — | `tools/matching/data/src/m2/b85.cpp` | Encodes four history samples and the final position and heading. | See strict range diagnostics. | candidate |
+| `0x00457010` | `FUN_457010` | — | `tools/matching/data/src/m2/m4b.cpp` | Decodes the 50-byte history and reconstructs earlier positions. | See strict range diagnostics. | candidate |
+| `0x00457600` | `FUN_457600` | — | `tools/matching/data/src/m2/b85.cpp` | The upper clock word comes from 0x7F193A. Finish time and rank use separate flags. | See strict range diagnostics. | candidate |
