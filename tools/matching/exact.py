@@ -46,6 +46,7 @@ def compare(ref, image, symbols, stubs, funcs, names, diagnostics=None):
         status = 'unknown'
         detail = 'missing symbol' if not addresses else 'multiple locations'
         comparisons = {}
+        all_matched = True
         for addr in sorted(addresses):
             status = 'unknown'
             limit = boundaries[bisect.bisect_right(boundaries, addr)]
@@ -55,14 +56,19 @@ def compare(ref, image, symbols, stubs, funcs, names, diagnostics=None):
                 detail = f'only {limit - addr} bytes to next boundary'
             else:
                 built, original = image.read(addr, size), ref.read(va, size)
+                if len(built) != size or len(original) != size:
+                    raise ValueError('Incomplete range read')
                 status = 'matched' if built == original else 'different'
                 detail = 'identical'
                 if diagnostics is not None and va in diagnostics and built != original:
                     offsets = [i for i in range(size) if built[i] != original[i]]
                     detail = f'{len(offsets)} differing bytes, first +0x{offsets[0]:X}'
+            all_matched &= status == 'matched'
             comparisons[addr] = detail
         if len(addresses) > 1:
-            status, detail = 'unknown', 'multiple locations'
+            # Count one Steam range only if every linked copy passes independently.
+            status = 'matched' if all_matched else 'unknown'
+            detail = 'multiple locations'
         if diagnostics is not None and va in diagnostics:
             if len(addresses) > 1:
                 detail += ' — ' + ', '.join(
@@ -156,7 +162,7 @@ def publish(records, out, commit, diagnostics=None):
              'The comparison DLL requests Steam function order and binds verified external data to Steam addresses. '
              'It is for measurement only. No reference code is linked into it.', '',
              'Each match covers every byte in the recorded range. Address differences count. '
-             'Unknown includes missing, ambiguous and short ranges. Historical library matches are excluded.', '',
+             'Multiple locations count once only when every copy matches the full range. Historical library matches are excluded.', '',
              '[Function inventory](functions.csv)', '',
              '| Region | Exact | Different | Unknown | Exact bytes / total |', '|---|---:|---:|---:|---:|']
     for region, group in sorted(groups.items()):
@@ -178,7 +184,7 @@ def publish(records, out, commit, diagnostics=None):
     lines += ['', *saved_progress(out.parent / 'PROGRESS.md')]
     if diagnostics:
         lines.extend(['', '## Documented PC routines', '',
-                      'Offsets are relative to each entry point. Short or ambiguous ranges stay unknown.',
+                      'Offsets are relative to each entry point. Short, shared or conflicting ranges stay unknown.',
                       '', '| PC address | Bytes | Strict status | Comparison |', '|---|---:|---|---|'])
         for va, result in diagnostics.items():
             size, state, detail = result or ('—', 'unknown', 'absent from inventory')
