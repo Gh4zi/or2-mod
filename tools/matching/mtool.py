@@ -276,6 +276,25 @@ def run(cmd, env, cwd=None):
 # External storage verified in the 32-bit Steam image. Numbers in comments
 # identify instructions using these globals. Bind data references only in
 # the comparison link, leaving generated storage intact in other builds.
+# Multiple translation units use typed aliases for the same external storage.
+# Only bind data symbols at reviewed PC addresses in the comparison DLL.
+COURSE_AND_SESSION_DATA = {
+    # Course streaming and section roots (43D4A0, 43D4C0, 43DBA0).
+    0x780100, 0x780110, 0x780120, 0x780130, 0x780140, 0x780150, 0x780154,
+    0x780160, 0x780170, 0x780180, 0x780190, 0x780194, 0x7801E8, 0x7801F8,
+    0x780208, 0x78020C, 0x780210, 0x780214, 0x780218, 0x780228, 0x780238,
+    # Course selection, branch and loading state (44C080..44FE70).
+    0x7D2D8C, 0x7D2DE0, 0x7D2DF4, 0x7D2E64, 0x7D2E68, 0x7D2E70, 0x7D2E74,
+    0x7D2E90, 0x7D306C, 0x7D3070, 0x7D30A8, 0x7D30AC, 0x7D30BC, 0x7D3184,
+    0x7D3188, 0x7D31D0, 0x7D31D4, 0x7D31E4, 0x7D33BC, 0x7D33C0, 0x7D33C4,
+    0x7D34A8, 0x7D34C0, 0x7D34C4, 0x7D34D0, 0x7D3884, 0x7D38EC, 0x7D394C,
+    0x7D39F0, 0x6A54E0, 0x79FCCE,
+    # Session setup (515EC0, 515EE0) and race state (456CE0..457A40).
+    0x65A7A4, 0x77FF90, 0x7D68AC, 0x98A650, 0x7F1938, 0x7DE418, 0x7DE425,
+    0x7DE427, 0x7DE438, 0x7DE43C, 0x7DE454, 0x7DE458, 0x7DE478, 0x7DE47C,
+    0x7DE77C, 0x7DE784,
+}
+
 STEAM_DATA = {
     # Shutdown registry, shared by the accessor and cleanup (438c60, 438cf0).
     'g_85deb0_r', 'g_85deb0',
@@ -308,8 +327,12 @@ STREAM_IAT = {
 def steam_data_address(name):
     if name in STREAM_IAT:
         return STREAM_IAT[name]
-    if re.match(r'^\?\w+@@3', name) and plain_name(name) in STEAM_DATA:
-        return sym_to_va(name, {})
+    if re.match(r'^\?\w+@@3', name):
+        symbol = plain_name(name)
+        if symbol.startswith('g_') and AUTO_NAME.fullmatch(symbol):
+            address = sym_to_va(name, {})
+            if symbol in STEAM_DATA or address in COURSE_AND_SESSION_DATA:
+                return address
     return None
 
 
