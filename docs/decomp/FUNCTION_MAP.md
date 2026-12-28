@@ -165,7 +165,7 @@ original PC bytes in Unicorn (21 scenarios, 89 output lines, 0 mismatches via
 
 | PC VA | PC routine | Lindbergh symbol | C++ location | Evidence | Differences | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `0x00535BA0` | `FUN_535ba0` | — | `tools/matching/data/src/demonware/message_init.cpp` | 21-byte Steam range. Sets type 20, version 1 and the supplied value. | Unknown in VC71 build `9e023555`. | candidate |
-| `0x00535E50` | `FUN_535e50` | — | `tools/matching/data/src/demonware/message_init.cpp` | 12-byte Steam range. Sets type 30 and version 1 without writing the value. | Unknown in VC71 build `9e023555`. | candidate |
-| `0x00565B80` | `FUN_565b80` | — | `tools/matching/data/src/demonware/message_init.cpp` | 16-byte Steam range. Clears four consecutive words. | Unknown in VC71 build `9e023555`. | candidate |
-| `0x00566230` | `FUN_566230` | — | `tools/matching/data/src/demonware/message_init.cpp` | 11-byte Steam range. Stores the supplied word. | Unknown in VC71 build `9e023555`. | candidate |
+| `0x00535BA0` | `FUN_535ba0` | — | `bdNATTypeDiscoveryPacket::FUN_535ba0` and constructor in `tools/matching/data/symbols_dw.csv` | 21-byte Steam range. Sets type 20, version 1 and the supplied value. | Both linked copies identical in VC71 build `359f2912`. | byte matched |
+| `0x00535E50` | `FUN_535e50` | — | `bdIPDiscoveryPacket::FUN_535e50` and constructor in `tools/matching/data/symbols_dw.csv` | 12-byte Steam range. Sets type 30 and version 1 without writing the value. | Both linked copies identical in VC71 build `359f2912`. | byte matched |
+| `0x00565B80` | `FUN_565b80` | — | `bdStopwatch_565af0::FUN_565b80` and constructor in `tools/matching/data/symbols_dw.csv` | 16-byte Steam range. Clears four consecutive words. | Both linked copies identical in VC71 build `359f2912`. | byte matched |
+| `0x00566230` | `FUN_566230` | — | `bdSequenceNumber::FUN_566230` and constructor in `tools/matching/data/symbols_dw.csv` | 11-byte Steam range. Stores the supplied word. | Both linked copies identical in VC71 build `359f2912`. | byte matched |
