@@ -20,7 +20,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Check tracker and inventory
-        run: python tools/matching/test_tracker.py
+        run: |
+          python tools/matching/test_tracker.py
+          python tools/matching/test_exact_ranges.py
+          python tools/matching/test_stream_layout.py
       - name: Fetch and verify Toolkit 2003 build 3077
         shell: pwsh
         working-directory: ${{ runner.temp }}
@@ -111,7 +114,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: SteamPC_report
-          path: tools/matching/data/tracker/report.json
+          path: tools/matching/data/exact/report.json
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
@@ -134,8 +137,9 @@ jobs:
           path: tools/matching/data/exact
       - name: Update strict report and README map
         run: |
+          python tools/matching/exact.py --refresh-readme
           cp tools/matching/data/exact/map.svg tools/matching/data/tracker/map.svg
-          git add -f tools/matching/data/exact tools/matching/data/tracker/map.svg
+          git add -f README.md tools/matching/data/exact tools/matching/data/tracker/map.svg
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

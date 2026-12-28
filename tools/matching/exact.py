@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -76,35 +77,56 @@ def saved_progress(path):
 
 def progress_map(rows, total, commit):
     saved, baseline = tracker.totals()
-    keys = ['Total'] + sorted(saved, key=lambda k: -saved[k][3])
-    height = 108 + 46 * len(keys)
-    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="960" height="{height}" viewBox="0 0 960 {height}">',
-           '<title>OR2-Mod Steam PC matching progress</title>',
+    keys = ['Total'] + sorted(rows, key=lambda k: -rows[k][3])
+    height = 120 + 50 * len(keys)
+    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="{height}" viewBox="0 0 1000 {height}">',
+           '<title>OR2-Mod · Strict Steam matching and historical coverage</title>',
            '<rect width="100%" height="100%" rx="14" fill="#101b2b"/>',
            '<g font-family="monospace" font-size="16" fill="#eef6ff">']
 
     def label(x, y, value, color="#eef6ff"):
         svg.append(f'<text x="{x}" y="{y}" fill="{color}">{value}</text>')
 
-    label(20, 32, 'OR2-MOD')
-    label(150, 32, 'SAVED MATCHES', '#56e0c3')
-    label(700, 32, 'STRICT BUILD  ' + commit[:8], '#ffc56a')
-    for x, title in [(20, 'REGION'), (150, 'FUNCTIONS'), (405, 'CODE BYTES'),
-                     (700, 'FUNCTIONS'), (838, 'BYTES')]:
-        label(x, 68, title, '#99b2ca')
+    label(20, 34, 'OR2-MOD')
+    label(150, 34, 'STRICT STEAM BUILD  ' + commit[:8], '#56e0c3')
+    label(715, 34, 'HISTORICAL BASELINE', '#ffc56a')
+    for x, title in [(20, 'REGION'), (150, 'FUNCTIONS'), (395, 'CODE BYTES'),
+                     (715, 'FUNCTIONS'), (860, 'BYTES')]:
+        label(x, 70, title, '#99b2ca')
     for i, key in enumerate(keys):
-        y = 103 + 46*i
+        y = 106 + 50*i
         label(20, y, key.upper())
-        a, b, c, d = saved[key] if i else baseline
-        for x, n, count in [(150, a, b), (405, c, d)]:
-            label(x, y, f'{100*n/count:.2f}%  {n:,}/{count:,}')
-            for width, color in [(215, '#304257'), (215*n/count, '#56e0c3')]:
-                svg.append(f'<rect x="{x}" y="{y+9}" width="{width:.2f}" height="5" rx="2" fill="{color}"/>')
-        strict = rows.get(key) if i else total
-        for x, j in [(700, 0), (838, 2)]:
-            value = f'{100*strict[j]/strict[j+1]:.2f}%' if strict and strict[j+1] else 'N/A'
+        a, b, c, d = rows[key] if i else total
+        for x, n, count, width in [(150, a, b, 208), (395, c, d, 278)]:
+            label(x, y, f'{n:,}/{count:,}  ({100*n/count:.2f}%)')
+            for length, color in [(width, '#304257'), (width*n/count, '#56e0c3')]:
+                svg.append(f'<rect x="{x}" y="{y+9}" width="{length:.2f}" height="6" rx="3" fill="{color}"/>')
+        old = saved.get(key) if i else baseline
+        for x, j in [(715, 0), (860, 2)]:
+            value = f'{100*old[j]/old[j+1]:.2f}%' if old and old[j+1] else 'N/A'
             label(x, y, value, '#ffc56a')
     return '\n'.join(svg + ['</g></svg>'])
+
+
+def update_readme(path, report, commit):
+    start, end = '<!-- steam-progress -->', '<!-- /steam-progress -->'
+    text = path.read_text(encoding='utf-8')
+    if text.count(start) != 1 or text.count(end) != 1 or text.index(start) > text.index(end):
+        raise ValueError('Expected one Steam progress block')
+    m = report['measures']
+    image = f'tools/matching/data/tracker/map.svg?v={commit[:12]}'
+    block = [
+        start, '',
+        f"**{m['matched_functions']:,} / {m['total_functions']:,} functions** "
+        f"({m['matched_functions_percent']:.2f}%) · "
+        f"**{int(m['matched_code']):,} / {int(m['total_code']):,} bytes** "
+        f"({m['matched_code_percent']:.2f}%)", '',
+        f'[![Steam matching progress]({image})](tools/matching/data/tracker/map.svg)', '',
+        f'VC71 build [`{commit[:8]}`](https://github.com/Gh4zi/or2-mod/commit/{commit}) '
+        '· [Strict results](tools/matching/data/exact/README.md) '
+        '· [Function inventory](tools/matching/data/exact/functions.csv) '
+        '· [ByteMatch](https://bytematch.dev/Gh4zi/or2-mod)', '', end]
+    path.write_text(text.split(start)[0] + '\n'.join(block) + text.split(end)[1], encoding='utf-8')
 
 
 def documented_ranges(path):
@@ -139,10 +161,11 @@ def publish(records, out, commit, diagnostics=None):
                                      for va,size,_,state in group if state != 'unknown']))
     total = tuple(map(sum, zip(*rows.values())))
     report = dict(version=2, measures=tracker.measures(total,len(rows)), units=units)
+    tracker.add_categories(report)
     (out/'report.json').write_text(json.dumps(report,indent=2), encoding='utf-8')
     svg = progress_map(rows, total, commit)
     (out/'map.svg').write_text(svg, encoding='utf-8')
-    lines = saved_progress(out.parent / 'PROGRESS.md') + lines
+    lines += ['', *saved_progress(out.parent / 'PROGRESS.md')]
     if diagnostics:
         lines.extend(['', '## Documented PC routines', '',
                       'Offsets are relative to each entry point. Short or ambiguous ranges stay unknown.',
@@ -158,6 +181,11 @@ def publish(records, out, commit, diagnostics=None):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:] == ['--refresh-readme']:
+        data = Path(mtool.MDIR) / 'exact' / 'report.json'
+        update_readme(Path(__file__).resolve().parents[2] / 'README.md',
+                      json.loads(data.read_text(encoding='utf-8')), os.environ['GITHUB_SHA'])
+        sys.exit(0)
     ref = mtool.PE(os.environ['OR2_EXE'])
     if hashlib.sha256(ref.data).hexdigest() != '8e564ef6425f4048c4d5a0c065632064b2b44e4072391ef99d9bc79774c27b51':
         raise SystemExit('Wrong Steam reference')
