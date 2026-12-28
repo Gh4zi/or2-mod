@@ -256,10 +256,11 @@ compiler output cannot reproduce their full recorded byte ranges.
 
 `compare_pmt_loader.py` drives the reconstructed
 `tools/matching/data/src/game/pmt_loader.cpp` (compiled with MSVC 14.44) and the
-original PC bytes in Unicorn through 8 scenarios (249 compared output lines):
+original PC bytes in Unicorn through 11 scenarios (310 compared output lines). The cases cover
 object load (2 objects), object creation failure, texture load (cube + ordinary),
-texture failure, sentinel handle, and the streamed bank load state machine in
-three variants (normal, texture creation failure, data clear).
+texture failure, separate system and table bases, cursor changes during creation,
+a fixed sentinel and a sentinel changed by Release. The four streaming cases cover
+normal loading, cursor changes during creation, texture creation failure and data clearing.
 
 Build the x86 runner (same manual `INCLUDE`/`LIB` setup as the other runners; the
 forced `/DPMT_RUNNER` drops the kernel32 `dllimport` on `ResumeThread` so the
@@ -274,7 +275,7 @@ cl /nologo /O2 /EHsc /DPMT_RUNNER /I tools\matching\data\include ^
 ```sh
 python tools/matching/unicorn/compare_pmt_loader.py \
   --image unpacked_image.bin --runner pmt_loader_runner.exe
-# expected: pmt loader: 249 lines, 0 mismatches (8 scenarios)
+# expected: pmt loader: 310 lines, 0 mismatches (11 scenarios)
 ```
 
 The oracle maps the `0x590000`-byte image at `0x400000` plus the bank/system/

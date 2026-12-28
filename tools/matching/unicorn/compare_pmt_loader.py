@@ -235,6 +235,8 @@ class Pc:
         this = self.g32(esp + 4)
         hid = (this - HANDLES) // 0x100
         kind = self.kinds[hid - 1][0]
+        if self.sentinel_on_release:
+            self.p32(G_8A89F4, self.sentinel_on_release)
         self.tr("Release h%d kind=%d" % (hid, kind))
         self._ret_stdcall(mu, 0, 1)
 
@@ -276,6 +278,8 @@ class Pc:
         pp0 = 1 if (pp and self.g32(pp)) else 0
         h = fnv(self.rd(data, size))
         fail, res = self._d3dx_result(size, pp)
+        if self.advance_on_create:
+            self.p32(G_A548, self.g32(G_A548) + 0x14)
         self.tr("TexMem data=%08x size=%u pp0=%u -> %s" % (h, size, pp0, res))
         self._ret_stdcall(mu, 0x88760B59 if fail else 0, 4)
 
@@ -287,6 +291,9 @@ class Pc:
         filt, mipf, key, si, pal, pp = a[9], a[10], a[11], a[12], a[13], a[14]
         h = fnv(self.rd(data, size))
         fail, res = self._d3dx_result(size, pp)
+        if self.advance_on_create:
+            self.p32(G_B22C, self.g32(G_B22C) + 1)
+            self.p32(G_R957BE0, self.g32(G_R957BE0) + 0x14)
         self.tr("TexEx data=%08x size=%u wh=%u,%u mips=%u usage=%u fmt=%d pool=%d "
                 "filter=%u mipf=%u key=%u si=%d pal=%d -> %s"
                 % (h, size, width, height, mips, usage, s32(fmt), s32(pool),
@@ -485,6 +492,8 @@ class Pc:
         self.p32(G_B25C, 0)
         self.p32(G_955A5C, 0)
         self.p32(G_8A89F4, 0)
+        self.sentinel_on_release = 0
+        self.advance_on_create = False
         self.kinds = []
         self.vb_calls = self.ib_calls = self.tex_calls = 0
         self.fail_vb_at = self.fail_ib_at = self.fail_tex_at = 0
@@ -682,6 +691,23 @@ class Pc:
         vals = [self.handle_id(self.g32(entries + i * 4)) for i in range(count)]
         self.emit("%s entries=%s" % (tag, ",".join(str(v) for v in vals)))
 
+    def scenario_tex_cursor(self):
+        self.reset()
+        self.setup_textures(3, 0)
+        self.p32(BANK, SYSTEM + 0x1000)
+        self.w(0x1008, 2)
+        self.call(V_42E850, regs={UC_X86_REG_EAX: BANK})
+        self.emit("tex-cursor start=%x" % self.off_sys(self.g32(G_R957BE0)))
+        self.p32(BANK, SYSTEM)
+        self.p32(G_B234, 0x900)
+        self.call(V_42E850, regs={UC_X86_REG_EAX: BANK})
+        self.advance_on_create = True
+        result = self.call(V_42E8C0, regs={UC_X86_REG_EDI: BANK}) & 0xff
+        self.flush_trace("tex-cursor")
+        self.emit("tex-cursor ret=%d index=%u record=%x" % (
+            result, self.g32(G_B22C), self.off_sys(self.g32(G_R957BE0))))
+        self.dump_tex_entries("tex-cursor", self.g32(self.g32(BANK + 0x24)), 3)
+
     def scenario_tex_basic(self):
         self.reset()
         self.setup_textures(3, 1)
@@ -721,23 +747,25 @@ class Pc:
         tbl = self.g32(BANK + 0x24)
         self.dump_tex_entries("tex-fail", self.g32(tbl), 1)
 
-    def scenario_tex_sentinel(self):
+    def scenario_tex_sentinel(self, tag, change):
         self.reset()
         self.setup_textures(3, 1)
         self.call(V_42E850, regs={UC_X86_REG_EAX: BANK})
         for i in range(5):
             r = self.call(V_42E8C0, regs={UC_X86_REG_EDI: BANK}) & 0xff
-            self.flush_trace("tex-sentinel")
+            self.flush_trace(tag)
             if r:
                 break
         tbl = self.g32(BANK + 0x24)
         entries = self.g32(tbl)
         self.p32(G_8A89F4, 0x7777)
-        self.p32(entries + 4, 0x7777)
+        self.p32(entries + 4, 0 if change else 0x7777)
+        if change:
+            self.sentinel_on_release = self.g32(entries + 8)
         self.call(V_42EAC0, regs={UC_X86_REG_EBX: 3}, args=[BANK])
-        self.flush_trace("tex-sentinel")
+        self.flush_trace(tag)
         e1 = -1 if self.g32(entries + 4) == 0x7777 else self.handle_id(self.g32(entries + 4))
-        self.emit("tex-sentinel e0=%d e1=%d e2=%d" % (
+        self.emit(tag + " e0=%d e1=%d e2=%d" % (
             self.handle_id(self.g32(entries)), e1,
             self.handle_id(self.g32(entries + 8))))
 
@@ -827,9 +855,10 @@ class Pc:
             (b1c - block) & 0xffffffff, (ent - block) & 0xffffffff,
             self.handle_id(s0), self.handle_id(s1)))
 
-    def run_stream(self, tag, failtex, s411a50):
+    def run_stream(self, tag, failtex, s411a50, advance=False):
         self.reset()
         self.setup_stream()
+        self.advance_on_create = advance
         self.fail_tex_at = failtex
         self.s_411a50 = s411a50
         for c in range(1, 7):
@@ -844,9 +873,12 @@ class Pc:
         self.scenario_obj_basic()
         self.scenario_obj_fail()
         self.scenario_tex_basic()
+        self.scenario_tex_cursor()
         self.scenario_tex_fail()
-        self.scenario_tex_sentinel()
+        self.scenario_tex_sentinel("tex-sentinel", False)
+        self.scenario_tex_sentinel("tex-change", True)
         self.run_stream("stream-basic", 0, 0)
+        self.run_stream("stream-advance", 0, 0, True)
         self.run_stream("stream-failtex", 1, 0)
         self.run_stream("stream-clear", 0, 1)
         return self.out
@@ -880,7 +912,7 @@ def main():
     if mismatches:
         print("FAIL: %d mismatching lines" % mismatches, file=sys.stderr)
         return 1
-    print("pmt loader: %d lines, 0 mismatches (8 scenarios)" % len(expected))
+    print("pmt loader: %d lines, 0 mismatches (11 scenarios)" % len(expected))
     return 0
 
 

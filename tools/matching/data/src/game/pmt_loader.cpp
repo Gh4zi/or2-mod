@@ -289,7 +289,7 @@ void FUN_42e850(PmtBank *bank)
     u32 *table = (u32 *)(base + g_95b234);
     bank->texture_table = (u8 *)table;
     *table = (u32)(size_t)((u8 *)table + 4);
-    u32 count = *(u32 *)(base + 8);
+    u32 count = *(u32 *)(bank->system + 8);
     u32 offset = g_95b234 + count * 4 + 4;
     g_95b234 = offset;
     u8 *records = base + offset + 0xc;
@@ -305,12 +305,10 @@ void FUN_42e850(PmtBank *bank)
 // and index cursors.  Returns 1 when every texture has been made.
 int FUN_42e8c0(PmtBank *bank)
 {
-    u8 *base = bank->system;
-    if (g_95b22c >= *(u32 *)(base + 8))
+    if (g_95b22c >= *(u32 *)(bank->system + 8))
         return 1;
     u32 *entries = (u32 *)(size_t)*(u32 *)bank->texture_table;
-    u32 index = g_95b22c;
-    u32 *slot = entries + index;
+    u32 *slot = entries + g_95b22c;
     u8 *record = g_957be0;
     u32 source = *(u32 *)(record + 4);
     u8 *data = bank->video + source;
@@ -320,19 +318,20 @@ int FUN_42e8c0(PmtBank *bank)
     {
         if (D3DXCreateCubeTextureFromFileInMemoryEx(g_89bd60_device, data, size,
                 (u32)-1, (u32)-1, 0, 0, 1, 1, 1, 0, 0, 0, (void **)slot) != 0)
-            *slot = 0;
+            entries[g_95b22c] = 0;
     }
     else
     {
         void *texture = 0;
         HRESULT hr = D3DXCreateTextureFromFileInMemoryEx(g_89bd60_device, data, size,
             (u32)-1, (u32)-1, 4, 0, 0, 1, 1, 3, 0, 0, 0, &texture);
-        *slot = hr == 0 ? (u32)(size_t)texture : 0;
+        entries[g_95b22c] = hr == 0 ? (u32)(size_t)texture : 0;
     }
-    g_957be0 = record + 0x14;
-    u32 next = index + 1;
+    // Texture creation can advance both cursors before returning.
+    g_957be0 += 0x14;
+    u32 next = g_95b22c + 1;
     g_95b22c = next;
-    if (next >= *(u32 *)(base + 8))
+    if (next >= *(u32 *)(bank->system + 8))
         return 1;
     return 0;
 }
@@ -386,6 +385,8 @@ done:
 // null and the 0x8A89F4 sentinel) and clear the table pointer.
 void FUN_42eac0(PmtBank *bank, int count)
 {
+    // Release may change the global. Keep the original exclusion for this pass.
+    const u32 sentinel = g_8a89f4;
     u32 *header = (u32 *)bank->texture_table;
     if (header)
     {
@@ -395,7 +396,7 @@ void FUN_42eac0(PmtBank *bank, int count)
             for (int i = 0; i < count; i++)
             {
                 u32 handle = entries[i];
-                if (handle && handle != g_8a89f4)
+                if (handle && handle != sentinel)
                 {
                     ((IDirect3DTexture9 *)(size_t)handle)->Release();
                     entries[i] = 0;
@@ -494,10 +495,9 @@ void FUN_430090(PmtStreamSlot *slot)
     u32 count = *(u32 *)(block + 8);
     slot->table = (u8 *)(g_95a540.systemSize - count * 4 + (u32)(size_t)block);
     *(u32 *)(block + 0x14) += (u32)(size_t)block;
-    int entries = *(int *)(slot->header + 0x10);
-    for (int i = 0; i < entries; i++)
+    for (u32 i = 0; i < *(u32 *)(slot->header + 0x10); ++i)
     {
-        u32 *p = (u32 *)(*(u32 *)(slot->header + 0x14) + (u32)i * 8 + 4);
+        u32 *p = (u32 *)(*(u32 *)(slot->header + 0x14) + i * 8 + 4);
         *p += (u32)(size_t)slot->header;
     }
     u8 *header = slot->header;
@@ -530,7 +530,7 @@ int FUN_430120(PmtStreamSlot *slot)
                 size, (void **)dst);
             if (hr < 0)
                 FUN_4021b0(g_6270ec, FUN_536d82(hr));
-            g_95a548 = record + 0x14;
+            g_95a548 += 0x14;
             u32 next = g_95b25c + 1;
             g_95b25c = next;
             if (next >= *(u32 *)(slot->header + 8))

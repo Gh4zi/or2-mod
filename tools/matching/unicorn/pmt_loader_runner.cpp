@@ -28,6 +28,8 @@ u32 g_772464, g_772468;
 u32 g_95b25c;
 void *g_955a5c;
 u32 g_8a89f4;
+static u32 sentinel_on_release;
+static bool advance_on_create;
 struct PmtStreamSlot
 {
     u32 status0;
@@ -230,6 +232,8 @@ static HRESULT __stdcall dev_create_ib(void *self, unsigned len, DWORD usage,
 static DWORD __stdcall fb_release(void *self)
 {
     FakeObj *o = (FakeObj *)self;
+    if (sentinel_on_release)
+        g_8a89f4 = sentinel_on_release;
     tr("Release h%d kind=%d", o->id, o->kind);
     return 0;
 }
@@ -275,6 +279,8 @@ extern "C" HRESULT __stdcall D3DXCreateTextureFromFileInMemory(IDirect3DDevice9 
         *pp = make_texture(size);
     char hb[32];
     handle_str(pp ? *pp : 0, hb);
+    if (advance_on_create)
+        g_95a548 += 0x14;
     tr("TexMem data=%08x size=%u pp0=%u -> %s", h, size, pp0, fail ? "fail" : hb);
     return fail ? (HRESULT)0x88760B59 : 0;
 }
@@ -297,6 +303,11 @@ extern "C" HRESULT __stdcall D3DXCreateTextureFromFileInMemoryEx(IDirect3DDevice
         *pp = make_texture(size);
     char hb[32];
     handle_str(pp ? *pp : 0, hb);
+    if (advance_on_create)
+    {
+        ++g_95b22c;
+        g_957be0 += 0x14;
+    }
     tr("TexEx data=%08x size=%u wh=%u,%u mips=%u usage=%lu fmt=%d pool=%d filter=%lu mipf=%lu key=%lu si=%d pal=%d -> %s",
         h, size, width, height, mips, usage, format, pool, filter, mip_filter,
         color_key, src_info ? 1 : 0, palette ? 1 : 0, fail ? "fail" : hb);
@@ -503,6 +514,8 @@ static void reset_all()
     g_772464 = g_772468 = 0;
     g_955a5c = 0;
     g_8a89f4 = 0;
+    sentinel_on_release = 0;
+    advance_on_create = false;
     sys_holder = sys_buf;
     bank.system_ref = &sys_holder;
     bank.video = vid_buf;
@@ -699,6 +712,27 @@ static void dump_tex_entries(const char *tag, u32 *entries, int count)
     printf("\n");
 }
 
+static void scenario_tex_cursor()
+{
+    reset_all();
+    setup_textures(3, 0);
+    // The count belongs to bank.system, even if system_ref points elsewhere.
+    bank.system = sys_buf + 0x1000;
+    put32(bank.system, 8, 2);
+    FUN_42e850(&bank);
+    printf("tex-cursor start=%x\n", off_sys(g_957be0));
+
+    bank.system = sys_buf;
+    g_95b234 = 0x900;
+    FUN_42e850(&bank);
+    advance_on_create = true;
+    int result = FUN_42e8c0(&bank);
+    flush_trace("tex-cursor");
+    printf("tex-cursor ret=%d index=%u record=%x\n", result, g_95b22c, off_sys(g_957be0));
+    u32 *entries = (u32 *)(size_t)*(u32 *)bank.texture_table;
+    dump_tex_entries("tex-cursor", entries, 3);
+}
+
 static void scenario_tex_basic()
 {
     reset_all();
@@ -742,7 +776,7 @@ static void scenario_tex_fail()
     dump_tex_entries("tex-fail", entries, 1);
 }
 
-static void scenario_tex_sentinel()
+static void scenario_tex_sentinel(const char *tag, bool change)
 {
     reset_all();
     setup_textures(3, 1);
@@ -750,17 +784,19 @@ static void scenario_tex_sentinel()
     for (int i = 0; i < 5; i++)
     {
         int r = FUN_42e8c0(&bank);
-        flush_trace("tex-sentinel");
+        flush_trace(tag);
         if (r)
             break;
     }
     u32 *entries = (u32 *)(size_t)*(u32 *)(size_t)bank.texture_table;
     g_8a89f4 = 0x7777;
-    entries[1] = g_8a89f4;
+    entries[1] = change ? 0 : g_8a89f4;
+    if (change)
+        sentinel_on_release = entries[2];
     FUN_42eac0(&bank, 3);
-    flush_trace("tex-sentinel");
-    printf("tex-sentinel e0=%d e1=%d e2=%d\n", handle_id((void *)(size_t)entries[0]),
-        entries[1] == g_8a89f4 ? -1 : handle_id((void *)(size_t)entries[1]),
+    flush_trace(tag);
+    printf("%s e0=%d e1=%d e2=%d\n", tag, handle_id((void *)(size_t)entries[0]),
+        entries[1] == 0x7777 ? -1 : handle_id((void *)(size_t)entries[1]),
         handle_id((void *)(size_t)entries[2]));
 }
 
@@ -841,10 +877,11 @@ static void stream_block_dump(const char *tag, int call)
         handle_id((void *)(size_t)s0), handle_id((void *)(size_t)s1));
 }
 
-static void run_stream(const char *tag, int failtex, int s411a50)
+static void run_stream(const char *tag, int failtex, int s411a50, bool advance = false)
 {
     reset_all();
     setup_stream();
+    advance_on_create = advance;
     fail_tex_at = failtex;
     s_411a50 = s411a50;
     for (int c = 1; c <= 6; c++)
@@ -864,9 +901,12 @@ int main()
     scenario_obj_basic();
     scenario_obj_fail();
     scenario_tex_basic();
+    scenario_tex_cursor();
     scenario_tex_fail();
-    scenario_tex_sentinel();
+    scenario_tex_sentinel("tex-sentinel", false);
+    scenario_tex_sentinel("tex-change", true);
     run_stream("stream-basic", 0, 0);
+    run_stream("stream-advance", 0, 0, true);
     run_stream("stream-failtex", 1, 0);
     run_stream("stream-clear", 0, 1);
     return 0;
