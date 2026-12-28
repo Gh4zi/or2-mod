@@ -11,7 +11,9 @@ concurrency:
 jobs:
   report:
     if: github.ref == 'refs/heads/decomp'
-    runs-on: ${{ vars.OR2_MATCH_RUNNER || 'ubuntu-latest' }}
+    runs-on: windows-2022
+    env:
+      PYTHONUTF8: "1"
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -19,13 +21,98 @@ jobs:
           persist-credentials: false
       - name: Check tracker and inventory
         run: python tools/matching/test_tracker.py
-      - name: Rebuild and compare every mapped function
-        if: vars.OR2_MATCH_RUNNER != ''
+      - name: Fetch and verify Toolkit 2003 build 3077
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
         run: |
-          python tools/matching/mtool.py diff
-      - name: Export measured totals and guard earlier matches
-        run: python tools/matching/tracker.py ${{ vars.OR2_MATCH_RUNNER && 'verify' || 'snapshot' }}
+          $ErrorActionPreference = 'Stop'
+          function CheckFile($file, $hash) {
+            if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $hash) { throw "SHA256 mismatch for $file" }
+          }
+          function GetPinned($url, $file, $hash) {
+            curl.exe --fail --location --retry 3 --max-time 150 --silent --show-error -o $file $url
+            if ($LASTEXITCODE) { throw "Download failed: $file" }
+            CheckFile $file $hash
+          }
+          $kit = Join-Path $env:GITHUB_WORKSPACE 'tools/vc71/kit.exe'
+          if (Test-Path $kit) {
+            Copy-Item $kit kit.exe
+          } else {
+            GetPinned 'https://archive.org/download/20260623_202606/VCToolkitSetup.exe' 'kit.exe' 'c040f6ffbc2259426dd523b7561575fe1704b58bc37092fbfe27b64aefc449f6'
+          }
+          CheckFile 'kit.exe' 'c040f6ffbc2259426dd523b7561575fe1704b58bc37092fbfe27b64aefc449f6'
+          GetPinned 'https://github.com/lifenjoiner/ISx/releases/download/v0.3.11/ISx-v0.3.11.7z' 'isx.7z' '145c254a8e656a2f1df9a384759700a2e686ca5e760fea1103224e3a2b818417'
+          7z e -y isx.7z ISx.exe
+          if ($LASTEXITCODE) { throw 'ISx extraction failed' }
+          CheckFile 'ISx.exe' '9372125e250745f2c5188e174f65d97efeaca20fea7a6f00b6124dd100aa3331'
+          .\ISx.exe kit.exe payload
+          $msi = (Get-Item 'payload\Microsoft Visual C++ Toolkit 2003.msi').FullName
+          CheckFile $msi '7b6f933a9f610e140ee1227743c092b3199741199c7c65dd8a08e402d61e1214'
+          $dest = Join-Path $pwd 'vc71'
+          GetPinned 'https://github.com/activescott/lessmsi/releases/download/v2.12.14/lessmsi-v2.12.14.zip' 'less.zip' '450e99a0b081f12385a4543fbb3a59a2410822fee88979a7f59ced2cf52f823e'
+          Expand-Archive less.zip -DestinationPath less
+          $less = (Get-ChildItem less -Recurse -Filter lessmsi.exe | Select-Object -First 1).FullName
+          & $less x $msi "$dest\" | Out-Null
+          if ($LASTEXITCODE) { throw "lessmsi failed: $LASTEXITCODE" }
+          $cl = @(Get-ChildItem $dest -Recurse -Filter cl.exe)
+          if ($cl.Count -ne 1) { throw 'Expected one compiler' }
+          $bin = $cl[0].Directory.FullName
+          CheckFile "$bin\cl.exe" '2ecf86a3edfd3deae498e08298e210e984537ce9e11759930561e43f40bd2515'
+          CheckFile "$bin\c1.dll" '11f452af93f8e686b36b348763b33d32ae2766f1b0c360a447053bf44ec50fcc'
+          CheckFile "$bin\c1xx.dll" '353f3d5dcd050b876e1c044b99c4bf47958d255f395a4919f406a19921be4dfa'
+          CheckFile "$bin\c2.dll" 'bcd28f39b1798b07989c30a1df471cf87fc20e3802d130901a08f83800e6b81e'
+          CheckFile "$bin\link.exe" '0d5f9712d0da843d787bf4ce4e678abc6b737940996706b2c86101eac9df3e3c'
+          foreach ($name in 'cl.exe','link.exe') { (Get-Item "$bin\$name").VersionInfo | Select-Object FileName,FileVersion }
+          "OR2_VC71=$(Split-Path $bin)" >> $env:GITHUB_ENV
+      - name: Compile and link x86 with whole-program optimization
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          $vc = $env:OR2_VC71
+          $env:INCLUDE = "$vc\include"
+          $env:LIB = "$vc\lib"
+          $env:PATH = "$vc\bin;$env:PATH"
+          @'
+          #include <stddef.h>
+          extern "C" __declspec(dllexport) int probe(int a, int b) { return a + b; }
+          '@ | Set-Content -Encoding ascii check.cpp
+          & "$vc\bin\cl.exe" /O2 /Ob1 /GL /Gy /arch:SSE /c check.cpp
+          if ($LASTEXITCODE) { throw 'VC71 compile failed' }
+          & "$vc\bin\link.exe" /DLL /NOENTRY /NODEFAULTLIB /LTCG /OUT:check.dll check.obj
+          if ($LASTEXITCODE -or !(Test-Path check.dll)) { throw 'VC71 link failed' }
+      - name: Check private Steam reference
+        shell: pwsh
+        env:
+          SOURCE: ${{ secrets.OR2_EXE_URL }}
+        run: |
+          if (!$env:SOURCE) {
+            Write-Warning 'OR2_EXE_URL missing. Snapshot only.'
+            python tools/matching/tracker.py snapshot
+            exit $LASTEXITCODE
+          }
+          $target = Join-Path $env:RUNNER_TEMP 'reference.exe'
+          curl.exe --proto '=https' --proto-redir '=https' --location --fail --silent --max-time 120 --max-filesize 5829632 -o $target -- $env:SOURCE
+          if ($LASTEXITCODE -or (Get-FileHash $target).Hash -ne '8e564ef6425f4048c4d5a0c065632064b2b44e4072391ef99d9bc79774c27b51') { throw 'Reference download or hash check failed' }
+          "OR2_EXE=$target" >> $env:GITHUB_ENV
+      - name: Compare mapped functions and verify totals
+        if: env.OR2_EXE != ''
+        shell: pwsh
+        run: |
+          $env:PATH = "C:\msys64\mingw64\bin;$env:PATH"
+          $env:OBJDUMP = (Get-Command objdump.exe -ErrorAction Stop).Source
+          python tools/matching/mtool.py diff *> "$env:RUNNER_TEMP/compare.log"
+          if ($LASTEXITCODE) { throw 'Comparison failed. Private log withheld.' }
+          python tools/matching/tracker.py verify
+      - name: Remove private inputs
+        if: always()
+        shell: pwsh
+        run: |
+          foreach ($file in 'reference.exe','compare.log') {
+            $p = Join-Path $env:RUNNER_TEMP $file
+            if (Test-Path $p) { Remove-Item $p -Force }
+          }
       - name: Publish Steam report
+        if: env.OR2_EXE != ''
         uses: actions/upload-artifact@v4
         with:
           name: SteamPC_report
@@ -35,7 +122,10 @@ jobs:
         with:
           name: matching-dashboard
           path: |
-            tools/matching/data/tracker/
+            tools/matching/data/tracker/map.svg
+            tools/matching/data/tracker/report.json
+            tools/matching/data/tracker/remaining.csv
+            tools/matching/data/tracker/functions.csv
             tools/matching/data/PROGRESS.md
   refresh:
     needs: report
