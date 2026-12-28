@@ -14,7 +14,7 @@ Historical totals include resolved relocations and library matches. Game and Dem
 
 # Strict Steam byte comparison
 
-Built from `2740297ac62df62d0fa442b56675ca49e5be4785` with VC71.
+Built from `b857391dee7decd36dfb1f9a9ea54082331d2dfd` with VC71.
 
 Each match covers every byte in the recorded range. Address differences count. Unknown includes missing, ambiguous and short ranges. Historical library matches are excluded.
 
@@ -25,7 +25,7 @@ Each match covers every byte in the recorded range. Address differences count. U
 | crt | 0 | 1 | 873 | 0 / 83122 |
 | demonware | 210 | 901 | 268 | 6224 / 228470 |
 | dxerr | 0 | 0 | 14 | 0 / 76890 |
-| game | 288 | 4238 | 383 | 15496 / 1132862 |
+| game | 288 | 4239 | 382 | 15496 / 1132862 |
 | vorbis | 0 | 0 | 151 | 0 / 69414 |
 | zlib | 0 | 0 | 12 | 0 / 9195 |
 
@@ -35,7 +35,7 @@ Offsets are relative to each entry point. Short or ambiguous ranges stay unknown
 
 | PC address | Bytes | Strict status | Comparison |
 |---|---:|---|---|
-| `0x500B30` | 299 | different | 44 differing bytes, first +0x40 |
+| `0x500B30` | 299 | different | 47 differing bytes, first +0x40 |
 | `0x518420` | 141 | matched | identical |
 | `0x500C60` | 561 | different | 4 differing bytes, first +0x229 |
 | `0x518360` | 190 | different | 8 differing bytes, first +0x1F |
@@ -53,7 +53,7 @@ Offsets are relative to each entry point. Short or ambiguous ranges stay unknown
 | `0x487790` | 114 | different | 12 differing bytes, first +0x34 |
 | `0x4A63C0` | 511 | unknown | only 464 bytes to next boundary |
 | `0x4A65C0` | 632 | unknown | only 592 bytes to next boundary |
-| `0x5034C0` | 166 | different | 34 differing bytes, first +0x6 |
+| `0x5034C0` | 166 | different | 35 differing bytes, first +0x5 |
 | `0x44C8D0` | 57 | different | 8 differing bytes, first +0x2 |
 | `0x44C940` | 54 | different | 17 differing bytes, first +0x1 |
 | `0x44DC50` | 32 | different | 6 differing bytes, first +0x6 |
@@ -65,8 +65,8 @@ Offsets are relative to each entry point. Short or ambiguous ranges stay unknown
 | `0x424940` | 95 | different | 36 differing bytes, first +0x1 |
 | `0x5036C0` | 84 | different | 8 differing bytes, first +0x8 |
 | `0x503720` | 84 | different | 8 differing bytes, first +0x8 |
-| `0x503BF0` | 478 | different | 417 differing bytes, first +0xD |
-| `0x503A20` | 463 | different | 186 differing bytes, first +0x19 |
+| `0x503BF0` | 478 | different | 418 differing bytes, first +0xC |
+| `0x503A20` | 463 | different | 185 differing bytes, first +0x19 |
 | `0x4664B0` | 300 | different | 259 differing bytes, first +0x5 |
 | `0x4665E0` | 186 | different | 181 differing bytes, first +0x0 |
 | `0x466DD0` | 126 | unknown | only 96 bytes to next boundary |
@@ -74,7 +74,7 @@ Offsets are relative to each entry point. Short or ambiguous ranges stay unknown
 | `0x42E490` | 82 | unknown | only 48 bytes to next boundary |
 | `0x42E4F0` | 849 | unknown | only 816 bytes to next boundary |
 | `0x42E850` | 97 | unknown | only 80 bytes to next boundary |
-| `0x42E8C0` | 253 | unknown | only 224 bytes to next boundary |
+| `0x42E8C0` | 253 | unknown | only 240 bytes to next boundary |
 | `0x42E9C0` | 254 | unknown | only 224 bytes to next boundary |
 | `0x42EAC0` | 108 | unknown | only 96 bytes to next boundary |
 | `0x42FE20` | 617 | unknown | only 592 bytes to next boundary |
@@ -87,5 +87,5 @@ Offsets are relative to each entry point. Short or ambiguous ranges stay unknown
 | `0x4244F0` | 135 | unknown | only 112 bytes to next boundary |
 | `0x424580` | 122 | unknown | only 96 bytes to next boundary |
 | `0x42A0A0` | 527 | different | 440 differing bytes, first +0x1 |
-| `0x438D10` | 8 | unknown | missing symbol |
+| `0x438D10` | 8 | different | 2 differing bytes, first +0x4 |
 | `0x4B0780` | 5 | different | 4 differing bytes, first +0x1 |
