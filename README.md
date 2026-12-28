@@ -80,7 +80,9 @@ This historical baseline includes relocation-aware comparisons and library match
 
 The map measures exact bytes for the build named in its header. Its inventory can differ from the saved baseline. The two measurements overlap and cannot be added together.
 
-[![Steam PC byte matching by region on decomp](https://raw.githubusercontent.com/Gh4zi/or2-mod/decomp/tools/matching/data/tracker/map.svg)](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/PROGRESS.md)
+[![Saved function coverage and strict build results](https://raw.githubusercontent.com/Gh4zi/or2-mod/decomp/tools/matching/data/tracker/map.svg?v=ab9fdfe8)](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/tracker/map.svg)
+
+[Open full-size GitHub map](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/tracker/map.svg)
 
 [Measured totals](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/PROGRESS.md) · [Function status](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/tracker/functions.csv) · [Largest game functions first](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/tracker/remaining.csv) · [ByteMatch report](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/tracker/report.json)
 
