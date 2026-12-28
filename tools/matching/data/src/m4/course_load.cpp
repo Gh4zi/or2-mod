@@ -45,15 +45,15 @@ void *FUN_580253(unsigned int);
 int FUN_43dba0(int file, int slot)
 {
     enum { idle, loading, complete };
-    int &state = g_780194[slot];
+    int *state = &g_780194[slot];
     const int busy = 1;
-    switch (state)
+    switch (*state)
     {
     case idle:
     {
         if (!file)
         {
-            state = complete;
+            *state = complete;
             return 0;
         }
         if (slot == 0)
@@ -63,7 +63,7 @@ int FUN_43dba0(int file, int slot)
             if (n)
             {
                 g_780208 = g_78020c + n + 1;
-                state = loading;
+                *state = loading;
                 return busy;
             }
         }
@@ -77,13 +77,13 @@ int FUN_43dba0(int file, int slot)
                 g_78020c = next;
                 g_780210 = next;
                 g_780214 = next;
-                state = loading;
+                *state = loading;
                 return busy;
             }
         }
         else
             g_780130[slot] = FUN_44fd80_s(file, 8);
-        state = loading;
+        *state = loading;
         return busy;
     }
     case loading:
@@ -91,16 +91,18 @@ int FUN_43dba0(int file, int slot)
         if (!FUN_44f880_s(g_780130[slot]))
             return busy;
         // The section offsets are relative to the completed course image.
-        Course_43dba0 *&image = g_780140[slot];
-        FUN_44fc60_s(g_780130[slot], &image, &file, &g_780180[slot]);
-        g_7801e8[slot] = (char *)image + image->sections[0];
-        g_7801f8[slot] = (char *)image + image->sections[1];
-        g_780100[slot] = (char *)image + image->sections[2];
-        g_780110[slot] = (char *)image + image->sections[3];
-        g_780120[slot] = (char *)image + image->sections[4];
-        g_780170[slot] = (char *)image + image->sections[5];
-        g_780228[slot] = (unsigned short *)((char *)image + image->sections[6]);
-        g_780160[slot] = (char *)image + image->f30;
+        Course_43dba0 **destination = &g_780140[slot];
+        FUN_44fc60_s(g_780130[slot], destination, &file, &g_780180[slot]);
+        Course_43dba0 *image = *destination;
+        char *base = (char *)image;
+        g_7801e8[slot] = base + image->sections[0];
+        g_7801f8[slot] = base + image->sections[1];
+        g_780100[slot] = base + image->sections[2];
+        g_780110[slot] = base + image->sections[3];
+        g_780120[slot] = base + image->sections[4];
+        g_780170[slot] = base + image->sections[5];
+        g_780228[slot] = (unsigned short *)(base + image->sections[6]);
+        g_780160[slot] = base + image->f30;
         if (image->f2c == -1)
             g_780150[slot] = 0;
         else if (slot == 2 || slot == 3)
@@ -109,11 +111,13 @@ int FUN_43dba0(int file, int slot)
         {
             int *t = (int *)((char *)image + image->f2c);
             g_780150[slot] = t;
-            for (int i = 0; i < t[0]; i++)
-                t[i + 1] += (int)t;
+            // The count precedes the relative offsets in the PC image.
+            int *entry = t + 1;
+            for (int i = 0; i < *t; ++i, ++entry)
+                *entry += (int)t;
         }
         g_780130[slot] = 0;
-        state = complete;
+        *state = complete;
         if (slot == 0)
         {
             g_780238 = (unsigned short)FUN_43d470(0) + 1;
