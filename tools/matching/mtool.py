@@ -295,7 +295,19 @@ STEAM_DATA = {
 }
 
 
+# Stream worker IAT slots confirmed by the x86 runner. Bind the pointers,
+# not the imported functions or any executable instructions.
+STREAM_IAT = {
+    '__imp__WaitForSingleObject@8': 0x596114,
+    '__imp__CreateSemaphoreA@16': 0x596118,
+    '__imp__ReleaseSemaphore@12': 0x59611c,
+    '__imp__ResumeThread@4': 0x596124,
+}
+
+
 def steam_data_address(name):
+    if name in STREAM_IAT:
+        return STREAM_IAT[name]
     if re.match(r'^\?\w+@@3', name) and plain_name(name) in STEAM_DATA:
         return sym_to_va(name, {})
     return None

@@ -124,14 +124,14 @@ void FUN_423f90(int id)
         JobNode *n = (JobNode *)g_955aa4;
         if (n)
         {
-            u8 *job = n->job;
-            while (*(int *)(job + 0x0c) != id)
+            u8 *job;
+            do
             {
-                n = n->next;
-                if (!n)
-                    break;
                 job = n->job;
-            }
+                if (*(int *)(job + 0x0c) == id)
+                    break;
+                n = n->next;
+            } while (n);
             if (*(int *)(job + 0x0c) == id)
             {
                 *(int *)(job + 0x10) = 1;
@@ -146,14 +146,14 @@ void FUN_423f90(int id)
         JobNode *n = (JobNode *)g_955a88;
         if (n)
         {
-            u8 *job = n->job;
-            while (*(int *)(job + 0x0c) != id)
+            u8 *job;
+            do
             {
-                n = n->next;
-                if (!n)
-                    break;
                 job = n->job;
-            }
+                if (*(int *)(job + 0x0c) == id)
+                    break;
+                n = n->next;
+            } while (n);
             if (*(int *)(job + 0x0c) == id)
             {
                 *(int *)(job + 0x10) = 1;

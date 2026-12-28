@@ -397,7 +397,7 @@ struct FnVec_567c10
 
     void FUN_567c10(int n);
 
-    void push(Callback fn)
+    __forceinline void push(Callback fn)
     {
         if (count == capacity)
             FUN_567c10(1);
@@ -421,7 +421,7 @@ struct C_627ffc
     char locked;
 
     static C_627ffc *FUN_438c60();
-    void add(FnVec_567c10::Callback fn)
+    __forceinline void add(FnVec_567c10::Callback fn)
     {
         if (!locked)
             vec.push(fn);
@@ -439,6 +439,7 @@ C_627ffc::~C_627ffc()
 extern C_627ffc *g_85deb0_r;
 void FUN_438cf0();
 
+#pragma optimize("s", on)
 // Publish the singleton before re-entering the accessor to register cleanup.
 C_627ffc *C_627ffc::FUN_438c60()
 {
@@ -449,6 +450,7 @@ C_627ffc *C_627ffc::FUN_438c60()
     FUN_438c60()->add(FUN_438cf0);
     return g_85deb0_r;
 }
+#pragma optimize("", on)
 void *keep_438c60 = (void *)&C_627ffc::FUN_438c60;
 
 void *matching_new_627ffc()
