@@ -19,6 +19,7 @@ def compare(ref, image, symbols, stubs, funcs, names, diagnostics=None):
     boundaries = sorted({a for a, _, _ in symbols if lo <= a < end} | {end})
     locations = defaultdict(set)
     owners = defaultdict(set)
+    candidates = defaultdict(set)
     for addr, name, function in symbols:
         if not function or name in stubs or not lo <= addr < end:
             continue
@@ -33,6 +34,8 @@ def compare(ref, image, symbols, stubs, funcs, names, diagnostics=None):
         if va in funcs:
             locations[va].add(addr)
             owners[addr].add(va)
+            if diagnostics is not None and va in diagnostics:
+                candidates[va].add((addr, name))
 
     for va, (size, region) in sorted(funcs.items()):
         if va in mtool.PROTECTION:
@@ -57,6 +60,9 @@ def compare(ref, image, symbols, stubs, funcs, names, diagnostics=None):
                     offsets = [i for i in range(size) if built[i] != original[i]]
                     detail = f'{len(offsets)} differing bytes, first +0x{offsets[0]:X}'
         if diagnostics is not None and va in diagnostics:
+            if len(addresses) > 1:
+                detail += ' — ' + ', '.join(
+                    f'`{name}` at `{addr:08X}`' for addr, name in sorted(candidates[va]))
             diagnostics[va] = (size, status, detail)
         yield (f'{va:x}', size, region, status)
 
