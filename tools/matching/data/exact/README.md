@@ -14,7 +14,7 @@ Historical totals include resolved relocations and library matches. Game and Dem
 
 # Strict Steam byte comparison
 
-Built from `87dacc6551ef17e909617433abbadb704800dc40` with VC71.
+Built from `73e7d926d8b1766e63ea1e064b048694173ecfb5` with VC71.
 
 Each match covers every byte in the recorded range. Address differences count. Unknown includes missing, ambiguous and short ranges. Historical library matches are excluded.
 
@@ -25,7 +25,7 @@ Each match covers every byte in the recorded range. Address differences count. U
 | crt | 0 | 1 | 873 | 0 / 83122 |
 | demonware | 210 | 901 | 268 | 6224 / 228470 |
 | dxerr | 0 | 0 | 14 | 0 / 76890 |
-| game | 288 | 4240 | 381 | 15496 / 1132862 |
+| game | 289 | 4239 | 381 | 15504 / 1132862 |
 | vorbis | 0 | 0 | 151 | 0 / 69414 |
 | zlib | 0 | 0 | 12 | 0 / 9195 |
 
@@ -80,9 +80,9 @@ Offsets are relative to each entry point. Short or ambiguous ranges stay unknown
 | `0x42FE20` | 617 | unknown | only 592 bytes to next boundary |
 | `0x430090` | 144 | unknown | only 112 bytes to next boundary |
 | `0x430120` | 209 | unknown | only 160 bytes to next boundary |
-| `0x423400` | 158 | different | 111 differing bytes, first +0x2 |
+| `0x423400` | 158 | different | 103 differing bytes, first +0x28 |
 | `0x423F90` | 240 | unknown | only 224 bytes to next boundary |
-| `0x424080` | 8 | different | 4 differing bytes, first +0x2 |
+| `0x424080` | 8 | matched | identical |
 | `0x424430` | 182 | unknown | only 176 bytes to next boundary |
 | `0x4244F0` | 135 | unknown | only 112 bytes to next boundary |
 | `0x424580` | 122 | unknown | only 96 bytes to next boundary |
