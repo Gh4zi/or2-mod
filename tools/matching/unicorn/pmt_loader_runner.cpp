@@ -30,6 +30,9 @@ void *g_955a5c;
 u32 g_8a89f4;
 static u32 sentinel_on_release;
 static bool advance_on_create;
+static bool move_slots_on_release;
+static bool move_slots_on_unlock;
+static void put32(u8 *b, u32 off, u32 v);
 struct PmtStreamSlot
 {
     u32 status0;
@@ -232,6 +235,15 @@ static HRESULT __stdcall dev_create_ib(void *self, unsigned len, DWORD usage,
 static DWORD __stdcall fb_release(void *self)
 {
     FakeObj *o = (FakeObj *)self;
+    if (move_slots_on_release)
+    {
+        const bool vertex = o->kind == 1;
+        const u32 dest = vertex ? 0x1000 : 0x1040;
+        put32(sys_buf, vertex ? 0x20 : 0x1c, (u32)(size_t)(sys_buf + dest));
+        put32(sys_buf, dest, (u32)(size_t)self);
+        put32(sys_buf, 0x500, 1);
+        put32(sys_buf, 0x424, 1);
+    }
     if (sentinel_on_release)
         g_8a89f4 = sentinel_on_release;
     tr("Release h%d kind=%d", o->id, o->kind);
@@ -250,6 +262,14 @@ static HRESULT __stdcall fb_lock(void *self, unsigned off, unsigned size, void *
 static HRESULT __stdcall fb_unlock(void *self)
 {
     FakeObj *o = (FakeObj *)self;
+    if (move_slots_on_unlock && o->id == 1)
+    {
+        memcpy(sys_buf + 0x1000, sys_buf + 0x240, 0x20);
+        memcpy(sys_buf + 0x1040, sys_buf + 0x200, 8);
+        put32(sys_buf, 0x20, (u32)(size_t)(sys_buf + 0x1000));
+        put32(sys_buf, 0x1c, (u32)(size_t)(sys_buf + 0x1040));
+        put32(sys_buf, 0x500, 1);
+    }
     tr("Unlock h%d size=%u hash=%08x", o->id, o->size, fnv(o->data, o->size));
     return 0;
 }
@@ -515,6 +535,8 @@ static void reset_all()
     g_955a5c = 0;
     g_8a89f4 = 0;
     sentinel_on_release = 0;
+    move_slots_on_release = false;
+    move_slots_on_unlock = false;
     advance_on_create = false;
     sys_holder = sys_buf;
     bank.system_ref = &sys_holder;
@@ -648,6 +670,33 @@ static void scenario_obj_basic()
     g_95b234 = 0x500;
     int r = FUN_42e4f0(&bank);
     printf("obj-basic early ret=%d b230=%u b234=%u\n", r, g_95b230, g_95b234);
+}
+
+static void scenario_obj_unlock()
+{
+    reset_all();
+    setup_objects(1);
+    FUN_42e490(&bank);
+    move_slots_on_unlock = true;
+    FUN_42e4f0(&bank);
+    flush_trace("obj-unlock");
+    printf("obj-unlock old=%d new=%d\n", *(u32 *)(sys_buf + 0x240) == 0x600,
+        *(u32 *)(sys_buf + 0x1000) != 0x600);
+}
+
+static void scenario_obj_move()
+{
+    reset_all();
+    setup_objects(1);
+    FUN_42e490(&bank);
+    FUN_42e4f0(&bank);
+    flush_trace("obj-move");
+    move_slots_on_release = true;
+    FUN_42e9c0(&bank, 1);
+    flush_trace("obj-move");
+    printf("obj-move old=%d,%d new=%d,%d\n",
+        *(u32 *)(sys_buf + 0x240) != 0, *(u32 *)(sys_buf + 0x200) != 0,
+        *(u32 *)(sys_buf + 0x1000) != 0, *(u32 *)(sys_buf + 0x1040) != 0);
 }
 
 static void scenario_obj_fail()
@@ -900,6 +949,8 @@ int main()
     init_device();
     scenario_obj_basic();
     scenario_obj_fail();
+    scenario_obj_move();
+    scenario_obj_unlock();
     scenario_tex_basic();
     scenario_tex_cursor();
     scenario_tex_fail();

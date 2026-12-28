@@ -235,6 +235,12 @@ class Pc:
         this = self.g32(esp + 4)
         hid = (this - HANDLES) // 0x100
         kind = self.kinds[hid - 1][0]
+        if self.move_slots_on_release:
+            dest = 0x1000 if kind == 1 else 0x1040
+            self.w(0x20 if kind == 1 else 0x1c, SYSTEM + dest)
+            self.w(dest, this)
+            self.w(0x500, 1)
+            self.w(0x424, 1)
         if self.sentinel_on_release:
             self.p32(G_8A89F4, self.sentinel_on_release)
         self.tr("Release h%d kind=%d" % (hid, kind))
@@ -255,6 +261,12 @@ class Pc:
         hid = (this - HANDLES) // 0x100
         size = self.kinds[hid - 1][1]
         h = fnv(self.rd(DATA + hid * 0x8000, size))
+        if self.move_slots_on_unlock and hid == 1:
+            self.mu.mem_write(SYSTEM + 0x1000, bytes(self.rd(SYSTEM + 0x240, 0x20)))
+            self.mu.mem_write(SYSTEM + 0x1040, bytes(self.rd(SYSTEM + 0x200, 8)))
+            self.w(0x20, SYSTEM + 0x1000)
+            self.w(0x1c, SYSTEM + 0x1040)
+            self.w(0x500, 1)
         self.tr("Unlock h%d size=%u hash=%08x" % (hid, size, h))
         self._ret_stdcall(mu, 0, 1)
 
@@ -493,6 +505,8 @@ class Pc:
         self.p32(G_955A5C, 0)
         self.p32(G_8A89F4, 0)
         self.sentinel_on_release = 0
+        self.move_slots_on_release = False
+        self.move_slots_on_unlock = False
         self.advance_on_create = False
         self.kinds = []
         self.vb_calls = self.ib_calls = self.tex_calls = 0
@@ -641,6 +655,28 @@ class Pc:
         r = self.call(V_42E4F0, args=[BANK]) & 0xff
         self.emit("obj-basic early ret=%d b230=%u b234=%u"
                   % (r, self.g32(G_B230), self.g32(G_B234)))
+
+    def scenario_obj_unlock(self):
+        self.reset()
+        self.setup_objects(1)
+        self.call(V_42E490, regs={UC_X86_REG_EAX: BANK})
+        self.move_slots_on_unlock = True
+        self.call(V_42E4F0, args=[BANK])
+        self.flush_trace("obj-unlock")
+        self.emit("obj-unlock old=%d new=%d" % (
+            self.g32(SYSTEM + 0x240) == 0x600, self.g32(SYSTEM + 0x1000) != 0x600))
+
+    def scenario_obj_move(self):
+        self.reset()
+        self.setup_objects(1)
+        self.call(V_42E490, regs={UC_X86_REG_EAX: BANK})
+        self.call(V_42E4F0, args=[BANK])
+        self.flush_trace("obj-move")
+        self.move_slots_on_release = True
+        self.call(V_42E9C0, regs={UC_X86_REG_ECX: 1}, args=[BANK])
+        self.flush_trace("obj-move")
+        self.emit("obj-move old=%d,%d new=%d,%d" % tuple(
+            self.g32(SYSTEM + off) != 0 for off in (0x240, 0x200, 0x1000, 0x1040)))
 
     def scenario_obj_fail(self):
         self.reset()
@@ -872,6 +908,8 @@ class Pc:
         self.out = []
         self.scenario_obj_basic()
         self.scenario_obj_fail()
+        self.scenario_obj_move()
+        self.scenario_obj_unlock()
         self.scenario_tex_basic()
         self.scenario_tex_cursor()
         self.scenario_tex_fail()
@@ -912,7 +950,7 @@ def main():
     if mismatches:
         print("FAIL: %d mismatching lines" % mismatches, file=sys.stderr)
         return 1
-    print("pmt loader: %d lines, 0 mismatches (11 scenarios)" % len(expected))
+    print("pmt loader: %d lines, 0 mismatches (13 scenarios)" % len(expected))
     return 0
 
 

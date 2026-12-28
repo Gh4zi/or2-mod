@@ -90,6 +90,8 @@ struct PmtObjectInfo
     int materials;
 };
 
+struct PmtGroup;
+
 struct PmtObject
 {
     u32 tag;
@@ -100,7 +102,7 @@ struct PmtObject
     u32 pad14;
     PmtObjectInfo *info;
     u32 pad1c[5];
-    u8 *groups;
+    PmtGroup *groups;
     u8 *materials;
     u32 pad38;
 };
@@ -115,6 +117,9 @@ struct PmtGroup
     u32 pad24;
     u32 pad28;
 };
+
+typedef char PmtObjectSizeCheck[sizeof(PmtObject) == 0x3c ? 1 : -1];
+typedef char PmtGroupSizeCheck[sizeof(PmtGroup) == 0x2c ? 1 : -1];
 
 // Streamed bank slot (global array g_956d88, 0x2c bytes each).
 struct PmtStreamSlot
@@ -197,8 +202,8 @@ int FUN_42e4f0(PmtBank *bank)
     if (g_95b230 >= bank->object_count)
         return 1;
     u8 *base = *bank->system_ref;
-    u32 object_index = g_95b230;
-    PmtObject *obj = (PmtObject *)(base + g_95b234 + object_index * 0x3c);
+    PmtObject *objects = (PmtObject *)(base + g_95b234);
+    PmtObject *obj = &objects[g_95b230];
     obj->index_slots = (u32 *)reloc_ptr(obj->index_slots, base);
     obj->vertex_slots = (u32 *)reloc_ptr(obj->vertex_slots, base);
     obj->records = reloc_ptr(obj->records, base);
@@ -210,60 +215,58 @@ int FUN_42e4f0(PmtBank *bank)
     obj->pad1c[2] = (u32)(size_t)reloc_ptr((void *)obj->pad1c[2], base);
     obj->pad1c[3] = (u32)(size_t)reloc_ptr((void *)obj->pad1c[3], base);
     obj->pad1c[4] = (u32)(size_t)reloc_ptr((void *)obj->pad1c[4], base);
-    obj->groups = reloc_ptr(obj->groups, base);
+    obj->groups = (PmtGroup *)reloc_ptr(obj->groups, base);
     obj->materials = reloc_ptr(obj->materials, base);
     obj->pad38 = (u32)(size_t)reloc_ptr((void *)obj->pad38, base);
 
     int groups = obj->info->groups;
     if (groups > 0)
     {
-        u32 group_off = 0;
-        for (int g = 0; g < groups; g++, group_off += 0x2c)
+        for (int g = 0; g < groups; ++g)
         {
-            PmtGroup *group = (PmtGroup *)(obj->groups + group_off);
-            int frames = group->frames;
-            for (int f = 0; f < frames; f++)
+            // Keep the array base, but reload the active object across device calls.
+            for (int f = 0; f < objects[g_95b230].groups[g].frames; ++f)
             {
-                u32 *slot = (u32 *)((u8 *)obj->vertex_slots + g * 16 + f * 4);
-                u32 source = *(u32 *)(base + *slot + 4);
+                const u32 index = (u32)g * 4 + f;
+                u32 source = *(u32 *)(base + objects[g_95b230].vertex_slots[index] + 4);
                 IDirect3DVertexBuffer9 *vb = 0;
-                if (g_89bd60_device->CreateVertexBuffer(group->vertex_len, 0, 0, 1,
+                if (g_89bd60_device->CreateVertexBuffer(objects[g_95b230].groups[g].vertex_len, 0, 0, 1,
                         (void **)&vb, 0) == 0)
                 {
                     void *data = 0;
-                    vb->Lock(0, group->vertex_len, &data, 0);
-                    memcpy(data, bank->video + source, group->vertex_len);
+                    vb->Lock(0, objects[g_95b230].groups[g].vertex_len, &data, 0);
+                    memcpy(data, bank->video + source, objects[g_95b230].groups[g].vertex_len);
                     vb->Unlock();
-                    *slot = (u32)(size_t)vb;
+                    objects[g_95b230].vertex_slots[index] = (u32)(size_t)vb;
                 }
                 else
-                    *slot = 0;
+                    objects[g_95b230].vertex_slots[index] = 0;
             }
             {
-                u32 *slot = (u32 *)((u8 *)obj->index_slots + g * 4);
-                u32 source = *(u32 *)(base + *slot + 4);
+                u32 source = *(u32 *)(base + objects[g_95b230].index_slots[g] + 4);
                 IDirect3DIndexBuffer9 *ib = 0;
-                if (g_89bd60_device->CreateIndexBuffer(group->index_len, 0, 0x65, 1,
+                if (g_89bd60_device->CreateIndexBuffer(objects[g_95b230].groups[g].index_len, 0, 0x65, 1,
                         (void **)&ib, 0) == 0)
                 {
                     void *data = 0;
-                    ib->Lock(0, group->index_len, &data, 0);
-                    memcpy(data, base + source, group->index_len);
+                    ib->Lock(0, objects[g_95b230].groups[g].index_len, &data, 0);
+                    memcpy(data, base + source, objects[g_95b230].groups[g].index_len);
                     ib->Unlock();
-                    *slot = (u32)(size_t)ib;
+                    objects[g_95b230].index_slots[g] = (u32)(size_t)ib;
                 }
                 else
-                    *slot = 0;
+                    objects[g_95b230].index_slots[g] = 0;
             }
-            int count = obj->info->materials;
+            int count = objects[g_95b230].info->materials;
             if (count > 0)
             {
                 u32 rec_off = (u32)count * (u32)g * 0x18;
                 u32 mat_off = 0;
                 for (int k = 0; k < count; k++)
                 {
-                    FUN_40fd70(obj->records + rec_off, obj->materials + mat_off,
-                        obj->groups + group_off);
+                    FUN_40fd70(objects[g_95b230].records + rec_off,
+                        objects[g_95b230].materials + mat_off,
+                        &objects[g_95b230].groups[g]);
                     rec_off += 0x18;
                     mat_off += 0x58;
                 }
@@ -350,28 +353,24 @@ void FUN_42e9c0(PmtBank *bank, int count)
             goto done;
         do
         {
-            int groups = obj->info->groups;
-            u32 group_off = 0;
-            for (int g = 0; g < groups; g++, group_off += 0x2c)
+            // Release can replace the slot arrays and change the remaining work.
+            for (int g = 0; g < obj->info->groups; ++g)
             {
-                PmtGroup *group = (PmtGroup *)(obj->groups + group_off);
-                int frames = group->frames;
-                for (int f = 0; f < frames; f++)
+                for (int f = 0; f < obj->groups[g].frames; ++f)
                 {
-                    u32 *slot = (u32 *)((u8 *)obj->vertex_slots + g * 16 + f * 4);
-                    u32 handle = *slot;
+                    const u32 index = (u32)g * 4 + f;
+                    u32 handle = obj->vertex_slots[index];
                     if (handle)
                     {
                         ((IDirect3DVertexBuffer9 *)(size_t)handle)->Release();
-                        *slot = 0;
+                        obj->vertex_slots[index] = 0;
                     }
                 }
-                u32 *slot = (u32 *)((u8 *)obj->index_slots + g * 4);
-                u32 handle = *slot;
+                u32 handle = obj->index_slots[g];
                 if (handle)
                 {
                     ((IDirect3DIndexBuffer9 *)(size_t)handle)->Release();
-                    *slot = 0;
+                    obj->index_slots[g] = 0;
                 }
             }
             obj = (PmtObject *)((u8 *)obj + 0x3c);

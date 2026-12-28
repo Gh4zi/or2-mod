@@ -256,8 +256,9 @@ compiler output cannot reproduce their full recorded byte ranges.
 
 `compare_pmt_loader.py` drives the reconstructed
 `tools/matching/data/src/game/pmt_loader.cpp` (compiled with MSVC 14.44) and the
-original PC bytes in Unicorn through 11 scenarios (310 compared output lines). The cases cover
-object load (2 objects), object creation failure, texture load (cube + ordinary),
+original PC bytes in Unicorn through 13 scenarios (349 compared output lines). The cases cover
+object load (2 objects), object creation failure, slot replacement during Unlock and Release,
+texture load (cube + ordinary),
 texture failure, separate system and table bases, cursor changes during creation,
 a fixed sentinel and a sentinel changed by Release. The four streaming cases cover
 normal loading, cursor changes during creation, texture creation failure and data clearing.
@@ -275,7 +276,7 @@ cl /nologo /O2 /EHsc /DPMT_RUNNER /I tools\matching\data\include ^
 ```sh
 python tools/matching/unicorn/compare_pmt_loader.py \
   --image unpacked_image.bin --runner pmt_loader_runner.exe
-# expected: pmt loader: 310 lines, 0 mismatches (11 scenarios)
+# expected: pmt loader: 349 lines, 0 mismatches (13 scenarios)
 ```
 
 The oracle maps the `0x590000`-byte image at `0x400000` plus the bank/system/
