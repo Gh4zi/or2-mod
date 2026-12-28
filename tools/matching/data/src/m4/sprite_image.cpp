@@ -135,11 +135,13 @@ void FUN_42a0a0(Image_42a0a0 *img)
         bottom = desc.Height;
     int rectTop = desc.Height - bottom;
     int rectBottom = desc.Height - top;
-    if (right - left > 2)
-        right--;
+    // The x86 SUB wraps before the signed crop test. Keep DEC and the
+    // extents in the same 32-bit arithmetic, including across INT_MIN.
+    if ((int)((unsigned)right - (unsigned)left) > 2)
+        right = (int)((unsigned)right - 1u);
     int rect[4] = { left, rectTop, right, rectBottom };
-    int rw = right - left;
-    int rh = rectBottom - rectTop;
+    int rw = (int)((unsigned)right - (unsigned)left);
+    int rh = (int)((unsigned)rectBottom - (unsigned)rectTop);
     float sx = img->scaleX;
     float sy = img->scaleY;
     if (e & 2)
