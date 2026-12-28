@@ -273,19 +273,28 @@ def run(cmd, env, cwd=None):
     return r.returncode, r.stdout + r.stderr
 
 
-# Verified external storage in the Steam image. Only bind unresolved data,
-# never functions or globals actually defined by the reconstructed sources.
-# 423300/423400 use the cache table, cursor and count, 423f90 uses the
-# queues and worker, and 424080/424090 share the cached disc path.
-STREAM_DATA = {
-    'g_955a98', 'g_955a9c', 'g_955aa0',
-    'g_955a5c', 'g_955a88', 'g_955a90', 'g_955aa4', 'g_955aac',
-    'g_95b008',
+# External storage verified in the 32-bit Steam image. Numbers in comments
+# identify instructions using these globals. Bind data references only in
+# the comparison link, leaving generated storage intact in other builds.
+STEAM_DATA = {
+    # Ghost save, download and ranking (4664b4, 466565, 466de0, 466de9, 466e30).
+    'g_7f9228_s', 'g_7f8ef4', 'g_7f92b8', 'g_7f9224_g', 'g_7f92c4',
+    # Cache, job queues, allocator and disc path (423400, 423f9c, 424452, 424080).
+    'g_955a98', 'g_955a9c', 'g_955aa0', 'g_753d2c',
+    'g_955a5c', 'g_955a88', 'g_955a90', 'g_955aa4', 'g_955aac', 'g_95b008',
+    # Sprite state and scales (42a0a0, 42a1c0, 42a1d7, 42a226, 42a23c).
+    'g_95b218', 'g_619a34', 'g_628064', 'g_740c94', 'g_740c98',
+    # PMT tables, device and cursors (42e4ba, 42e5ba, 42e88e, 42eada).
+    'g_89bd60_device', 'g_95b230', 'g_95b234', 'g_95b22c', 'g_957be0', 'g_8a89f4',
+    # Streamed banks, requests and diagnostics (42fe3f, 42fe76, 42feae,
+    # 42febb, 42ff45, 42ff9b, 4300b9, 430104, 43018f).
+    'g_956d88', 'g_95b254', 'g_95b258', 'g_95a540', 'g_95a548', 'g_95b25c',
+    'g_772464', 'g_772468', 'g_6255d5', 'g_6268e0', 'g_6270ec',
 }
 
 
-def stream_data_address(name):
-    if name.startswith('?') and '@@3' in name and plain_name(name) in STREAM_DATA:
+def steam_data_address(name):
+    if re.match(r'^\?\w+@@3', name) and plain_name(name) in STEAM_DATA:
         return sym_to_va(name, {})
     return None
 
@@ -302,7 +311,7 @@ def game_order(symbols, stubs, funcs, names):
     return sorted(ordered, key=lambda name: (ordered[name], name))
 
 
-def build(verbose=False, defines=(), bdir=None, order_game=False):
+def build(verbose=False, defines=(), bdir=None, steam_layout=False):
     bdir = bdir or BUILD
     env = tool_env()
     os.makedirs(os.path.join(bdir, 'obj'), exist_ok=True)
@@ -347,7 +356,7 @@ def build(verbose=False, defines=(), bdir=None, order_game=False):
             break
         old_count = len(absolute)
         for name in missing:
-            address = stream_data_address(name)
+            address = steam_data_address(name) if steam_layout else None
             if address is not None:
                 absolute[name] = address
         missing = [name for name in missing if name not in absolute]
@@ -379,7 +388,7 @@ def build(verbose=False, defines=(), bdir=None, order_game=False):
             sys.stdout.write(out)
             raise SystemExit('link failed')
         names = sorted(set(names) | set(new))
-    if order_game:
+    if steam_layout:
         # The first map identifies the actual decorated symbols retained by
         # LTCG. Re-link those functions in Steam order so relative branches
         # reflect the reconstructed code sizes. No padding or byte rewriting.

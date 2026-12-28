@@ -121,6 +121,8 @@ def publish(records, out, commit, diagnostics=None):
     out.mkdir(parents=True, exist_ok=True)
     rows, units = {}, []
     lines = ['# Strict Steam byte comparison', '', f'Built from `{commit}` with VC71.', '',
+             'The comparison DLL requests Steam function order and binds verified external data to Steam addresses. '
+             'It is for measurement only. No reference code is linked into it.', '',
              'Each match covers every byte in the recorded range. Address differences count. '
              'Unknown includes missing, ambiguous and short ranges. Historical library matches are excluded.', '',
              '[Function inventory](functions.csv)', '',
@@ -161,7 +163,15 @@ if __name__ == '__main__':
         raise SystemExit('Wrong Steam reference')
     docs = Path(__file__).resolve().parents[2] / 'docs' / 'decomp'
     diagnostics = documented_ranges(docs / 'FUNCTION_MAP.md')
-    dll, linkmap, stubs = mtool.build(order_game=True)
-    records = list(compare(ref, mtool.PE(dll), mtool.parse_map(linkmap), stubs,
-                           mtool.load_functions(), mtool.load_symbols(), diagnostics))
+    dll, linkmap, stubs = mtool.build(steam_layout=True)
+    symbols = mtool.parse_map(linkmap)
+    names = mtool.load_symbols()
+    # Compare spacing across the complete destructor and its secondary thunk.
+    for addr, name, function in symbols:
+        if function and name not in stubs:
+            va = mtool.sym_to_va(name, names) if name.startswith('?') else None
+            if va is not None and 0x4380d0 <= va <= 0x438d10:
+                print(f'task layout {va:06x} at {addr:08x}')
+    records = list(compare(ref, mtool.PE(dll), symbols, stubs,
+                           mtool.load_functions(), names, diagnostics))
     publish(records, Path(mtool.MDIR)/'exact', os.environ['GITHUB_SHA'], diagnostics)

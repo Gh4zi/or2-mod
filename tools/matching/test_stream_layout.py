@@ -8,11 +8,13 @@ import mtool
 
 
 class StreamLayout(unittest.TestCase):
-    def test_bind_only_stream_data(self):
+    def test_bind_only_verified_data(self):
         for name in ('?FUN_424080@@YAXXZ', '?g_95b008@@YAXXZ',
                      '?g_95b009@@3PADA', '?other@g_95b008@@3IA'):
-            self.assertIsNone(mtool.stream_data_address(name))
-        self.assertEqual(mtool.stream_data_address('?g_95b008@@3PADA'), 0x95b008)
+            self.assertIsNone(mtool.steam_data_address(name))
+        self.assertEqual(mtool.steam_data_address('?g_95b008@@3PADA'), 0x95b008)
+        self.assertEqual(mtool.steam_data_address('?g_7f9228_s@@3PAUGhost@@A'), 0x7f9228)
+        self.assertIsNone(mtool.steam_data_address('?g_95b008@Other@@3PADA'))
 
     def test_order_only_retained_game_functions(self):
         thunk = '??_EC_4380a0@@WBE@AEPAXI@Z'
