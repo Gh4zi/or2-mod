@@ -47,6 +47,20 @@ def compare(ref, image, symbols, stubs, funcs, names):
         yield (f'{va:x}', size, region, status)
 
 
+def saved_progress(path):
+    if not path.is_file():
+        return ['## Saved progress unavailable', '']
+    table = path.read_text(encoding='utf-8').split('## Function inventory', 1)[0]
+    rows = [line for line in table.splitlines() if line.startswith('|')]
+    if not any('**Total**' in row for row in rows):
+        return ['## Saved progress unavailable', '']
+    return ['## Saved matching progress', '',
+            'Historical totals include resolved relocations and library matches. '
+            'Game and Demonware lack individual historical address records. '
+            'The strict results below may overlap and use a different inventory. '
+            'Do not add these counts.', '', *rows, '']
+
+
 def publish(records, out, commit):
     groups = defaultdict(list)
     for row in records:
@@ -75,6 +89,7 @@ def publish(records, out, commit):
     (out/'report.json').write_text(json.dumps(report,indent=2), encoding='utf-8')
     svg = tracker.draw(rows,total).replace('LAST MEASURED','RAW BYTES  '+commit[:8])
     (out/'map.svg').write_text(svg, encoding='utf-8')
+    lines = saved_progress(out.parent / 'PROGRESS.md') + lines
     (out/'README.md').write_text('\n'.join(lines)+'\n', encoding='utf-8')
     with (out/'functions.csv').open('w',newline='') as f:
         writer = csv.writer(f)
