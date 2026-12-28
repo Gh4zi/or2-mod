@@ -14,7 +14,7 @@ Historical totals include resolved relocations and library matches. Game and Dem
 
 # Strict Steam byte comparison
 
-Built from `514217eadcdd3806948a37dcb403092f12929c20` with VC71.
+Built from `e7026099edbeab762e63e3f9f4df428991ff21da` with VC71.
 
 The comparison DLL requests Steam function order and binds verified external data to Steam addresses. It is for measurement only. No reference code is linked into it.
 
@@ -27,7 +27,7 @@ Each match covers every byte in the recorded range. Address differences count. U
 | crt | 0 | 1 | 873 | 0 / 83122 |
 | demonware | 210 | 901 | 268 | 6224 / 228470 |
 | dxerr | 0 | 0 | 14 | 0 / 76890 |
-| game | 322 | 4203 | 384 | 18435 / 1132862 |
+| game | 323 | 4202 | 384 | 18462 / 1132862 |
 | vorbis | 0 | 0 | 151 | 0 / 69414 |
 | zlib | 0 | 0 | 12 | 0 / 9195 |
 
