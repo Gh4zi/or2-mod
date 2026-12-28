@@ -108,10 +108,9 @@ int FUN_423400(u32 key, u32 subkey, u32 *out)
     volatile CacheSlot &reserved = table[i];
     reserved.key = key;
     reserved.subkey = subkey;
-    ++table[i].users;
-    ++i;
-    g_955a9c = i;
-    if (i >= count)
+    ++reserved.users;
+    g_955a9c = i + 1;
+    if (g_955a9c >= count)
         g_955a9c = 0;
     return 0;
 }
