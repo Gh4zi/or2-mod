@@ -1,0 +1,18 @@
+name: Decomp dependency inventory
+on:
+  push:
+    branches: [decomp]
+    paths: ['.github/workflows/decomp-inventory.yml']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          git ls-tree HEAD
+          for d in .github .github/workflows tools docs src tools/matching tools/oracle; do echo "DIR $d"; git ls-tree HEAD:$d || true; done
+          git grep -nE '(src/|platforms/|deps/|tools/|tests/|docs/)' -- 'tools/matching/*.py' 'tools/matching/*.sh' 'tools/matching/*.cpp' 'tools/matching/*.hpp' ':!tools/matching/data/src' | cut -c1-165 | head -120 || true
