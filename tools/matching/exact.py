@@ -166,12 +166,18 @@ if __name__ == '__main__':
     dll, linkmap, stubs = mtool.build(steam_layout=True)
     symbols = mtool.parse_map(linkmap)
     names = mtool.load_symbols()
+    image = mtool.PE(dll)
+    boundaries = sorted({addr for addr, _, _ in symbols})
     # Compare spacing across the complete destructor and its secondary thunk.
     for addr, name, function in symbols:
         if function and name not in stubs:
             va = mtool.sym_to_va(name, names) if name.startswith('?') else None
             if va is not None and 0x4380d0 <= va <= 0x438d10:
                 print(f'task layout {va:06x} at {addr:08x}')
-    records = list(compare(ref, mtool.PE(dll), symbols, stubs,
+            if va in (0x438c60, 0x423400, 0x423f90):
+                boundary = boundaries[bisect.bisect_right(boundaries, addr)]
+                size = min(256, boundary - addr)
+                print(f'VC71 codegen {va:06x} {addr:08x} {image.read(addr, size).hex()}')
+    records = list(compare(ref, image, symbols, stubs,
                            mtool.load_functions(), names, diagnostics))
     publish(records, Path(mtool.MDIR)/'exact', os.environ['GITHUB_SHA'], diagnostics)

@@ -277,6 +277,8 @@ def run(cmd, env, cwd=None):
 # identify instructions using these globals. Bind data references only in
 # the comparison link, leaving generated storage intact in other builds.
 STEAM_DATA = {
+    # Shutdown registry, shared by the accessor and cleanup (438c60, 438cf0).
+    'g_85deb0_r', 'g_85deb0',
     # Ghost save, download and ranking (4664b4, 466565, 466de0, 466de9, 466e30).
     'g_7f9228_s', 'g_7f8ef4', 'g_7f92b8', 'g_7f9224_g', 'g_7f92c4',
     # Cache, job queues, allocator and disc path (423400, 423f9c, 424452, 424080).
