@@ -62,8 +62,26 @@ OutRun is a Sega trademark. This project is independent of Sega and Sumo Digital
 
 ## Decompilation progress
 
+### Saved matching progress
+
+| Region | Matched functions | Matched code bytes |
+|---|---:|---:|
+| **Total** | **5,011 / 7,338 (68.29%)** | **621,616 / 1,599,953 (38.85%)** |
+| Game | 3,668 / 4,908 (74.74%) | 486,877 / 1,132,862 (42.98%) |
+| Demonware | 1,017 / 1,379 (73.75%) | 87,484 / 228,470 (38.29%) |
+| CRT | 326 / 874 (37.30%) | 47,255 / 83,122 (56.85%) |
+| DXErr | 0 / 14 | 0 / 76,890 |
+| Vorbis | 0 / 151 | 0 / 69,414 |
+| zlib | 0 / 12 | 0 / 9,195 |
+
+This historical baseline includes relocation-aware comparisons and library matches. The saved game and Demonware totals lack individual address records. [Report history](https://github.com/Gh4zi/or2-mod/commits/decomp/tools/matching/data/PROGRESS.md) tracks revisions.
+
+### Raw byte comparison by build
+
+The map measures exact bytes for the build named in its header. Its inventory can differ from the saved baseline. The two measurements overlap and cannot be added together.
+
 [![Steam PC byte matching by region on decomp](https://raw.githubusercontent.com/Gh4zi/or2-mod/decomp/tools/matching/data/tracker/map.svg)](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/PROGRESS.md)
 
 [Measured totals](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/PROGRESS.md) · [Function status](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/tracker/functions.csv) · [Largest game functions first](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/tracker/remaining.csv) · [ByteMatch report](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/tracker/report.json)
 
-The map follows the latest recorded Steam PC measurements on `decomp`. Unknown addresses await individual verification. Library matches count toward coverage. Platform fixes and gameplay tests are tracked separately.
+Platform fixes and gameplay tests are tracked separately.
