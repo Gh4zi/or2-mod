@@ -87,7 +87,7 @@ jobs:
           SOURCE: ${{ secrets.OR2_EXE_URL }}
         run: |
           if (!$env:SOURCE) {
-            Write-Warning 'OR2_EXE_URL missing. Snapshot only.'
+            Write-Warning 'Reference missing. Checking link coverage only.'
           @'
           import sys, os
           sys.path.insert(0, "tools/matching")
@@ -108,8 +108,7 @@ jobs:
                   print(f"- {region} {len(found & group)} / {len(group)}", file=out)
           '@ | python -
             if ($LASTEXITCODE) { throw 'Full matching build failed' }
-            python tools/matching/tracker.py snapshot
-            exit $LASTEXITCODE
+            throw 'Byte verification blocked. Configure OR2_EXE_URL and OR2_EXE_SHA256. No saved results published.'
           }
           $target = Join-Path $env:RUNNER_TEMP 'reference.exe'
           curl.exe --proto '=https' --proto-redir '=https' --location --fail --silent --max-time 120 --max-filesize 33554432 -o $target -- $env:SOURCE
@@ -126,6 +125,8 @@ jobs:
           python tools/matching/mtool.py diff *> "$env:RUNNER_TEMP/compare.log"
           if ($LASTEXITCODE) { throw 'Comparison failed. Private log withheld.' }
           python tools/matching/tracker.py verify
+          if ($LASTEXITCODE) { throw 'Verification failed' }
+          "Compared against the pinned reference at commit $env:GITHUB_SHA" >> $env:GITHUB_STEP_SUMMARY
       - name: Remove private inputs
         if: always()
         shell: pwsh
