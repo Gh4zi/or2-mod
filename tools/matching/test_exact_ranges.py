@@ -75,6 +75,18 @@ class StrictRangeTests(unittest.TestCase):
         self.assertIsNone(steam_data_address('?FUN_780140@@YAHXZ'))
         self.assertIsNone(steam_data_address('?g_780140@@YAHXZ'))
 
+    def test_layout_stops_before_next_symbol(self):
+        va = 0x400000
+        symbols = [(va, 'reader', True), (va + 16, 'next', True)]
+        args = (Image(bytes(256)), Image(bytes(15) + b'xy' + bytes(239)),
+                symbols, set(), {va: (17, 'game')}, {'reader': va})
+        diagnostics = {va: None}
+        rows = list(compare(*args, diagnostics, show_layout=True))
+        self.assertEqual(rows, list(compare(*args)))
+        self.assertEqual(rows[0][3], 'unknown')
+        self.assertIn('common prefix 15/16', diagnostics[va][2])
+        self.assertIn('`' + '00'*15 + '78`', diagnostics[va][2])
+
     def test_handoff_addresses(self):
         path = Path(__file__).resolve().parents[2] / 'docs/decomp/FUNCTION_MAP.md'
         targets = documented_ranges(path)
