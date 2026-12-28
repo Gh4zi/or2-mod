@@ -62,18 +62,24 @@ OutRun is a Sega trademark. This project is independent of Sega and Sumo Digital
 
 ## Decompilation progress
 
+### Historical matching progress
+
+**5,011 / 7,338 functions** (68.29%) · **621,616 / 1,599,953 bytes** (38.85%)
+
+[![Historical matching progress](tools/matching/data/tracker/map.svg)](tools/matching/data/tracker/map.svg)
+
 ### Strict Steam progress
 
 <!-- steam-progress -->
 
 **540 / 7,339 functions** (7.36%) · **25,114 / 1,599,953 bytes** (1.57%)
 
-[![Steam matching progress](tools/matching/data/tracker/map.svg?v=40264b7173df)](tools/matching/data/tracker/map.svg)
+[![Steam matching progress](tools/matching/data/exact/map.svg?v=40264b7173df)](tools/matching/data/exact/map.svg)
 
 VC71 build [`40264b71`](https://github.com/Gh4zi/or2-mod/commit/40264b7173dfcbae0752074702cc73f5a6a9e450) · [Strict results](tools/matching/data/exact/README.md) · [Function inventory](tools/matching/data/exact/functions.csv) · [ByteMatch](https://bytematch.dev/Gh4zi/or2-mod)
 
 <!-- /steam-progress -->
 
-The map counts exact byte matches. The [historical baseline](tools/matching/data/PROGRESS.md) includes relocation-aware comparisons and library matches. The two measurements overlap.
+The strict map counts exact byte matches. The [historical baseline](tools/matching/data/PROGRESS.md) includes relocation-aware comparisons and library matches. The two measurements overlap.
 
 Platform fixes and gameplay tests are tracked separately.

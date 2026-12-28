@@ -138,8 +138,7 @@ jobs:
       - name: Update strict report and README map
         run: |
           python tools/matching/exact.py --refresh-readme
-          cp tools/matching/data/exact/map.svg tools/matching/data/tracker/map.svg
-          git add -f README.md tools/matching/data/exact tools/matching/data/tracker/map.svg
+          git add -f README.md tools/matching/data/exact
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

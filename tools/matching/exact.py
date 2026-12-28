@@ -114,14 +114,14 @@ def update_readme(path, report, commit):
     if text.count(start) != 1 or text.count(end) != 1 or text.index(start) > text.index(end):
         raise ValueError('Expected one Steam progress block')
     m = report['measures']
-    image = f'tools/matching/data/tracker/map.svg?v={commit[:12]}'
+    image = f'tools/matching/data/exact/map.svg?v={commit[:12]}'
     block = [
         start, '',
         f"**{m['matched_functions']:,} / {m['total_functions']:,} functions** "
         f"({m['matched_functions_percent']:.2f}%) · "
         f"**{int(m['matched_code']):,} / {int(m['total_code']):,} bytes** "
         f"({m['matched_code_percent']:.2f}%)", '',
-        f'[![Steam matching progress]({image})](tools/matching/data/tracker/map.svg)', '',
+        f'[![Steam matching progress]({image})](tools/matching/data/exact/map.svg)', '',
         f'VC71 build [`{commit[:8]}`](https://github.com/Gh4zi/or2-mod/commit/{commit}) '
         '· [Strict results](tools/matching/data/exact/README.md) '
         '· [Function inventory](tools/matching/data/exact/functions.csv) '
