@@ -72,11 +72,11 @@ OutRun is a Sega trademark. This project is independent of Sega and Sumo Digital
 
 <!-- steam-progress -->
 
-**609 / 7,339 functions** (8.30%) · **26,455 / 1,599,953 bytes** (1.65%)
+**764 / 7,339 functions** (10.41%) · **29,857 / 1,599,953 bytes** (1.87%)
 
-[![Steam matching progress](tools/matching/data/exact/map.svg?v=fb242b94e078)](tools/matching/data/exact/map.svg)
+[![Steam matching progress](tools/matching/data/exact/map.svg?v=ef5b444c1051)](tools/matching/data/exact/map.svg)
 
-VC71 build [`fb242b94`](https://github.com/Gh4zi/or2-mod/commit/fb242b94e0784ce782f9c8d55e2aa94d07b1fc77) · [Strict results](tools/matching/data/exact/README.md) · [Function inventory](tools/matching/data/exact/functions.csv) · [ByteMatch](https://bytematch.dev/Gh4zi/or2-mod)
+VC71 build [`ef5b444c`](https://github.com/Gh4zi/or2-mod/commit/ef5b444c1051a97e628ff76512bd08c28b6dcdc8) · [Strict results](tools/matching/data/exact/README.md) · [Function inventory](tools/matching/data/exact/functions.csv) · [ByteMatch](https://bytematch.dev/Gh4zi/or2-mod)
 
 <!-- /steam-progress -->
 

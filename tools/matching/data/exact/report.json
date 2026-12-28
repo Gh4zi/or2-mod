@@ -2,12 +2,12 @@
   "version": 2,
   "measures": {
     "total_functions": 7339,
-    "matched_functions": 609,
-    "matched_functions_percent": 8.298133260662215,
+    "matched_functions": 764,
+    "matched_functions_percent": 10.410137620929282,
     "total_code": "1599953",
-    "matched_code": "26455",
-    "matched_code_percent": 1.6534860711533401,
-    "fuzzy_match_percent": 1.6534860711533401,
+    "matched_code": "29857",
+    "matched_code_percent": 1.8661173171961927,
+    "fuzzy_match_percent": 1.8661173171961927,
     "total_units": 6
   },
   "units": [
@@ -6776,12 +6776,12 @@
       "name": "game",
       "measures": {
         "total_functions": 4909,
-        "matched_functions": 392,
-        "matched_functions_percent": 7.985333061723365,
+        "matched_functions": 547,
+        "matched_functions_percent": 11.142798940721125,
         "total_code": "1132862",
-        "matched_code": "20105",
-        "matched_code_percent": 1.7747086582478713,
-        "fuzzy_match_percent": 1.7747086582478713,
+        "matched_code": "23507",
+        "matched_code_percent": 2.0750100188725544,
+        "fuzzy_match_percent": 2.0750100188725544,
         "total_units": 1
       },
       "functions": [
@@ -10866,6 +10866,12 @@
           "fuzzy_match_percent": 0
         },
         {
+          "name": "FUN_430cb0",
+          "address": "4394160",
+          "size": "529",
+          "fuzzy_match_percent": 0
+        },
+        {
           "name": "FUN_430ed0",
           "address": "4394704",
           "size": "16",
@@ -12177,19 +12183,19 @@
           "name": "FUN_43f940",
           "address": "4454720",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_43f950",
           "address": "4454736",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_43f960",
           "address": "4454752",
           "size": "24",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_43f980",
@@ -14157,7 +14163,7 @@
           "name": "FUN_44b750",
           "address": "4503376",
           "size": "33",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44b780",
@@ -14169,13 +14175,13 @@
           "name": "FUN_44b7a0",
           "address": "4503456",
           "size": "8",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44b7b0",
           "address": "4503472",
           "size": "58",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44b7f0",
@@ -14187,7 +14193,7 @@
           "name": "FUN_44b800",
           "address": "4503552",
           "size": "27",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44b820",
@@ -14217,25 +14223,25 @@
           "name": "FUN_44b9c0",
           "address": "4504000",
           "size": "11",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44b9d0",
           "address": "4504016",
           "size": "11",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44b9e0",
           "address": "4504032",
           "size": "11",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44b9f0",
           "address": "4504048",
           "size": "11",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44ba00",
@@ -14331,13 +14337,13 @@
           "name": "FUN_44bce0",
           "address": "4504800",
           "size": "49",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44bd20",
           "address": "4504864",
           "size": "44",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44bd50",
@@ -14361,67 +14367,67 @@
           "name": "FUN_44be00",
           "address": "4505088",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44be10",
           "address": "4505104",
           "size": "19",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44be30",
           "address": "4505136",
           "size": "15",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44be40",
           "address": "4505152",
           "size": "15",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44be50",
           "address": "4505168",
           "size": "38",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44be80",
           "address": "4505216",
           "size": "23",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44bea0",
           "address": "4505248",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44beb0",
           "address": "4505264",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44bec0",
           "address": "4505280",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44bed0",
           "address": "4505296",
           "size": "19",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44bef0",
           "address": "4505328",
           "size": "19",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44bf10",
@@ -14619,7 +14625,7 @@
           "name": "FUN_44c940",
           "address": "4507968",
           "size": "54",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_44c980",
@@ -14949,13 +14955,13 @@
           "name": "FUN_450230",
           "address": "4522544",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_450240",
           "address": "4522560",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_450250",
@@ -14979,7 +14985,7 @@
           "name": "FUN_4502e0",
           "address": "4522720",
           "size": "29",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_450300",
@@ -15015,109 +15021,109 @@
           "name": "FUN_4503c0",
           "address": "4522944",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4503d0",
           "address": "4522960",
           "size": "191",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_450490",
           "address": "4523152",
           "size": "195",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_450560",
           "address": "4523360",
           "size": "12",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_450570",
           "address": "4523376",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_450580",
           "address": "4523392",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_450590",
           "address": "4523408",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4505a0",
           "address": "4523424",
           "size": "12",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4505b0",
           "address": "4523440",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4505c0",
           "address": "4523456",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4505d0",
           "address": "4523472",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4505e0",
           "address": "4523488",
           "size": "7",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4505f0",
           "address": "4523504",
           "size": "12",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_450600",
           "address": "4523520",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_450610",
           "address": "4523536",
           "size": "19",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_450630",
           "address": "4523568",
           "size": "19",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_450650",
           "address": "4523600",
           "size": "24",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_450670",
           "address": "4523632",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_450680",
@@ -15129,13 +15135,13 @@
           "name": "FUN_450690",
           "address": "4523664",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4506a0",
           "address": "4523680",
           "size": "12",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4506b0",
@@ -15231,7 +15237,7 @@
           "name": "FUN_451800",
           "address": "4528128",
           "size": "53",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_451840",
@@ -15243,25 +15249,25 @@
           "name": "FUN_451880",
           "address": "4528256",
           "size": "13",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_451890",
           "address": "4528272",
           "size": "12",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4518a0",
           "address": "4528288",
           "size": "21",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4518c0",
           "address": "4528320",
           "size": "18",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4518e0",
@@ -15273,7 +15279,7 @@
           "name": "FUN_451950",
           "address": "4528464",
           "size": "24",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_451970",
@@ -15345,7 +15351,7 @@
           "name": "FUN_452370",
           "address": "4531056",
           "size": "17",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_452390",
@@ -15369,13 +15375,13 @@
           "name": "FUN_4523c0",
           "address": "4531136",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4523d0",
           "address": "4531152",
           "size": "9",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4523e0",
@@ -15429,37 +15435,37 @@
           "name": "FUN_452c50",
           "address": "4533328",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_452c60",
           "address": "4533344",
           "size": "36",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_452c90",
           "address": "4533392",
           "size": "18",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_452cb0",
           "address": "4533424",
           "size": "32",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_452cd0",
           "address": "4533456",
           "size": "33",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_452d00",
           "address": "4533504",
           "size": "25",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_452d20",
@@ -15471,31 +15477,31 @@
           "name": "FUN_452d90",
           "address": "4533648",
           "size": "32",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_452db0",
           "address": "4533680",
           "size": "32",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_452dd0",
           "address": "4533712",
           "size": "33",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_452e00",
           "address": "4533760",
           "size": "34",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_452e30",
           "address": "4533808",
           "size": "34",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_452e60",
@@ -15507,13 +15513,13 @@
           "name": "FUN_452ed0",
           "address": "4533968",
           "size": "24",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_452ef0",
           "address": "4534000",
           "size": "7",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_452f00",
@@ -15525,7 +15531,7 @@
           "name": "FUN_452f70",
           "address": "4534128",
           "size": "69",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_452fc0",
@@ -15537,31 +15543,31 @@
           "name": "FUN_453050",
           "address": "4534352",
           "size": "24",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_453070",
           "address": "4534384",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_453080",
           "address": "4534400",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_453090",
           "address": "4534416",
           "size": "141",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_453120",
           "address": "4534560",
           "size": "69",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_453170",
@@ -15579,61 +15585,61 @@
           "name": "FUN_453290",
           "address": "4534928",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4532a0",
           "address": "4534944",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4532b0",
           "address": "4534960",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4532c0",
           "address": "4534976",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4532d0",
           "address": "4534992",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4532e0",
           "address": "4535008",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4532f0",
           "address": "4535024",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_453300",
           "address": "4535040",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_453310",
           "address": "4535056",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_453320",
           "address": "4535072",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_453330",
@@ -15693,7 +15699,7 @@
           "name": "FUN_4537b0",
           "address": "4536240",
           "size": "8",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4537c0",
@@ -15735,25 +15741,25 @@
           "name": "FUN_453ca0",
           "address": "4537504",
           "size": "47",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_453cd0",
           "address": "4537552",
           "size": "67",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_453d20",
           "address": "4537632",
           "size": "37",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_453d50",
           "address": "4537680",
           "size": "74",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_453da0",
@@ -15843,19 +15849,19 @@
           "name": "FUN_454200",
           "address": "4538880",
           "size": "17",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_454220",
           "address": "4538912",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_454230",
           "address": "4538928",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_454240",
@@ -15951,7 +15957,7 @@
           "name": "FUN_4551c0",
           "address": "4542912",
           "size": "26",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4552f0",
@@ -15999,13 +16005,13 @@
           "name": "FUN_455660",
           "address": "4544096",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_455670",
           "address": "4544112",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_455680",
@@ -16017,19 +16023,19 @@
           "name": "FUN_4556e0",
           "address": "4544224",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4556f0",
           "address": "4544240",
           "size": "20",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_455710",
           "address": "4544272",
           "size": "19",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_455730",
@@ -16071,13 +16077,13 @@
           "name": "FUN_455ab0",
           "address": "4545200",
           "size": "23",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_455ad0",
           "address": "4545232",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_455ae0",
@@ -16089,25 +16095,25 @@
           "name": "FUN_455b00",
           "address": "4545280",
           "size": "11",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_455b10",
           "address": "4545296",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_455b20",
           "address": "4545312",
           "size": "20",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_455b40",
           "address": "4545344",
           "size": "20",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_455b60",
@@ -16119,19 +16125,19 @@
           "name": "FUN_455b80",
           "address": "4545408",
           "size": "31",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_455ba0",
           "address": "4545440",
           "size": "34",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_455bd0",
           "address": "4545488",
           "size": "27",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_455bf0",
@@ -16143,13 +16149,13 @@
           "name": "FUN_455c10",
           "address": "4545552",
           "size": "9",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_455c20",
           "address": "4545568",
           "size": "8",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_455c30",
@@ -16371,7 +16377,7 @@
           "name": "FUN_456da0",
           "address": "4550048",
           "size": "23",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_456dc0",
@@ -16467,7 +16473,7 @@
           "name": "FUN_4579f0",
           "address": "4553200",
           "size": "36",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_457a20",
@@ -16593,13 +16599,13 @@
           "name": "FUN_4591c0",
           "address": "4559296",
           "size": "48",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4591f0",
           "address": "4559344",
           "size": "26",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_459210",
@@ -16671,12 +16677,6 @@
           "name": "FUN_45a310",
           "address": "4563728",
           "size": "704",
-          "fuzzy_match_percent": 0
-        },
-        {
-          "name": "FUN_45a840",
-          "address": "4565056",
-          "size": "213",
           "fuzzy_match_percent": 0
         },
         {
@@ -18069,7 +18069,7 @@
           "name": "FUN_46c360",
           "address": "4637536",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_46c370",
@@ -18183,7 +18183,7 @@
           "name": "FUN_46c4e0",
           "address": "4637920",
           "size": "20",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_46c500",
@@ -21429,13 +21429,13 @@
           "name": "FUN_4920c0",
           "address": "4792512",
           "size": "11",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4920d0",
           "address": "4792528",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4920e0",
@@ -21777,43 +21777,43 @@
           "name": "FUN_495480",
           "address": "4805760",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495490",
           "address": "4805776",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4954a0",
           "address": "4805792",
           "size": "15",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4954b0",
           "address": "4805808",
           "size": "51",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4954f0",
           "address": "4805872",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495500",
           "address": "4805888",
           "size": "12",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495510",
           "address": "4805904",
           "size": "12",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495520",
@@ -21855,73 +21855,73 @@
           "name": "FUN_4957d0",
           "address": "4806608",
           "size": "8",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4957e0",
           "address": "4806624",
           "size": "8",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4957f0",
           "address": "4806640",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495800",
           "address": "4806656",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495810",
           "address": "4806672",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495820",
           "address": "4806688",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495830",
           "address": "4806704",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495840",
           "address": "4806720",
           "size": "18",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495860",
           "address": "4806752",
           "size": "19",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495880",
           "address": "4806784",
           "size": "16",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495890",
           "address": "4806800",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4958a0",
           "address": "4806816",
           "size": "29",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4958c0",
@@ -21951,7 +21951,7 @@
           "name": "FUN_495a10",
           "address": "4807184",
           "size": "10",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495a20",
@@ -21969,43 +21969,43 @@
           "name": "FUN_495b00",
           "address": "4807424",
           "size": "15",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495b10",
           "address": "4807440",
           "size": "16",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495b20",
           "address": "4807456",
           "size": "16",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495b30",
           "address": "4807472",
           "size": "38",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495b60",
           "address": "4807520",
           "size": "7",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495b70",
           "address": "4807536",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495b80",
           "address": "4807552",
           "size": "6",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495b90",
@@ -22017,7 +22017,7 @@
           "name": "FUN_495c10",
           "address": "4807696",
           "size": "8",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_495c20",
@@ -22089,13 +22089,13 @@
           "name": "FUN_4962a0",
           "address": "4809376",
           "size": "33",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4962d0",
           "address": "4809424",
           "size": "33",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_496300",
@@ -22119,19 +22119,19 @@
           "name": "FUN_496390",
           "address": "4809616",
           "size": "25",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4963b0",
           "address": "4809648",
           "size": "37",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4963e0",
           "address": "4809696",
           "size": "34",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_496410",
@@ -22155,7 +22155,7 @@
           "name": "FUN_4964b0",
           "address": "4809904",
           "size": "16",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4964c0",
@@ -29895,7 +29895,7 @@
           "name": "FUN_4ef710",
           "address": "5175056",
           "size": "27",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_4ef730",
@@ -32937,7 +32937,7 @@
           "name": "FUN_5162d0",
           "address": "5333712",
           "size": "26",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_5162f0",
@@ -33999,12 +33999,12 @@
       "name": "Game",
       "measures": {
         "total_functions": 4909,
-        "matched_functions": 392,
-        "matched_functions_percent": 7.985333061723365,
+        "matched_functions": 547,
+        "matched_functions_percent": 11.142798940721125,
         "total_code": "1132862",
-        "matched_code": "20105",
-        "matched_code_percent": 1.7747086582478713,
-        "fuzzy_match_percent": 1.7747086582478713,
+        "matched_code": "23507",
+        "matched_code_percent": 2.0750100188725544,
+        "fuzzy_match_percent": 2.0750100188725544,
         "total_units": 1
       }
     },

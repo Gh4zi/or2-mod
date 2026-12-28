@@ -1,6 +1,6 @@
 # Strict Steam byte comparison
 
-Built from `fb242b94e0784ce782f9c8d55e2aa94d07b1fc77` with VC71.
+Built from `ef5b444c1051a97e628ff76512bd08c28b6dcdc8` with VC71.
 
 The comparison DLL requests Steam function order and binds verified external data to Steam addresses. It is for measurement only. No reference code is linked into it.
 
@@ -13,7 +13,7 @@ Each match covers every byte in the recorded range. Address differences count. M
 | crt | 0 | 1 | 873 | 0 / 83122 |
 | demonware | 217 | 899 | 263 | 6350 / 228470 |
 | dxerr | 0 | 0 | 14 | 0 / 76890 |
-| game | 392 | 4128 | 389 | 20105 / 1132862 |
+| game | 547 | 3973 | 389 | 23507 / 1132862 |
 | vorbis | 0 | 0 | 151 | 0 / 69414 |
 | zlib | 0 | 0 | 12 | 0 / 9195 |
 
@@ -38,14 +38,14 @@ Offsets are relative to each entry point. Short, shared or conflicting ranges st
 
 | PC address | Bytes | Strict status | Comparison |
 |---|---:|---|---|
-| `0x500B30` | 299 | different | 48 differing bytes, first +0x40 |
+| `0x500B30` | 299 | different | 32 differing bytes, first +0x45 |
 | `0x518420` | 141 | matched | identical |
 | `0x500C60` | 561 | different | 4 differing bytes, first +0x229 |
 | `0x518360` | 190 | different | 8 differing bytes, first +0x1F |
 | `0x502C90` | 392 | different | 131 differing bytes, first +0xB |
 | `0x520960` | 38 | different | 8 differing bytes, first +0xD |
 | `0x55A930` | 4 | matched | identical |
-| `0x46C450` | 21 | different | 8 differing bytes, first +0xB |
+| `0x46C450` | 21 | different | 4 differing bytes, first +0x10 |
 | `0x4A2FA0` | 692 | different | 46 differing bytes, first +0x6 |
 | `0x4A3260` | 176 | different | 22 differing bytes, first +0x20 |
 | `0x4A3310` | 1600 | unknown | only 1472 bytes to next boundary |
@@ -58,17 +58,17 @@ Offsets are relative to each entry point. Short, shared or conflicting ranges st
 | `0x4A65C0` | 632 | unknown | only 592 bytes to next boundary |
 | `0x5034C0` | 166 | different | 26 differing bytes, first +0x5 |
 | `0x44C8D0` | 57 | matched | identical |
-| `0x44C940` | 54 | different | 16 differing bytes, first +0x1 |
+| `0x44C940` | 54 | matched | identical |
 | `0x44DC50` | 32 | different | 1 differing bytes, first +0x6 |
-| `0x4503D0` | 191 | different | 56 differing bytes, first +0x1 |
-| `0x450490` | 195 | different | 56 differing bytes, first +0xB |
-| `0x456820` | 71 | different | 38 differing bytes, first +0x9 |
-| `0x451140` | 55 | different | 14 differing bytes, first +0x10 |
-| `0x451350` | 112 | different | 107 differing bytes, first +0x1 |
-| `0x424940` | 95 | different | 31 differing bytes, first +0x1 |
+| `0x4503D0` | 191 | matched | identical |
+| `0x450490` | 195 | matched | identical |
+| `0x456820` | 71 | different | 34 differing bytes, first +0x9 |
+| `0x451140` | 55 | different | 4 differing bytes, first +0x1E |
+| `0x451350` | 112 | different | 108 differing bytes, first +0x1 |
+| `0x424940` | 95 | different | 34 differing bytes, first +0x1 |
 | `0x5036C0` | 84 | different | 8 differing bytes, first +0x8 |
 | `0x503720` | 84 | different | 8 differing bytes, first +0x8 |
-| `0x503BF0` | 478 | different | 417 differing bytes, first +0xC |
+| `0x503BF0` | 478 | different | 416 differing bytes, first +0xC |
 | `0x503A20` | 463 | different | 180 differing bytes, first +0x19 |
 | `0x4664B0` | 300 | unknown | only 288 bytes to next boundary |
 | `0x4665E0` | 186 | unknown | only 176 bytes to next boundary |
@@ -92,7 +92,7 @@ Offsets are relative to each entry point. Short, shared or conflicting ranges st
 | `0x42A0A0` | 527 | different | 437 differing bytes, first +0x7 |
 | `0x438D10` | 8 | matched | identical |
 | `0x4B0780` | 5 | matched | identical |
-| `0x535BA0` | 21 | matched | multiple locations — `?FUN_535ba0@bdNATTypeDiscoveryPacket@@QAEPAU1@I@Z` at `101364C0` (identical), `??0C_535ba0@@QAE@H@Z` at `101372E0` (identical) |
-| `0x535E50` | 12 | matched | multiple locations — `?FUN_535e50@bdIPDiscoveryPacket@@QAEPAU1@XZ` at `101364E0` (identical), `??0bdChunkHeader_535e60@@QAE@XZ` at `101372D0` (identical) |
-| `0x565B80` | 16 | matched | multiple locations — `??0Z_565b80@@QAE@XZ` at `10133460` (identical), `?FUN_565b80@bdStopwatch_565af0@@QAEPAU1@XZ` at `10136A10` (identical) |
-| `0x566230` | 11 | matched | multiple locations — `??0bdSequenceNumber@@QAE@H@Z` at `10136A90` (identical), `?FUN_566230@bdSequenceNumber@@QAEPAV1@H@Z` at `10136AB0` (identical) |
+| `0x535BA0` | 21 | matched | multiple locations — `?FUN_535ba0@bdNATTypeDiscoveryPacket@@QAEPAU1@I@Z` at `10136460` (identical), `??0C_535ba0@@QAE@H@Z` at `10137280` (identical) |
+| `0x535E50` | 12 | matched | multiple locations — `?FUN_535e50@bdIPDiscoveryPacket@@QAEPAU1@XZ` at `10136480` (identical), `??0bdChunkHeader_535e60@@QAE@XZ` at `10137270` (identical) |
+| `0x565B80` | 16 | matched | multiple locations — `??0Z_565b80@@QAE@XZ` at `10133400` (identical), `?FUN_565b80@bdStopwatch_565af0@@QAEPAU1@XZ` at `101369B0` (identical) |
+| `0x566230` | 11 | matched | multiple locations — `??0bdSequenceNumber@@QAE@H@Z` at `10136A30` (identical), `?FUN_566230@bdSequenceNumber@@QAEPAV1@H@Z` at `10136A50` (identical) |

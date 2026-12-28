@@ -3,7 +3,7 @@
 <rect width="100%" height="100%" rx="14" fill="#101b2b"/>
 <g font-family="monospace" font-size="16" fill="#eef6ff">
 <text x="20" y="34" fill="#eef6ff">OR2-MOD</text>
-<text x="150" y="34" fill="#56e0c3">STRICT STEAM BUILD  fb242b94</text>
+<text x="150" y="34" fill="#56e0c3">STRICT STEAM BUILD  ef5b444c</text>
 <text x="715" y="34" fill="#ffc56a">HISTORICAL BASELINE</text>
 <text x="20" y="70" fill="#99b2ca">REGION</text>
 <text x="150" y="70" fill="#99b2ca">FUNCTIONS</text>
@@ -11,21 +11,21 @@
 <text x="715" y="70" fill="#99b2ca">FUNCTIONS</text>
 <text x="860" y="70" fill="#99b2ca">BYTES</text>
 <text x="20" y="106" fill="#eef6ff">TOTAL</text>
-<text x="150" y="106" fill="#eef6ff">609/7,339  (8.30%)</text>
+<text x="150" y="106" fill="#eef6ff">764/7,339  (10.41%)</text>
 <rect x="150" y="115" width="208.00" height="6" rx="3" fill="#304257"/>
-<rect x="150" y="115" width="17.26" height="6" rx="3" fill="#56e0c3"/>
-<text x="395" y="106" fill="#eef6ff">26,455/1,599,953  (1.65%)</text>
+<rect x="150" y="115" width="21.65" height="6" rx="3" fill="#56e0c3"/>
+<text x="395" y="106" fill="#eef6ff">29,857/1,599,953  (1.87%)</text>
 <rect x="395" y="115" width="278.00" height="6" rx="3" fill="#304257"/>
-<rect x="395" y="115" width="4.60" height="6" rx="3" fill="#56e0c3"/>
+<rect x="395" y="115" width="5.19" height="6" rx="3" fill="#56e0c3"/>
 <text x="715" y="106" fill="#ffc56a">68.29%</text>
 <text x="860" y="106" fill="#ffc56a">38.85%</text>
 <text x="20" y="156" fill="#eef6ff">GAME</text>
-<text x="150" y="156" fill="#eef6ff">392/4,909  (7.99%)</text>
+<text x="150" y="156" fill="#eef6ff">547/4,909  (11.14%)</text>
 <rect x="150" y="165" width="208.00" height="6" rx="3" fill="#304257"/>
-<rect x="150" y="165" width="16.61" height="6" rx="3" fill="#56e0c3"/>
-<text x="395" y="156" fill="#eef6ff">20,105/1,132,862  (1.77%)</text>
+<rect x="150" y="165" width="23.18" height="6" rx="3" fill="#56e0c3"/>
+<text x="395" y="156" fill="#eef6ff">23,507/1,132,862  (2.08%)</text>
 <rect x="395" y="165" width="278.00" height="6" rx="3" fill="#304257"/>
-<rect x="395" y="165" width="4.93" height="6" rx="3" fill="#56e0c3"/>
+<rect x="395" y="165" width="5.77" height="6" rx="3" fill="#56e0c3"/>
 <text x="715" y="156" fill="#ffc56a">74.74%</text>
 <text x="860" y="156" fill="#ffc56a">42.98%</text>
 <text x="20" y="206" fill="#eef6ff">DEMONWARE</text>
