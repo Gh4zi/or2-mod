@@ -16,6 +16,19 @@ class StreamLayout(unittest.TestCase):
         self.assertEqual(mtool.steam_data_address('?g_7f9228_s@@3PAUGhost@@A'), 0x7f9228)
         self.assertIsNone(mtool.steam_data_address('?g_95b008@Other@@3PADA'))
 
+    def test_registry_aliases(self):
+        for symbol in ('?g_85deb0_r@@3PAUC_627ffc@@A', '?g_85deb0@@3PAUDeletable_40e3b0@@A'):
+            self.assertEqual(mtool.steam_data_address(symbol), 0x85deb0)
+
+    def test_import_storage_only(self):
+        for name, slot in [('WaitForSingleObject@8', 0x596114),
+                           ('CreateSemaphoreA@16', 0x596118),
+                           ('ReleaseSemaphore@12', 0x59611c),
+                           ('ResumeThread@4', 0x596124)]:
+            self.assertEqual(mtool.steam_data_address('__imp__' + name), slot)
+            self.assertIsNone(mtool.steam_data_address('_' + name))
+        self.assertIsNone(mtool.steam_data_address('__imp__ResumeThread@8'))
+
     def test_order_only_retained_game_functions(self):
         thunk = '??_EC_4380a0@@WBE@AEPAXI@Z'
         caller = '?FUN_4b0780@@YAXXZ'

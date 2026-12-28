@@ -94,16 +94,21 @@ int FUN_423400(u32 key, u32 subkey, u32 *out)
     }
 
     u32 i = g_955a9c;
-    while (table[i].users != 0)
+    if (table[i].users)
     {
-        if (++i >= count)
-            i = 0;
+        do
+        {
+            if (++i >= count)
+                i = 0;
+        } while (table[i].users);
     }
 
     *out = i;
-    table[i].key = key;
-    table[i].subkey = subkey;
-    ++table[i].users;
+    // The PC writes both keys before incrementing the slot's user count.
+    volatile CacheSlot &reserved = table[i];
+    reserved.key = key;
+    reserved.subkey = subkey;
+    ++reserved.users;
     g_955a9c = i + 1;
     if (g_955a9c >= count)
         g_955a9c = 0;
