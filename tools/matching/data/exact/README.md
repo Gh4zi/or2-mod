@@ -1,6 +1,6 @@
 # Strict Steam byte comparison
 
-Built from `d5122866bf8a8d834058c142621e2cadbc9390f2` with VC71.
+Built from `d4f15516c926c0efb8a9e199445258bfc11c35f2` with VC71.
 
 The comparison DLL requests Steam function order and binds verified external data to Steam addresses. It is for measurement only. No reference code is linked into it.
 
