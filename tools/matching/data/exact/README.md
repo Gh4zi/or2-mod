@@ -14,7 +14,7 @@ Historical totals include resolved relocations and library matches. Game and Dem
 
 # Strict Steam byte comparison
 
-Built from `5607703b362423133a496454e3a2093c5736f110` with VC71.
+Built from `e73152d7b3f05b630df6498cfb521d1ae5305337` with VC71.
 
 The comparison DLL requests Steam function order and binds verified external data to Steam addresses. It is for measurement only. No reference code is linked into it.
 
