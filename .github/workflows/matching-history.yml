@@ -1,0 +1,44 @@
+name: Matching history
+on:
+  push:
+    branches: [decomp]
+    paths:
+      - tools/matching/data/PROGRESS.md
+      - .github/workflows/matching-history.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compare saved regional counts and address evidence
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess
+          path = 'tools/matching/data/PROGRESS.md'
+          def git(*args):
+              return subprocess.check_output(['git', *args], text=True)
+          revisions = git('log', '--first-parent', '-10', '--format=%H', '--', path).splitlines()
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
+              print('## Saved matching history (latest first)', file=out)
+              print('Missing address evidence stays unknown. Changes compare saved counts only. A changed inventory starts a separate comparison.', file=out)
+              print('\n|Commit|Region|Saved functions|Change|Bytes|Address matches|Unknown addresses|', file=out)
+              print('|---|---|---|---|---|---|---|', file=out)
+              history = []
+              for rev in revisions:
+                  report = git('show', rev + ':' + path)
+                  evidence = {r:(m,u) for r,m,u in re.findall(r'<summary>(\w+) \((\d+) matched, \d+ unmatched, (\d+) unknown', report)}
+                  rows = {r:(int(m),n,b) for r,m,n,b in re.findall(r'^\| (\w+) \| (\d+) / (\d+) [^|]+\| ([^|]+)\|', report, re.M)}
+                  history.append((rev,rows,evidence))
+              for i,(rev,rows,evidence) in enumerate(history):
+                  prior = history[i+1][1] if i+1 < len(history) else {}
+                  for region,(count,total,size) in rows.items():
+                      old = prior.get(region)
+                      delta = f'{count-old[0]:+d}' if old and old[1]==total else '—'
+                      exact,unknown = evidence.get(region,('—','—'))
+                      print(f'|{rev[:8]}|{region}|{count}/{total} ({100*count/int(total):.2f}%)|{delta}|{size}|{exact}|{unknown}|', file=out)
+          PY
