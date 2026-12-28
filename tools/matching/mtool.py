@@ -880,7 +880,7 @@ def cmd_build(args):
     build(verbose=True)
 
 
-def cmd_report(args):
+def coverage():
     funcs = load_functions()
     p = os.path.join(BUILD, 'results.json')
     res = json.load(open(p)) if os.path.exists(p) else {}
@@ -897,6 +897,11 @@ def cmd_report(args):
             b = exe.read(va, 6)
             if b[:2] == b'\xff\x25' and struct.unpack_from('<I', b, 2)[0] in slots:
                 res.setdefault('%x' % va, {'ok': True, 'lib': 'import'})
+    return funcs, res
+
+
+def cmd_report(args):
+    funcs, res = coverage()
     regions = {}
     for va, (size, region) in funcs.items():
         if va in PROTECTION:

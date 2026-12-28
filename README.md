@@ -62,11 +62,8 @@ OutRun is a Sega trademark. This project is independent of Sega and Sumo Digital
 
 ## Decompilation progress
 
-The [matching report](tools/matching/data/PROGRESS.md) tracks functions that compile to the same bytes as the original Steam executable. The totals include byte-identical library routines and exclude copy-protection entry points.
+[![Steam PC byte matching by region on decomp](https://raw.githubusercontent.com/Gh4zi/or2-mod/decomp/tools/matching/data/tracker/map.svg)](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/PROGRESS.md)
 
-| Scope | Matched functions | Matched bytes |
-| --- | ---: | ---: |
-| Game code | 2,371 / 4,837 (49.02%) | 151,816 / 1,137,663 (13.34%) |
-| All tracked regions | 2,699 / 7,267 (37.14%) | 199,099 / 1,604,754 (12.41%) |
+[Measured totals](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/PROGRESS.md) · [Function status](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/tracker/functions.csv) · [Largest game functions first](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/tracker/remaining.csv) · [ByteMatch report](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/tracker/report.json)
 
-Each function counts once, so matching many short functions can leave much of the code unmatched. These figures measure binary matching. Gameplay and platform compatibility are tested separately.
+The map follows the latest recorded Steam PC measurements on `decomp`. Unknown addresses await individual verification. Library matches count toward coverage. Platform fixes and gameplay tests are tracked separately.

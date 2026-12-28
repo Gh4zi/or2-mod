@@ -1,0 +1,58 @@
+name: Steam PC matching
+on:
+  push:
+    branches: [decomp]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: steam-matching-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  report:
+    if: github.ref == 'refs/heads/decomp'
+    runs-on: ${{ vars.OR2_MATCH_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check tracker and inventory
+        run: python tools/matching/test_tracker.py
+      - name: Rebuild and compare every mapped function
+        if: vars.OR2_MATCH_RUNNER != ''
+        run: |
+          python tools/matching/mtool.py diff
+      - name: Export measured totals and guard earlier matches
+        run: python tools/matching/tracker.py ${{ vars.OR2_MATCH_RUNNER && 'verify' || 'snapshot' }}
+      - name: Publish Steam report
+        uses: actions/upload-artifact@v4
+        with:
+          name: SteamPC_report
+          path: tools/matching/data/tracker/report.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matching-dashboard
+          path: |
+            tools/matching/data/tracker/
+            tools/matching/data/PROGRESS.md
+  refresh:
+    needs: report
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: matching-dashboard
+          path: tools/matching/data
+      - name: Refresh decomp map and address tables
+        run: |
+          git add -f tools/matching/data/PROGRESS.md tools/matching/data/tracker
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh Steam PC matching dashboard"
+          git push origin HEAD:decomp
