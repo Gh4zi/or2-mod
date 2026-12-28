@@ -1,6 +1,6 @@
 # Strict Steam byte comparison
 
-Built from `ef5b444c1051a97e628ff76512bd08c28b6dcdc8` with VC71.
+Built from `018fe8ddb98401bae6d59e865e5273c497b35be0` with VC71.
 
 The comparison DLL requests Steam function order and binds verified external data to Steam addresses. It is for measurement only. No reference code is linked into it.
 
@@ -96,3 +96,10 @@ Offsets are relative to each entry point. Short, shared or conflicting ranges st
 | `0x535E50` | 12 | matched | multiple locations — `?FUN_535e50@bdIPDiscoveryPacket@@QAEPAU1@XZ` at `10136480` (identical), `??0bdChunkHeader_535e60@@QAE@XZ` at `10137270` (identical) |
 | `0x565B80` | 16 | matched | multiple locations — `??0Z_565b80@@QAE@XZ` at `10133400` (identical), `?FUN_565b80@bdStopwatch_565af0@@QAEPAU1@XZ` at `101369B0` (identical) |
 | `0x566230` | 11 | matched | multiple locations — `??0bdSequenceNumber@@QAE@H@Z` at `10136A30` (identical), `?FUN_566230@bdSequenceNumber@@QAEPAV1@H@Z` at `10136A50` (identical) |
+| `0x43D4C0` | 12 | matched | identical |
+| `0x43DBA0` | 686 | unknown | only 672 bytes to next boundary |
+| `0x515EC0` | 28 | matched | identical |
+| `0x515EE0` | 16 | matched | identical |
+| `0x456E40` | 463 | unknown | only 240 bytes to next boundary |
+| `0x457010` | 512 | unknown | only 496 bytes to next boundary |
+| `0x457600` | 367 | unknown | only 336 bytes to next boundary |
