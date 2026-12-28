@@ -80,77 +80,47 @@ jobs:
           if ($LASTEXITCODE) { throw 'VC71 compile failed' }
           & "$vc\bin\link.exe" /DLL /NOENTRY /NODEFAULTLIB /LTCG /OUT:check.dll check.obj
           if ($LASTEXITCODE -or !(Test-Path check.dll)) { throw 'VC71 link failed' }
-      - name: Check private Steam reference
+      - name: Read pinned private reference
         shell: pwsh
         env:
-          EXPECTED: ${{ secrets.OR2_EXE_SHA256 }}
-          SOURCE: ${{ secrets.OR2_EXE_URL }}
+          READ_TOKEN: ${{ secrets.OR2_REFERENCE_READ }}
         run: |
-          if (!$env:SOURCE) {
-            Write-Warning 'Reference missing. Checking link coverage only.'
+          if (!$env:READ_TOKEN) { throw 'Set OR2_REFERENCE_READ with Contents read access only to Or2-unpack' }
           @'
-          import sys, os
-          sys.path.insert(0, "tools/matching")
-          import mtool
-          dll, mapfile, stubs = mtool.build()
-          funcs = mtool.load_functions()
-          found = set()
-          for addr, name, is_func in mtool.parse_map(mapfile):
-              if not is_func or name in stubs:
-                  continue
-              match = mtool.AUTO_NAME.match(mtool.plain_name(name))
-              if match and match[1] and name.find("FUN_") >= 0:
-                  found.add(int(match[1], 16))
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
-              print("Linked function addresses by region (byte matches unverified)", file=out)
-              for region in sorted({r for _, r in funcs.values()}):
-                  group = {a for a, (_, r) in funcs.items() if r == region} - mtool.PROTECTION
-                  print(f"- {region} {len(found & group)} / {len(group)}", file=out)
+          import base64, gzip, os, pathlib, urllib.request
+          url = 'https://api.github.com/repos/Gh4zi/Or2-unpack/contents/reference/steam.gz.b64?ref=81ee1de2ad39fbe9a410262d28d114b970940a59ceb92e741ff646fbbe912632'
+          request = urllib.request.Request(url, headers={'Authorization': 'Bearer '+os.environ['READ_TOKEN'], 'Accept': 'application/vnd.github.raw+json'})
+          with urllib.request.urlopen(request,timeout=60) as response:
+              raw = gzip.decompress(base64.b64decode(response.read(),validate=True))
+          pathlib.Path(os.environ['RUNNER_TEMP'], 'reference.exe').write_bytes(raw)
           '@ | python -
-            if ($LASTEXITCODE) { throw 'Full matching build failed' }
-            throw 'Byte verification blocked. Configure OR2_EXE_URL and OR2_EXE_SHA256. No saved results published.'
-          }
-          $target = Join-Path $env:RUNNER_TEMP 'reference.exe'
-          curl.exe --proto '=https' --proto-redir '=https' --location --fail --silent --max-time 120 --max-filesize 33554432 -o $target -- $env:SOURCE
-          if ($LASTEXITCODE -or (Get-FileHash $target).Hash -ne $env:EXPECTED) { throw 'Reference download or hash check failed' }
-          python -c "import sys; sys.path.insert(0,'tools/matching'); import mtool; assert mtool.PE(sys.argv[1]).import_slots()" $target
-          if ($LASTEXITCODE) { throw 'Reference must have a readable import table' }
-          "OR2_EXE=$target" >> $env:GITHUB_ENV
-      - name: Compare mapped functions and verify totals
-        if: env.OR2_EXE != ''
+          if ($LASTEXITCODE) { throw 'Reference fetch failed' }
+      - name: Rebuild and compare strict byte ranges
         shell: pwsh
         run: |
-          $env:PATH = "C:\msys64\mingw64\bin;$env:PATH"
-          $env:OBJDUMP = (Get-Command objdump.exe -ErrorAction Stop).Source
-          python tools/matching/mtool.py diff *> "$env:RUNNER_TEMP/compare.log"
-          if ($LASTEXITCODE) { throw 'Comparison failed. Private log withheld.' }
-          python tools/matching/tracker.py verify
-          if ($LASTEXITCODE) { throw 'Verification failed' }
-          "Compared against the pinned reference at commit $env:GITHUB_SHA" >> $env:GITHUB_STEP_SUMMARY
-      - name: Remove private inputs
+          $env:OR2_EXE = Join-Path $env:RUNNER_TEMP 'reference.exe'
+          python tools/matching/exact.py
+          if ($LASTEXITCODE) { throw 'No verified report' }
+          Get-Content tools/matching/data/exact/README.md >> $env:GITHUB_STEP_SUMMARY
+      - name: Remove reference
         if: always()
         shell: pwsh
         run: |
-          foreach ($file in 'reference.exe','compare.log') {
-            $p = Join-Path $env:RUNNER_TEMP $file
-            if (Test-Path $p) { Remove-Item $p -Force }
-          }
-      - name: Publish Steam report
-        if: env.OR2_EXE != ''
-        uses: actions/upload-artifact@v4
+          $target = Join-Path $env:RUNNER_TEMP 'reference.exe'
+          if (Test-Path $target) { Remove-Item $target -Force }
+      - uses: actions/upload-artifact@v4
         with:
           name: SteamPC_report
-          path: tools/matching/data/tracker/report.json
+          path: tools/matching/data/exact/report.json
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: matching-dashboard
           path: |
-            tools/matching/data/tracker/map.svg
-            tools/matching/data/tracker/report.json
-            tools/matching/data/tracker/remaining.csv
-            tools/matching/data/tracker/functions.csv
-            tools/matching/data/PROGRESS.md
+            tools/matching/data/exact/map.svg
+            tools/matching/data/exact/report.json
+            tools/matching/data/exact/README.md
+            tools/matching/data/exact/functions.csv
   refresh:
     needs: report
     permissions:
@@ -161,13 +131,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: matching-dashboard
-          path: tools/matching/data
-      - name: Refresh decomp map and address tables
+          path: tools/matching/data/exact
+      - name: Update strict report and README map
         run: |
-          git add -f tools/matching/data/PROGRESS.md tools/matching/data/tracker
+          cp tools/matching/data/exact/map.svg tools/matching/data/tracker/map.svg
+          git add -f tools/matching/data/exact tools/matching/data/tracker/map.svg
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Refresh Steam PC matching dashboard"
+          git commit -m "Refresh strict Steam byte results [skip ci]"
           git push origin HEAD:decomp
-
