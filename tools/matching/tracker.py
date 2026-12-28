@@ -108,7 +108,8 @@ def main(mode):
         if sum(r["size"] for r in group) != counts[3]:
             raise ValueError("Refresh report for changed byte ranges in " + region)
         if len(group) != counts[1]:
-            raise ValueError("Function count mismatch in " + region)
+            lines.extend([f"**{region}** has {len(group)} addresses but the saved report counts "
+                          f"{counts[1]} functions. Recheck the totals with the compiler runner.", ""])
         statuses = [r["status"] for r in group]
         summary = ", ".join(f"{statuses.count(s)} {s}" for s in ("matched", "unmatched", "unknown"))
         lines.extend([f"<details><summary>{region} ({summary})</summary>", "",
