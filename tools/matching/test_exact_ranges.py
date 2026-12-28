@@ -1,6 +1,7 @@
 import unittest
 from pathlib import Path
 
+from mtool import steam_data_address
 from exact import compare, documented_ranges
 
 
@@ -65,6 +66,14 @@ class StrictRangeTests(unittest.TestCase):
             rows = list(compare(ref, ref, symbols + [extra], set(),
                                 {**funcs, va+32: (8, 'game')}, dict(names, shared=va+32)))
             self.assertEqual(rows[0][3], 'unknown')
+
+    def test_course_and_network_data_aliases(self):
+        self.assertEqual(steam_data_address('?g_780140@@3PAPAXA'), 0x780140)
+        self.assertEqual(steam_data_address('?g_65a7a4@@3PADA'), 0x65a7a4)
+        self.assertEqual(steam_data_address('?g_7f1938_clock@@3TClock@@A'), 0x7f1938)
+        self.assertIsNone(steam_data_address('?g_780141@@3HA'))
+        self.assertIsNone(steam_data_address('?FUN_780140@@YAHXZ'))
+        self.assertIsNone(steam_data_address('?g_780140@@YAHXZ'))
 
     def test_handoff_addresses(self):
         path = Path(__file__).resolve().parents[2] / 'docs/decomp/FUNCTION_MAP.md'
