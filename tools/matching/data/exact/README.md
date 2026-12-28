@@ -14,7 +14,7 @@ Historical totals include resolved relocations and library matches. Game and Dem
 
 # Strict Steam byte comparison
 
-Built from `85d00a0af3d953e9ce83f2dd6228c2a5cbfa562b` with VC71.
+Built from `265d1e08dfa1f6e66da568a554364b5cd633476f` with VC71.
 
 Each match covers every byte in the recorded range. Address differences count. Unknown includes missing, ambiguous and short ranges. Historical library matches are excluded.
 
