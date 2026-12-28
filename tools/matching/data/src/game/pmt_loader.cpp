@@ -4,6 +4,7 @@
 // 0x430090 / 0x430120.  The PC code runs the step functions once per frame
 // until they return 1.
 #include "matching.h"
+#include "pmt_header.h"
 #include "d3d9_min.h"
 #include <string.h>
 #include <stdlib.h>
@@ -134,8 +135,7 @@ extern u32 g_95b230;
 extern u32 g_95b234;
 extern u32 g_95b22c;
 extern u8 *g_957be0;
-extern u32 g_95a540;
-extern u32 g_95a544;
+extern PmtFileHeader g_95a540;
 extern u8 *g_95a548;
 extern u32 g_95b254;
 extern u8 *g_95b258;
@@ -424,7 +424,7 @@ int FUN_42fe20(int index, void *arg2)
         g_95b258 = (u8 *)FUN_4239c0(arg2, g_6268e0);
         if (g_95b258)
         {
-            g_772464 = FUN_423cf0(&g_95a540, 8, 0, g_95b258, 0);
+            g_772464 = FUN_423cf0(&g_95a540, sizeof(g_95a540), 0, g_95b258, 0);
             g_95b254 = 2;
         }
         break;
@@ -434,8 +434,8 @@ int FUN_42fe20(int index, void *arg2)
             FUN_440d90(arg2);
             FUN_440d10(0);
             FUN_440d50(0);
-            u8 *block = (u8 *)malloc(g_95a540 + 8);
-            u8 *trailer = block + g_95a540;
+            u8 *block = (u8 *)malloc(g_95a540.systemSize + 8);
+            u8 *trailer = block + g_95a540.systemSize;
             *(u8 **)trailer = block;
             *(u32 *)(trailer + 4) = 0;
             slot->block = trailer;
@@ -443,9 +443,9 @@ int FUN_42fe20(int index, void *arg2)
             FUN_440d70();
             FUN_49a650(slot->block);
             FUN_49a650(slot->block);
-            FUN_411940(g_95a544, &slot->data, g_6255d5, 0, g_6255d5);
-            g_772464 = FUN_423cf0(*(u8 **)slot->block, g_95a540, 0, g_95b258, 0);
-            g_772468 = FUN_423cf0(slot->data, g_95a544, 0, g_95b258, 0);
+            FUN_411940(g_95a540.dataSize, &slot->data, g_6255d5, 0, g_6255d5);
+            g_772464 = FUN_423cf0(*(u8 **)slot->block, g_95a540.systemSize, 0, g_95b258, 0);
+            g_772468 = FUN_423cf0(slot->data, g_95a540.dataSize, 0, g_95b258, 0);
             g_95b254 = 3;
         }
         break;
@@ -492,7 +492,7 @@ void FUN_430090(PmtStreamSlot *slot)
     slot->records = records;
     g_95a548 = records;
     u32 count = *(u32 *)(block + 8);
-    slot->table = (u8 *)(g_95a540 - count * 4 + (u32)(size_t)block);
+    slot->table = (u8 *)(g_95a540.systemSize - count * 4 + (u32)(size_t)block);
     *(u32 *)(block + 0x14) += (u32)(size_t)block;
     int entries = *(int *)(slot->header + 0x10);
     for (int i = 0; i < entries; i++)

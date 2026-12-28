@@ -69,7 +69,7 @@ void *(*g_753d2c)(unsigned int);
 
 int FUN_423400(u32 key, u32 subkey, u32 *out);
 void FUN_423f90(int id);
-void *FUN_424430(Pool *pool, int count, int stride, int createSem);
+void *FUN_424430(Pool *pool, u32 count, u32 stride, int createSem);
 PoolNode *FUN_4244f0(Pool *pool);
 void FUN_424580(Pool *pool, PoolNode *node);
 

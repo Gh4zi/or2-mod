@@ -179,7 +179,7 @@ void FUN_424080()
 // `count * (stride + 0xc)` bytes: the element data first, then the 12-byte
 // nodes linked both ways with the first/last ends null.  The optional
 // semaphore is created at count 1.  Returns the allocation base.
-void *FUN_424430(Pool *pool, int count, int stride, int createSem)
+void *FUN_424430(Pool *pool, u32 count, u32 stride, int createSem)
 {
     if (count == 0)
     {
@@ -192,20 +192,15 @@ void *FUN_424430(Pool *pool, int count, int stride, int createSem)
         u8 *base = (u8 *)g_753d2c(count * (stride + 0xc));
         PoolNode *nodes = (PoolNode *)(base + count * stride);
         pool->alloc = base;
-        if (count > 0)
+        for (u32 i = 0; i < count; ++i)
         {
-            for (int i = 0; i < count; i++)
-            {
-                PoolNode *n = (PoolNode *)((u8 *)nodes + i * 0xc);
-                n->data = base + i * stride;
-                n->next = (PoolNode *)((u8 *)n + 0xc);
-                n->prev = (PoolNode *)((u8 *)n - 0xc);
-            }
-            nodes->prev = 0;
-            ((PoolNode *)((u8 *)nodes + (count - 1) * 0xc))->next = 0;
-            pool->head = nodes;
-            pool->tail = (PoolNode *)((u8 *)nodes + (count - 1) * 0xc);
+            nodes[i].prev = i ? &nodes[i - 1] : 0;
+            nodes[i].next = &nodes[i + 1];
+            nodes[i].data = base + i * stride;
         }
+        nodes[count - 1].next = 0;
+        pool->head = nodes;
+        pool->tail = &nodes[count - 1];
     }
     if (createSem)
         pool->sem = CreateSemaphoreA(0, 1, 1, 0);
@@ -232,10 +227,9 @@ PoolNode *FUN_4244f0(Pool *pool)
         }
         else
         {
-            PoolNode *next = node->next;
-            pool->head = next;
-            if (next)
-                next->prev = 0;
+            pool->head = node->next;
+            if (node->next)
+                node->next->prev = 0;
         }
         node->next = 0;
     }

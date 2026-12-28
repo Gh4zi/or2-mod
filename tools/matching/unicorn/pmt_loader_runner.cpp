@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 #include "d3d9_min.h"
+#include "pmt_header.h"
 
 typedef unsigned int u32;
 typedef unsigned char u8;
@@ -19,7 +20,7 @@ typedef unsigned char u8;
 IDirect3DDevice9 *g_89bd60_device;
 u32 g_95b230, g_95b234, g_95b22c;
 u8 *g_957be0;
-u32 g_95a540, g_95a544;
+PmtFileHeader g_95a540;
 u8 *g_95a548;
 u32 g_95b254;
 u8 *g_95b258;
@@ -495,7 +496,7 @@ static void reset_all()
     g_trace.clear();
     g_95b230 = g_95b234 = g_95b22c = g_95b25c = 0;
     g_957be0 = 0;
-    g_95a540 = g_95a544 = 0;
+    g_95a540.systemSize = g_95a540.dataSize = 0;
     g_95a548 = 0;
     g_95b254 = 0;
     g_95b258 = 0;
@@ -802,7 +803,7 @@ static void setup_stream()
     g_772464 = g_772468 = 0;
     g_95b25c = 0;
     g_95a548 = 0;
-    g_95a540 = g_95a544 = 0;
+    g_95a540.systemSize = g_95a540.dataSize = 0;
     g_955a5c = (void *)0x1234;
     strcpy((char *)name_buf, "bank2");
     build_mock_file();
