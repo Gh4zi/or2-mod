@@ -875,7 +875,7 @@ static inline unsigned int U32_457010(const unsigned char *p)
     return ((((unsigned int)p[3] << 8 | p[2]) << 8 | p[1]) << 8) | p[0];
 }
 
-// NONMATCHING: register allocation and block order differ (0.90)
+// NONMATCHING: check register allocation and block order.
 int FUN_457010(const unsigned char *src, Frame_457010 *out, int tick)
 {
     const unsigned char *start = src;
@@ -891,23 +891,27 @@ int FUN_457010(const unsigned char *src, Frame_457010 *out, int tick)
         src += 2;
         f->dy = h ? Half_457010(h) : 0.0f;
         f->dz = (float)(unsigned short)(src[0] | src[1] << 8);
-        unsigned int v = U32_457010(src + 2);
-        src += 6;
+        src += 2;
+        unsigned int v = U32_457010(src);
+        src += 4;
         f->flag = (v >> 24) & 1;
         f->bits = v & 0xefffffff;
     }
     unsigned int x = U32_457010(src);
     out[3].x = *(float *)&x;
-    unsigned int y = U32_457010(src + 4);
+    src += 4;
+    unsigned int y = U32_457010(src);
     out[3].y = *(float *)&y;
-    src += 8;
+    src += 4;
     out[3].z = (float)(unsigned short)(src[0] | src[1] << 8);
     src += 2;
-    for (i = 3; i > 0; i--)
+    // Only the newest frame is absolute. Reconstruct the other three in reverse.
+    Frame_457010 *frame = out + 3;
+    for (i = 3; i > 0; --i, --frame)
     {
-        out[i - 1].x = out[i].x - out[i].dx;
-        out[i - 1].y = out[i].y - out[i].dy;
-        out[i - 1].z = (float)(short)(int)out[i].z - (float)(short)(int)out[i].dz;
+        frame[-1].x = frame->x - frame->dx;
+        frame[-1].y = frame->y - frame->dy;
+        frame[-1].z = (float)(short)(int)frame->z - (float)(short)(int)frame->dz;
     }
     return src - start;
 }
