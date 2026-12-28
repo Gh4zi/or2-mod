@@ -2,12 +2,12 @@
   "version": 2,
   "measures": {
     "total_functions": 7339,
-    "matched_functions": 540,
-    "matched_functions_percent": 7.357950674478812,
+    "matched_functions": 545,
+    "matched_functions_percent": 7.426079847390652,
     "total_code": "1599953",
-    "matched_code": "25114",
-    "matched_code_percent": 1.5696711090888296,
-    "fuzzy_match_percent": 1.5696711090888296,
+    "matched_code": "25208",
+    "matched_code_percent": 1.575546281672024,
+    "fuzzy_match_percent": 1.575546281672024,
     "total_units": 6
   },
   "units": [
@@ -41,12 +41,12 @@
       "name": "demonware",
       "measures": {
         "total_functions": 1379,
-        "matched_functions": 212,
-        "matched_functions_percent": 15.373459028281363,
+        "matched_functions": 217,
+        "matched_functions_percent": 15.736040609137056,
         "total_code": "228470",
-        "matched_code": "6256",
-        "matched_code_percent": 2.738215082943056,
-        "fuzzy_match_percent": 2.738215082943056,
+        "matched_code": "6350",
+        "matched_code_percent": 2.779358340263492,
+        "fuzzy_match_percent": 2.779358340263492,
         "total_units": 1
       },
       "functions": [
@@ -3117,6 +3117,12 @@
           "fuzzy_match_percent": 0
         },
         {
+          "name": "FUN_535ba0",
+          "address": "5462944",
+          "size": "21",
+          "fuzzy_match_percent": 100
+        },
+        {
           "name": "FUN_535bc0",
           "address": "5462976",
           "size": "266",
@@ -3133,6 +3139,12 @@
           "address": "5463264",
           "size": "71",
           "fuzzy_match_percent": 0
+        },
+        {
+          "name": "FUN_535e50",
+          "address": "5463632",
+          "size": "12",
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_535e60",
@@ -3565,6 +3577,12 @@
           "address": "5629360",
           "size": "25",
           "fuzzy_match_percent": 0
+        },
+        {
+          "name": "FUN_55e5d0",
+          "address": "5629392",
+          "size": "34",
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_55e600",
@@ -4479,6 +4497,12 @@
           "fuzzy_match_percent": 0
         },
         {
+          "name": "FUN_565b80",
+          "address": "5659520",
+          "size": "16",
+          "fuzzy_match_percent": 100
+        },
+        {
           "name": "FUN_565b90",
           "address": "5659536",
           "size": "13",
@@ -4609,6 +4633,12 @@
           "address": "5661200",
           "size": "30",
           "fuzzy_match_percent": 0
+        },
+        {
+          "name": "FUN_566230",
+          "address": "5661232",
+          "size": "11",
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_5663a0",
@@ -33965,12 +33995,12 @@
       "name": "Demonware",
       "measures": {
         "total_functions": 1379,
-        "matched_functions": 212,
-        "matched_functions_percent": 15.373459028281363,
+        "matched_functions": 217,
+        "matched_functions_percent": 15.736040609137056,
         "total_code": "228470",
-        "matched_code": "6256",
-        "matched_code_percent": 2.738215082943056,
-        "fuzzy_match_percent": 2.738215082943056,
+        "matched_code": "6350",
+        "matched_code_percent": 2.779358340263492,
+        "fuzzy_match_percent": 2.779358340263492,
         "total_units": 1
       }
     },

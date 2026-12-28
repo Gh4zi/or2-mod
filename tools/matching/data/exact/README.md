@@ -1,17 +1,17 @@
 # Strict Steam byte comparison
 
-Built from `359f2912cbb2241950639250c8e3051e7bca3a25` with VC71.
+Built from `f4458b9b845d49c3ead5e3d71a860af3060ce427` with VC71.
 
 The comparison DLL requests Steam function order and binds verified external data to Steam addresses. It is for measurement only. No reference code is linked into it.
 
-Each match covers every byte in the recorded range. Address differences count. Unknown includes missing, ambiguous and short ranges. Historical library matches are excluded.
+Each match covers every byte in the recorded range. Address differences count. Multiple locations count once only when every copy matches the full range. Historical library matches are excluded.
 
 [Function inventory](functions.csv)
 
 | Region | Exact | Different | Unknown | Exact bytes / total |
 |---|---:|---:|---:|---:|
 | crt | 0 | 1 | 873 | 0 / 83122 |
-| demonware | 212 | 899 | 268 | 6256 / 228470 |
+| demonware | 217 | 899 | 263 | 6350 / 228470 |
 | dxerr | 0 | 0 | 14 | 0 / 76890 |
 | game | 328 | 4196 | 385 | 18858 / 1132862 |
 | vorbis | 0 | 0 | 151 | 0 / 69414 |
@@ -34,7 +34,7 @@ Historical totals include resolved relocations and library matches. Game and Dem
 
 ## Documented PC routines
 
-Offsets are relative to each entry point. Short or ambiguous ranges stay unknown.
+Offsets are relative to each entry point. Short, shared or conflicting ranges stay unknown.
 
 | PC address | Bytes | Strict status | Comparison |
 |---|---:|---|---|
@@ -92,7 +92,7 @@ Offsets are relative to each entry point. Short or ambiguous ranges stay unknown
 | `0x42A0A0` | 527 | different | 437 differing bytes, first +0x7 |
 | `0x438D10` | 8 | matched | identical |
 | `0x4B0780` | 5 | matched | identical |
-| `0x535BA0` | 21 | unknown | multiple locations — `?FUN_535ba0@bdNATTypeDiscoveryPacket@@QAEPAU1@I@Z` at `10136520` (identical), `??0C_535ba0@@QAE@H@Z` at `10137340` (identical) |
-| `0x535E50` | 12 | unknown | multiple locations — `?FUN_535e50@bdIPDiscoveryPacket@@QAEPAU1@XZ` at `10136540` (identical), `??0bdChunkHeader_535e60@@QAE@XZ` at `10137330` (identical) |
-| `0x565B80` | 16 | unknown | multiple locations — `??0Z_565b80@@QAE@XZ` at `101334C0` (identical), `?FUN_565b80@bdStopwatch_565af0@@QAEPAU1@XZ` at `10136A70` (identical) |
-| `0x566230` | 11 | unknown | multiple locations — `??0bdSequenceNumber@@QAE@H@Z` at `10136AF0` (identical), `?FUN_566230@bdSequenceNumber@@QAEPAV1@H@Z` at `10136B10` (identical) |
+| `0x535BA0` | 21 | matched | multiple locations — `?FUN_535ba0@bdNATTypeDiscoveryPacket@@QAEPAU1@I@Z` at `10136520` (identical), `??0C_535ba0@@QAE@H@Z` at `10137340` (identical) |
+| `0x535E50` | 12 | matched | multiple locations — `?FUN_535e50@bdIPDiscoveryPacket@@QAEPAU1@XZ` at `10136540` (identical), `??0bdChunkHeader_535e60@@QAE@XZ` at `10137330` (identical) |
+| `0x565B80` | 16 | matched | multiple locations — `??0Z_565b80@@QAE@XZ` at `101334C0` (identical), `?FUN_565b80@bdStopwatch_565af0@@QAEPAU1@XZ` at `10136A70` (identical) |
+| `0x566230` | 11 | matched | multiple locations — `??0bdSequenceNumber@@QAE@H@Z` at `10136AF0` (identical), `?FUN_566230@bdSequenceNumber@@QAEPAV1@H@Z` at `10136B10` (identical) |

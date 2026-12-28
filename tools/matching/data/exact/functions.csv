@@ -5535,12 +5535,12 @@ va,size,region,status
 5358c0,8,demonware,different
 5358d0,30,demonware,different
 5358f0,683,demonware,unknown
-535ba0,21,demonware,unknown
+535ba0,21,demonware,matched
 535bc0,266,demonware,different
 535cd0,4,demonware,matched
 535ce0,71,demonware,different
 535d30,281,demonware,unknown
-535e50,12,demonware,unknown
+535e50,12,demonware,matched
 535e60,132,demonware,different
 535ef0,4,demonware,matched
 535f00,15,demonware,different
@@ -5797,7 +5797,7 @@ va,size,region,status
 55e470,157,demonware,different
 55e510,154,demonware,different
 55e5b0,25,demonware,different
-55e5d0,34,demonware,unknown
+55e5d0,34,demonware,matched
 55e600,72,demonware,different
 55e650,485,demonware,unknown
 55e840,307,demonware,unknown
@@ -5995,7 +5995,7 @@ va,size,region,status
 565b20,14,demonware,matched
 565b30,24,demonware,different
 565b50,42,demonware,different
-565b80,16,demonware,unknown
+565b80,16,demonware,matched
 565b90,13,demonware,different
 565ba0,7,demonware,different
 565bb0,5,demonware,matched
@@ -6020,7 +6020,7 @@ va,size,region,status
 566170,126,demonware,different
 5661f0,30,demonware,different
 566210,30,demonware,different
-566230,11,demonware,unknown
+566230,11,demonware,matched
 566240,349,demonware,unknown
 5663a0,17,demonware,matched
 5663c0,16,demonware,matched
