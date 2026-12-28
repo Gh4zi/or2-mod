@@ -1,3 +1,6 @@
+// These alternative initializers duplicate four existing Steam addresses.
+// Compile only in isolation to keep the strict link unambiguous.
+#ifdef OR2_ISOLATED_MESSAGE_INIT
 // VC71 x86. Keep the padding at offset 1 untouched.
 namespace demonware
 {
@@ -55,3 +58,4 @@ namespace demonware
 		return this;
 	}
 }
+#endif
