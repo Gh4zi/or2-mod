@@ -14,7 +14,7 @@ Historical totals include resolved relocations and library matches. Game and Dem
 
 # Strict Steam byte comparison
 
-Built from `620b5da7df6e4a61ec4ce5e85d2e75b50244bc36` with VC71.
+Built from `b523010888e50c6e8f1ff280e7ed5a4454cffdf5` with VC71.
 
 Each match covers every byte in the recorded range. Address differences count. Unknown includes missing, ambiguous and short ranges. Historical library matches are excluded.
 
@@ -28,3 +28,64 @@ Each match covers every byte in the recorded range. Address differences count. U
 | game | 288 | 4238 | 383 | 15496 / 1132862 |
 | vorbis | 0 | 0 | 151 | 0 / 69414 |
 | zlib | 0 | 0 | 12 | 0 / 9195 |
+
+## Documented PC routines
+
+Offsets are relative to each entry point. Short or ambiguous ranges stay unknown.
+
+| PC address | Bytes | Strict status | Comparison |
+|---|---:|---|---|
+| `0x500B30` | 299 | different | 44 differing bytes, first +0x40 |
+| `0x518420` | 141 | matched | identical |
+| `0x500C60` | 561 | different | 4 differing bytes, first +0x229 |
+| `0x518360` | 190 | different | 8 differing bytes, first +0x1F |
+| `0x502C90` | 392 | different | 143 differing bytes, first +0xB |
+| `0x520960` | 38 | different | 8 differing bytes, first +0xD |
+| `0x55A930` | 4 | matched | identical |
+| `0x46C450` | 21 | different | 8 differing bytes, first +0xB |
+| `0x4A2FA0` | 692 | different | 58 differing bytes, first +0x6 |
+| `0x4A3260` | 176 | different | 28 differing bytes, first +0x20 |
+| `0x4A3310` | 1600 | unknown | only 1472 bytes to next boundary |
+| `0x4A3950` | 779 | unknown | only 768 bytes to next boundary |
+| `0x4A47F0` | 58 | different | 8 differing bytes, first +0x12 |
+| `0x503380` | 104 | different | 98 differing bytes, first +0x1 |
+| `0x5033F0` | 198 | different | 23 differing bytes, first +0x20 |
+| `0x487790` | 114 | different | 12 differing bytes, first +0x34 |
+| `0x4A63C0` | 511 | unknown | only 464 bytes to next boundary |
+| `0x4A65C0` | 632 | unknown | only 592 bytes to next boundary |
+| `0x5034C0` | 166 | different | 34 differing bytes, first +0x6 |
+| `0x44C8D0` | 57 | different | 8 differing bytes, first +0x2 |
+| `0x44C940` | 54 | different | 17 differing bytes, first +0x1 |
+| `0x44DC50` | 32 | different | 6 differing bytes, first +0x6 |
+| `0x4503D0` | 191 | different | 56 differing bytes, first +0x1 |
+| `0x450490` | 195 | different | 56 differing bytes, first +0xB |
+| `0x456820` | 71 | different | 38 differing bytes, first +0x9 |
+| `0x451140` | 55 | different | 23 differing bytes, first +0x10 |
+| `0x451350` | 112 | different | 108 differing bytes, first +0x1 |
+| `0x424940` | 95 | different | 36 differing bytes, first +0x1 |
+| `0x5036C0` | 84 | different | 8 differing bytes, first +0x8 |
+| `0x503720` | 84 | different | 8 differing bytes, first +0x8 |
+| `0x503BF0` | 478 | different | 417 differing bytes, first +0xD |
+| `0x503A20` | 463 | different | 186 differing bytes, first +0x19 |
+| `0x4664B0` | 300 | different | 259 differing bytes, first +0x5 |
+| `0x4665E0` | 186 | different | 181 differing bytes, first +0x0 |
+| `0x466DD0` | 126 | unknown | only 96 bytes to next boundary |
+| `0x467A50` | 100 | unknown | only 80 bytes to next boundary |
+| `0x42E490` | 82 | unknown | only 48 bytes to next boundary |
+| `0x42E4F0` | 849 | unknown | only 816 bytes to next boundary |
+| `0x42E850` | 97 | unknown | only 80 bytes to next boundary |
+| `0x42E8C0` | 253 | unknown | only 224 bytes to next boundary |
+| `0x42E9C0` | 254 | unknown | only 224 bytes to next boundary |
+| `0x42EAC0` | 108 | unknown | only 96 bytes to next boundary |
+| `0x42FE20` | 617 | unknown | only 592 bytes to next boundary |
+| `0x430090` | 144 | unknown | only 112 bytes to next boundary |
+| `0x430120` | 209 | unknown | only 160 bytes to next boundary |
+| `0x423400` | 158 | different | 111 differing bytes, first +0x2 |
+| `0x423F90` | 240 | unknown | only 224 bytes to next boundary |
+| `0x424080` | 8 | different | 4 differing bytes, first +0x2 |
+| `0x424430` | 182 | unknown | only 176 bytes to next boundary |
+| `0x4244F0` | 135 | unknown | only 112 bytes to next boundary |
+| `0x424580` | 122 | unknown | only 96 bytes to next boundary |
+| `0x42A0A0` | 527 | different | 440 differing bytes, first +0x1 |
+| `0x438D10` | 8 | unknown | missing symbol |
+| `0x4B0780` | 5 | different | 4 differing bytes, first +0x1 |
