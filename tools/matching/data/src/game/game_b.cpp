@@ -439,20 +439,16 @@ C_627ffc::~C_627ffc()
 extern C_627ffc *g_85deb0_r;
 void FUN_438cf0();
 
-// The original shutdown accessor occupies 0x70 bytes before FUN_438cd0.
-#pragma optimize("s", on)
 // Publish the singleton before re-entering the accessor to register cleanup.
 C_627ffc *C_627ffc::FUN_438c60()
 {
-    if (!g_85deb0_r)
-    {
-        g_85deb0_r = new C_627ffc;
-        FnVec_567c10::Callback callback = FUN_438cf0;
-        FUN_438c60()->add(callback);
-    }
+    if (g_85deb0_r)
+        return g_85deb0_r;
+
+    g_85deb0_r = new C_627ffc;
+    FUN_438c60()->add(FUN_438cf0);
     return g_85deb0_r;
 }
-#pragma optimize("", on)
 void *keep_438c60 = (void *)&C_627ffc::FUN_438c60;
 
 void *matching_new_627ffc()

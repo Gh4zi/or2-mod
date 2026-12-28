@@ -100,13 +100,12 @@ int FUN_423400(u32 key, u32 subkey, u32 *out)
             i = 0;
     }
 
-    CacheSlot &slot = table[i];
     *out = i;
-    slot.key = key;
-    slot.subkey = subkey;
-    ++slot.users;
-    g_955a9c = ++i;
-    if (i >= count)
+    table[i].key = key;
+    table[i].subkey = subkey;
+    ++table[i].users;
+    g_955a9c = i + 1;
+    if (g_955a9c >= count)
         g_955a9c = 0;
     return 0;
 }
