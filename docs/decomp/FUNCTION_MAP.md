@@ -1,8 +1,9 @@
 # PC function map
 
 One row per recovered PC routine. Status is one of **candidate**, **behavior tested**
-or **byte matched**. Only the matching tool (`tools/matching/mtool.py`) can establish
-a byte match; nothing in this table is byte matched yet.
+or **byte matched**. The [strict Steam report](../../tools/matching/data/exact/README.md)
+compares full VC71 ranges, including address operands. The 21 routines in batches
+5–8 cover 22 ranges after separating the cached path reset at `0x424080`.
 
 ## Reference builds and address convention
 
@@ -103,9 +104,8 @@ discrepancy was found. Status stays **behavior tested**.
 ## Batch 5 — ghost record functions reconstructed (race flow)
 
 New matching sources in `tools/matching/data/src/game/ghost_record.cpp`. Behaviour
-compared against the original PC bytes in Unicorn (16 scenarios, 34 output lines,
-0 mismatches via `tools/matching/unicorn/compare_ghost_record.py`); not byte matched
-because the Visual C++ 13.10.3077 toolchain is unavailable locally.
+compared against the original PC bytes in Unicorn (16 scenarios, 36 output lines,
+0 mismatches via `tools/matching/unicorn/compare_ghost_record.py`).
 
 | PC VA | PC routine | Lindbergh symbol | C++ location | Evidence | Differences | Status |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -117,9 +117,8 @@ because the Visual C++ 13.10.3077 toolchain is unavailable locally.
 ## Batch 6 — PMT bank loader reconstructed (course loading)
 
 New matching source `tools/matching/data/src/game/pmt_loader.cpp`. Behaviour compared
-against the original PC bytes in Unicorn (8 scenarios, 249 output lines, 0 mismatches
-via `tools/matching/unicorn/compare_pmt_loader.py`); not byte matched because the
-Visual C++ 13.10.3077 toolchain is unavailable locally.
+against the original PC bytes in Unicorn (13 scenarios, 349 output lines, 0 mismatches
+via `tools/matching/unicorn/compare_pmt_loader.py`).
 
 | PC VA | PC routine | Lindbergh symbol | C++ location | Evidence | Differences | Status |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -136,15 +135,14 @@ Visual C++ 13.10.3077 toolchain is unavailable locally.
 ## Batch 7 — stream-thread job helpers reconstructed
 
 New matching source `tools/matching/data/src/m4/stream_jobs.cpp`. Behaviour compared
-against the original PC bytes in Unicorn (37 scenarios, 186 output lines, 0 mismatches
-via `tools/matching/unicorn/compare_stream_jobs.py`); not byte matched because the
-Visual C++ 13.10.3077 toolchain is unavailable locally.
+against the original PC bytes in Unicorn (38 scenarios, 190 output lines, 0 mismatches
+via `tools/matching/unicorn/compare_stream_jobs.py`).
 
 | PC VA | PC routine | Lindbergh symbol | C++ location | Evidence | Differences | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | `0x00423400` | `FUN_423400` | — | `FUN_423400` in `tools/matching/data/src/m4/stream_jobs.cpp` | Disassembly `0x423400..0x42349D` (158 bytes): scans `g_955aa0` slots at `g_955a98` (0x10 each) for `key` (EBX) and `subkey` (EDI); hit → `*out = i`, `users++`, return 1; miss → scan free slots (`users == 0`) from cursor `g_955a9c` wrapping at count, write keys, `users++`, advance/wrap cursor, return 0. Oracle: 8 scenarios (hit, new, cursor wrap, key/subkey distinction, users=0 hit). | Key in EBX, subkey in EDI, out pointer on the stack (LTCG register arguments). | behavior tested |
 | `0x00423F90` | `FUN_423f90` | — | `FUN_423f90` in `stream_jobs.cpp` | Disassembly `0x423F90..0x42407F` (240 bytes): `id` in ESI; `0x80000000` returns; locks `g_955aac`, searches `g_955aa4` list for job id at +0xc, on match sets +0x10 = 1 and calls `[job+0x14]+0x2c → ops → ops+0x14(object)`, releases `g_955aac`; same for `g_955a90`/`g_955a88`; resumes `g_955a5c` via IAT `0x596124`. Oracle: 10 scenarios (early return, match in A/B/both/last node, not found, wait failures). | Id in ESI (live-in LTCG register argument); callbacks are cdecl with the object pushed. | behavior tested |
-| `0x00424080` | `FUN_424080` | — | `stream_jobs.cpp` | Separate 8-byte function reached by a tail jump at `0x43FA82`. Clears the first byte of the cached path at `0x95B008`. | GCC i386 linked at PC addresses matched 8/8 bytes. VC7.1 full link pending. | behavior tested |
+| `0x00424080` | `FUN_424080` | — | `stream_jobs.cpp` | Separate 8-byte function reached by a tail jump at `0x43FA82`. Clears the first byte of the cached path at `0x95B008`. | VC71 strict link at `73e7d92` matched 8/8 bytes with the Steam disc-path address. | byte matched |
 | `0x00424430` | `FUN_424430` | — | `FUN_424430` in `stream_jobs.cpp` | Disassembly `0x424430..0x4244E5` (182 bytes): pool in EBX, count in EAX, stride in EDI, createSem on stack; `g_753d2c(count*(stride+0xc))`, element data at base, nodes at `base + count*stride` (0xc each: data, next, prev), links both ways with null ends, head = node0, tail = last; count 0 clears head/tail/alloc; optional `CreateSemaphoreA(0,1,1,0)`; returns alloc. Oracle: 5 scenarios incl. count 0 and semaphore creation. | Register arguments EAX/EBX/EDI; contains a 16-byte protection junk block. | behavior tested |
 | `0x004244F0` | `FUN_4244f0` | — | `FUN_4244f0` in `stream_jobs.cpp` | Disassembly `0x4244F0..0x424576` (135 bytes): pool in EAX; sem → `WaitForSingleObject(sem, -1)` returning 0 on failure; head node removed (only node clears head/tail, else next->prev = 0), node->next = 0; `ReleaseSemaphore(sem, 1, 0)`; returns node. Oracle: 5 scenarios (empty, 3 nodes × 4 allocs, wait fail, wait ok, empty with sem). | Pool in EAX; contains two 16-byte protection junk blocks. | behavior tested |
 | `0x00424580` | `FUN_424580` | — | `FUN_424580` in `stream_jobs.cpp` | Disassembly `0x424580..0x4245F9` (122 bytes): pool in EAX, node in ESI; sem → wait and return on failure; appends at tail (empty pool sets head/tail), old tail->next = node, node->prev = tail, node->next = 0; releases semaphore. Oracle: 5 scenarios (empty, 2 nodes, 1 node, wait fail, wait ok) plus init/alloc/free integration. | Pool in EAX, node in ESI; contains two 16-byte protection junk blocks. | behavior tested |
@@ -154,12 +152,11 @@ Visual C++ 13.10.3077 toolchain is unavailable locally.
 New matching source `tools/matching/data/src/m4/sprite_image.cpp` plus the two
 remaining thunks in `tools/matching/data/src/game/getters.cpp` and
 `tools/matching/data/src/m4/m6_task_objs.cpp`. Behaviour compared against the
-original PC bytes in Unicorn (19 scenarios, 79 output lines, 0 mismatches via
-`tools/matching/unicorn/compare_sprite_image.py`); not byte matched because the
-Visual C++ 13.10.3077 toolchain is unavailable locally.
+original PC bytes in Unicorn (21 scenarios, 89 output lines, 0 mismatches via
+`tools/matching/unicorn/compare_sprite_image.py`).
 
 | PC VA | PC routine | Lindbergh symbol | C++ location | Evidence | Differences | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | `0x0042A0A0` | `FUN_42a0a0` | — | `FUN_42a0a0` in `tools/matching/data/src/m4/sprite_image.cpp` | Disassembly `0x42A0A0..0x42A2AE` (527 bytes): returns when `g_95b218` is null; uses direct texture `+0x38` or token `+0x00` resolved via `g_956d88[bank]` (bank `< 0x4b`, state 2, non-null handle); `GetLevelDesc(0, &desc)` vtable `+0x44`; default rect to texture size when `(left,right)`/`(top,bottom)` are zero; bottom-up rect `{left, H-bottom, right, H-top}` with right crop when `right-left > 2`; `e = flags ^ 2` mirrors X (`tx = rw*scaleX + tx`) and Y (`ty += rh*scaleY`); centre from record/zero (`flags&4`)/half extent (`flags&8`); `tx = x - cx*scaleX`, `ty = y - cy*scaleY`; scale/translation × `0x740c94`/`0x740c98`; `D3DXMatrixTransformation2D` (thunk `0x439400`) then `SetTransform` (vtable `+0x14`) and `Draw(tex, rect, 0, 0, color)` (vtable `+0x24`). Oracle: 19 scenarios (null sprite, direct, token ok/state/bank/null, rect defaults, crop boundaries, mirror/centre flags, screen scale, zero scale, negative extents). | Record in ESI (live-in LTCG register argument); `GetLevelDesc` this on stack (stdcall, 3 args); `D3DXMatrixTransformation2D` IAT slot `0x596294`. | behavior tested |
 | `0x00438D10` | `FUN_438d10` | — | `C_4380a0` in `tools/matching/data/src/m4/m6_task_objs.cpp` | Disassembly `0x438D10..0x438D17` (8 bytes): `sub ecx, 0x14; jmp 0x4380D0`, the adjustor thunk in the secondary `Base_4380a0` vtable (`0x627FD8`) for the scalar deleting destructor `??_GC_4380a0`. MSVC 14.44 compiles the same class to an identical `sub ecx, 0x14; jmp` thunk (adjustor{20}). | Compiler-generated thunk; VC 14.44 places the vector deleting destructor in the secondary vtable slot, VC 7.1 the scalar slot. | behavior tested |
-| `0x004B0780` | `FUN_4b0780` | — | `FUN_4b0780` in `tools/matching/data/src/game/getters.cpp` | Disassembly `0x4B0780..0x4B0784` (5 bytes): `jmp 0x4B0590`, forwarding entry in table `0x59C110`. Compiles to a 5-byte `jmp` with MSVC 14.44. | None. | behavior tested |
+| `0x004B0780` | `FUN_4b0780` | — | `FUN_4b0780` in `tools/matching/data/src/game/getters.cpp` | Disassembly `0x4B0780..0x4B0784` (5 bytes): `jmp 0x4B0590`, forwarding entry in table `0x59C110`. VC71 strict link at `1cc627c` matched 5/5 bytes in Steam function order. | None. | byte matched |

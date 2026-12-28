@@ -390,13 +390,14 @@ void FUN_523200(void *);
 
 struct FnVec_567c10
 {
-    void **data;
+    typedef void (*Callback)();
+    Callback *data;
     int capacity;
     int count;
 
     void FUN_567c10(int n);
 
-    void push(void *const &fn)
+    void push(Callback fn)
     {
         if (count == capacity)
             FUN_567c10(1);
@@ -420,7 +421,7 @@ struct C_627ffc
     char locked;
 
     static C_627ffc *FUN_438c60();
-    void add(void *const &fn)
+    void add(FnVec_567c10::Callback fn)
     {
         if (!locked)
             vec.push(fn);
@@ -438,13 +439,14 @@ C_627ffc::~C_627ffc()
 extern C_627ffc *g_85deb0_r;
 void FUN_438cf0();
 
-// NONMATCHING: callback address kept in edi, null-new path not tail-merged
+// Publish the singleton before re-entering the accessor to register cleanup.
 C_627ffc *C_627ffc::FUN_438c60()
 {
     if (!g_85deb0_r)
     {
         g_85deb0_r = new C_627ffc;
-        FUN_438c60()->add((void *)FUN_438cf0);
+        FnVec_567c10::Callback callback = FUN_438cf0;
+        FUN_438c60()->add(callback);
     }
     return g_85deb0_r;
 }

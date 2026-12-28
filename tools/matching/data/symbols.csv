@@ -202,6 +202,5 @@ va,name
 4690a0,??1Part2_468e40@@QAE@XZ
 48e490,??1Elem_48e490@@QAE@XZ
 # Secondary Base_4380a0 vftable at +0x14. Its deleting destructor adjusts this before jumping to 4380d0.
-627fd8,??_7C_4380a0@@6BBase_4380a0@@@
 438d10,??_EC_4380a0@@WBE@AEPAXI@Z
 438d10,??_GC_4380a0@@WBE@AEPAXI@Z
