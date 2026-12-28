@@ -61,6 +61,39 @@ def saved_progress(path):
             'Do not add these counts.', '', *rows, '']
 
 
+def progress_map(rows, total, commit):
+    saved, baseline = tracker.totals()
+    keys = ['Total'] + sorted(saved, key=lambda k: -saved[k][3])
+    height = 108 + 46 * len(keys)
+    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="960" height="{height}" viewBox="0 0 960 {height}">',
+           '<title>OR2-Mod Steam PC matching progress</title>',
+           '<rect width="100%" height="100%" rx="14" fill="#101b2b"/>',
+           '<g font-family="monospace" font-size="16" fill="#eef6ff">']
+
+    def label(x, y, value, color="#eef6ff"):
+        svg.append(f'<text x="{x}" y="{y}" fill="{color}">{value}</text>')
+
+    label(20, 32, 'OR2-MOD')
+    label(150, 32, 'SAVED MATCHES', '#56e0c3')
+    label(700, 32, 'STRICT BUILD  ' + commit[:8], '#ffc56a')
+    for x, title in [(20, 'REGION'), (150, 'FUNCTIONS'), (405, 'CODE BYTES'),
+                     (700, 'FUNCTIONS'), (838, 'BYTES')]:
+        label(x, 68, title, '#99b2ca')
+    for i, key in enumerate(keys):
+        y = 103 + 46*i
+        label(20, y, key.upper())
+        a, b, c, d = saved[key] if i else baseline
+        for x, n, count in [(150, a, b), (405, c, d)]:
+            label(x, y, f'{100*n/count:.2f}%  {n:,}/{count:,}')
+            for width, color in [(215, '#304257'), (215*n/count, '#56e0c3')]:
+                svg.append(f'<rect x="{x}" y="{y+9}" width="{width:.2f}" height="5" rx="2" fill="{color}"/>')
+        strict = rows.get(key) if i else total
+        for x, j in [(700, 0), (838, 2)]:
+            value = f'{100*strict[j]/strict[j+1]:.2f}%' if strict and strict[j+1] else 'N/A'
+            label(x, y, value, '#ffc56a')
+    return '\n'.join(svg + ['</g></svg>'])
+
+
 def publish(records, out, commit):
     groups = defaultdict(list)
     for row in records:
@@ -87,7 +120,7 @@ def publish(records, out, commit):
     total = tuple(map(sum, zip(*rows.values())))
     report = dict(version=2, measures=tracker.measures(total,len(rows)), units=units)
     (out/'report.json').write_text(json.dumps(report,indent=2), encoding='utf-8')
-    svg = tracker.draw(rows,total).replace('LAST MEASURED','RAW BYTES  '+commit[:8])
+    svg = progress_map(rows, total, commit)
     (out/'map.svg').write_text(svg, encoding='utf-8')
     lines = saved_progress(out.parent / 'PROGRESS.md') + lines
     (out/'README.md').write_text('\n'.join(lines)+'\n', encoding='utf-8')
