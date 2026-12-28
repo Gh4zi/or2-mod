@@ -61,6 +61,10 @@ This project is independent of Sega and Sumo Digital.
 
 ### Saved matching progress
 
+**68.29% of functions matched** · [ByteMatch displays 38.85% by code size](https://bytematch.dev/Gh4zi/or2-mod)
+
+[![Saved function coverage and strict build results](https://raw.githubusercontent.com/Gh4zi/or2-mod/decomp/tools/matching/data/tracker/map.svg?v=saved-b53bf388)](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/tracker/map.svg)
+
 | Region | Matched functions | Matched code bytes |
 |---|---:|---:|
 | **Total** | **5,011 / 7,338 (68.29%)** | **621,616 / 1,599,953 (38.85%)** |
@@ -75,9 +79,7 @@ This historical baseline includes relocation-aware comparisons and library match
 
 ### Raw byte comparison by build
 
-The map measures exact bytes for the build named in its header. Its inventory can differ from the saved baseline. The two measurements overlap and cannot be added together.
-
-[![Saved function coverage and strict build results](https://raw.githubusercontent.com/Gh4zi/or2-mod/decomp/tools/matching/data/tracker/map.svg?v=ab9fdfe8)](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/tracker/map.svg)
+The strict build columns show exact matches for the build named in its header. Its inventory can differ from the saved baseline. The two measurements overlap and cannot be added together.
 
 [Open full-size GitHub map](https://github.com/Gh4zi/or2-mod/blob/decomp/tools/matching/data/tracker/map.svg)
 
