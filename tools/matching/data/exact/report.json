@@ -30,7 +30,12 @@
           "size": "22",
           "fuzzy_match_percent": 0
         }
-      ]
+      ],
+      "metadata": {
+        "progress_categories": [
+          "crt"
+        ]
+      }
     },
     {
       "name": "demonware",
@@ -6711,7 +6716,12 @@
           "size": "231",
           "fuzzy_match_percent": 0
         }
-      ]
+      ],
+      "metadata": {
+        "progress_categories": [
+          "demonware"
+        ]
+      }
     },
     {
       "name": "dxerr",
@@ -6725,7 +6735,12 @@
         "fuzzy_match_percent": 0.0,
         "total_units": 1
       },
-      "functions": []
+      "functions": [],
+      "metadata": {
+        "progress_categories": [
+          "dxerr"
+        ]
+      }
     },
     {
       "name": "game",
@@ -33884,7 +33899,12 @@
           "size": "31",
           "fuzzy_match_percent": 0
         }
-      ]
+      ],
+      "metadata": {
+        "progress_categories": [
+          "game"
+        ]
+      }
     },
     {
       "name": "vorbis",
@@ -33898,7 +33918,12 @@
         "fuzzy_match_percent": 0.0,
         "total_units": 1
       },
-      "functions": []
+      "functions": [],
+      "metadata": {
+        "progress_categories": [
+          "vorbis"
+        ]
+      }
     },
     {
       "name": "zlib",
@@ -33912,7 +33937,98 @@
         "fuzzy_match_percent": 0.0,
         "total_units": 1
       },
-      "functions": []
+      "functions": [],
+      "metadata": {
+        "progress_categories": [
+          "zlib"
+        ]
+      }
+    }
+  ],
+  "categories": [
+    {
+      "id": "crt",
+      "name": "CRT",
+      "measures": {
+        "total_functions": 874,
+        "matched_functions": 0,
+        "matched_functions_percent": 0.0,
+        "total_code": "83122",
+        "matched_code": "0",
+        "matched_code_percent": 0.0,
+        "fuzzy_match_percent": 0.0,
+        "total_units": 1
+      }
+    },
+    {
+      "id": "demonware",
+      "name": "Demonware",
+      "measures": {
+        "total_functions": 1379,
+        "matched_functions": 212,
+        "matched_functions_percent": 15.373459028281363,
+        "total_code": "228470",
+        "matched_code": "6256",
+        "matched_code_percent": 2.738215082943056,
+        "fuzzy_match_percent": 2.738215082943056,
+        "total_units": 1
+      }
+    },
+    {
+      "id": "dxerr",
+      "name": "DXErr",
+      "measures": {
+        "total_functions": 14,
+        "matched_functions": 0,
+        "matched_functions_percent": 0.0,
+        "total_code": "76890",
+        "matched_code": "0",
+        "matched_code_percent": 0.0,
+        "fuzzy_match_percent": 0.0,
+        "total_units": 1
+      }
+    },
+    {
+      "id": "game",
+      "name": "Game",
+      "measures": {
+        "total_functions": 4909,
+        "matched_functions": 328,
+        "matched_functions_percent": 6.681605214911388,
+        "total_code": "1132862",
+        "matched_code": "18858",
+        "matched_code_percent": 1.6646334681541088,
+        "fuzzy_match_percent": 1.6646334681541088,
+        "total_units": 1
+      }
+    },
+    {
+      "id": "vorbis",
+      "name": "Vorbis",
+      "measures": {
+        "total_functions": 151,
+        "matched_functions": 0,
+        "matched_functions_percent": 0.0,
+        "total_code": "69414",
+        "matched_code": "0",
+        "matched_code_percent": 0.0,
+        "fuzzy_match_percent": 0.0,
+        "total_units": 1
+      }
+    },
+    {
+      "id": "zlib",
+      "name": "zlib",
+      "measures": {
+        "total_functions": 12,
+        "matched_functions": 0,
+        "matched_functions_percent": 0.0,
+        "total_code": "9195",
+        "matched_code": "0",
+        "matched_code_percent": 0.0,
+        "fuzzy_match_percent": 0.0,
+        "total_units": 1
+      }
     }
   ]
 }
