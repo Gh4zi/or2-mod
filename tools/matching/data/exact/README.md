@@ -1,6 +1,6 @@
 # Strict Steam byte comparison
 
-Built from `9e023555f2d731841671145be8fd74ba46a7ddf5` with VC71.
+Built from `d5122866bf8a8d834058c142621e2cadbc9390f2` with VC71.
 
 The comparison DLL requests Steam function order and binds verified external data to Steam addresses. It is for measurement only. No reference code is linked into it.
 
@@ -92,3 +92,7 @@ Offsets are relative to each entry point. Short or ambiguous ranges stay unknown
 | `0x42A0A0` | 527 | different | 437 differing bytes, first +0x7 |
 | `0x438D10` | 8 | matched | identical |
 | `0x4B0780` | 5 | matched | identical |
+| `0x535BA0` | 21 | unknown | multiple locations |
+| `0x535E50` | 12 | unknown | multiple locations |
+| `0x565B80` | 16 | unknown | multiple locations |
+| `0x566230` | 11 | unknown | multiple locations |
