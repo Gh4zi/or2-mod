@@ -263,6 +263,24 @@ class Pc:
         self.call(V_4665E0, 0xfffe)
         out += [self.dump_ghost("4665e0-neg"), self.dump_calls("4665e0-neg")]
 
+        # Inject a pointer change at the size helper's entry. The helper still
+        # measures its original EDX argument, as in the native test double.
+        def rebind(mu, address, size, data):
+            self.p32(G_GHOST, SRC)
+
+        hook = self.mu.hook_add(UC_HOOK_CODE, rebind, begin=0x4662f0, end=0x4662f0)
+        try:
+            for full, va in enumerate((V_4665E0, V_4664B0)):
+                self.reset()
+                self.p32(GHOST + 0xf8, 1)
+                self.p32(G_COUNT, 1)
+                self.call(va, 1)
+                out.append("rebind full=%d size=%d copyOriginal=%d crcMoved=%d"
+                           % (full, self.g32(GHOST + 0x100), self.last["src"] == GHOST,
+                              not self.g32(GHOST + 0xfc) and self.g32(SRC + 0xfc) != 0))
+        finally:
+            self.mu.hook_del(hook)
+
         # 6) 466DD0 paths
         self.reset()
         out.append("466dd0-nopending ret=%d" % (self.call(V_466DD0) & 0xff))

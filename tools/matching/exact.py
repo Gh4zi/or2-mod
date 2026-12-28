@@ -4,6 +4,7 @@ import csv
 import hashlib
 import json
 import os
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -11,7 +12,7 @@ import mtool
 import tracker
 
 
-def compare(ref, image, symbols, stubs, funcs, names):
+def compare(ref, image, symbols, stubs, funcs, names, diagnostics=None):
     _, lo, vs, _, raw = next(s for s in image.sections if s[0] == '.text')
     end = lo + min(vs, raw)
     boundaries = sorted({a for a, _, _ in symbols if lo <= a < end} | {end})
@@ -39,11 +40,23 @@ def compare(ref, image, symbols, stubs, funcs, names):
             raise ValueError('Invalid reference range')
         addresses = locations[va]
         status = 'unknown'
+        detail = 'missing symbol' if not addresses else 'multiple locations'
         if len(addresses) == 1:
             addr, = addresses
             limit = boundaries[bisect.bisect_right(boundaries, addr)]
-            if len(owners[addr]) == 1 and addr + size <= limit:
-                status = 'matched' if image.read(addr, size) == ref.read(va, size) else 'different'
+            if len(owners[addr]) != 1:
+                detail = 'shared location'
+            elif addr + size > limit:
+                detail = f'only {limit - addr} bytes to next boundary'
+            else:
+                built, original = image.read(addr, size), ref.read(va, size)
+                status = 'matched' if built == original else 'different'
+                detail = 'identical'
+                if diagnostics is not None and va in diagnostics and built != original:
+                    offsets = [i for i in range(size) if built[i] != original[i]]
+                    detail = f'{len(offsets)} differing bytes, first +0x{offsets[0]:X}'
+        if diagnostics is not None and va in diagnostics:
+            diagnostics[va] = (size, status, detail)
         yield (f'{va:x}', size, region, status)
 
 
@@ -94,7 +107,12 @@ def progress_map(rows, total, commit):
     return '\n'.join(svg + ['</g></svg>'])
 
 
-def publish(records, out, commit):
+def documented_ranges(path):
+    rows = re.findall(r'^\| `0x([0-9a-fA-F]+)` \|', path.read_text(encoding='utf-8'), re.M)
+    return dict.fromkeys(int(va, 16) for va in rows)
+
+
+def publish(records, out, commit, diagnostics=None):
     groups = defaultdict(list)
     for row in records:
         groups[row[2]].append(row)
@@ -123,6 +141,13 @@ def publish(records, out, commit):
     svg = progress_map(rows, total, commit)
     (out/'map.svg').write_text(svg, encoding='utf-8')
     lines = saved_progress(out.parent / 'PROGRESS.md') + lines
+    if diagnostics:
+        lines.extend(['', '## Documented PC routines', '',
+                      'Offsets are relative to each entry point. Short or ambiguous ranges stay unknown.',
+                      '', '| PC address | Bytes | Strict status | Comparison |', '|---|---:|---|---|'])
+        for va, result in diagnostics.items():
+            size, state, detail = result or ('—', 'unknown', 'absent from inventory')
+            lines.append(f'| `0x{va:06X}` | {size} | {state} | {detail} |')
     (out/'README.md').write_text('\n'.join(lines)+'\n', encoding='utf-8')
     with (out/'functions.csv').open('w',newline='') as f:
         writer = csv.writer(f)
@@ -134,7 +159,9 @@ if __name__ == '__main__':
     ref = mtool.PE(os.environ['OR2_EXE'])
     if hashlib.sha256(ref.data).hexdigest() != '8e564ef6425f4048c4d5a0c065632064b2b44e4072391ef99d9bc79774c27b51':
         raise SystemExit('Wrong Steam reference')
+    docs = Path(__file__).resolve().parents[2] / 'docs' / 'decomp'
+    diagnostics = documented_ranges(docs / 'FUNCTION_MAP.md')
     dll, linkmap, stubs = mtool.build()
     records = list(compare(ref, mtool.PE(dll), mtool.parse_map(linkmap), stubs,
-                           mtool.load_functions(), mtool.load_symbols()))
-    publish(records, Path(mtool.MDIR)/'exact', os.environ['GITHUB_SHA'])
+                           mtool.load_functions(), mtool.load_symbols(), diagnostics))
+    publish(records, Path(mtool.MDIR)/'exact', os.environ['GITHUB_SHA'], diagnostics)

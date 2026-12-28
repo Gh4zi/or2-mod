@@ -68,10 +68,12 @@ void FUN_4664b0(short colour)
             g_7f9228_s->times[r][c] = FUN_450610(r, c);
     g_7f9228_s->count = g_7f8ef4;
     unsigned char *buf = (unsigned char *)malloc(0x9e00);
-    int size = FUN_4662f0((Ghost_4662f0 *)g_7f9228_s);
-    g_7f9228_s->size = size;
+    // EBX holds the measured record through the copy. The CRC store reloads the global.
+    GhostSave_4675f0 *record = g_7f9228_s;
+    int size = FUN_4662f0((Ghost_4662f0 *)record);
+    record->size = size;
     memset(buf, 0, 0x9e00);
-    FUN_449a60(buf, g_7f9228_s, 0x9cac);
+    FUN_449a60(buf, record, sizeof(*record));
     ((GhostSave_4675f0 *)buf)->crc = 0xffff;
     int crc = FUN_449a80(buf, size);
     ((GhostSave_4675f0 *)buf)->crc = crc;
@@ -89,10 +91,12 @@ void FUN_4665e0(short colour)
     else
         g_7f9228_s->car = (unsigned char)colour;
     unsigned char *buf = (unsigned char *)malloc(0x9e00);
-    int size = FUN_4662f0((Ghost_4662f0 *)g_7f9228_s);
-    g_7f9228_s->size = size;
+    // EBX holds the measured record through the copy. The CRC store reloads the global.
+    GhostSave_4675f0 *record = g_7f9228_s;
+    int size = FUN_4662f0((Ghost_4662f0 *)record);
+    record->size = size;
     memset(buf, 0, 0x9e00);
-    FUN_449a60(buf, g_7f9228_s, 0x9cac);
+    FUN_449a60(buf, record, sizeof(*record));
     ((GhostSave_4675f0 *)buf)->crc = 0xffff;
     int crc = FUN_449a80(buf, size);
     ((GhostSave_4675f0 *)buf)->crc = crc;

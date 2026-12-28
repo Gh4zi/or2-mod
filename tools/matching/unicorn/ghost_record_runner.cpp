@@ -85,8 +85,12 @@ unsigned short FUN_449a80(const unsigned char *p, int n)
     return (unsigned short)sum;
 }
 
+static GhostSave_4675f0 *replacement;
+
 int FUN_4662f0(const Ghost_4662f0 *g)
 {
+    if (replacement)
+        g_7f9228_s = replacement;
     const unsigned char *p = g->data;
     int size = 0x120;
     for (unsigned i = 0; i < g->count; i++)
@@ -201,6 +205,23 @@ int main()
     s_450320 = 0x77;
     FUN_4665e0((short)-2);
     dump_ghost("4665e0-neg");
+
+    // Stress the lifetime of the record pointer across the size call.
+    for (int full = 0; full <= 1; ++full)
+    {
+        reset();
+        GhostSave_4675f0 *record = g_7f9228_s;
+        record->count = g_7f8ef4 = 1;
+        replacement = (GhostSave_4675f0 *)src_buf;
+        if (full)
+            FUN_4664b0(1);
+        else
+            FUN_4665e0(1);
+        printf("rebind full=%d size=%d copyOriginal=%d crcMoved=%d\n", full,
+               record->size, last_449a60_src == (int)(size_t)record,
+               !record->crc && replacement->crc != 0);
+        replacement = 0;
+    }
 
     // 6) 466DD0 paths
     reset();
