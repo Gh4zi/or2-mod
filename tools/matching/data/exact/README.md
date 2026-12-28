@@ -14,7 +14,7 @@ Historical totals include resolved relocations and library matches. Game and Dem
 
 # Strict Steam byte comparison
 
-Built from `a1a6ef75fcc057fb1ad6c6a9808b85c79457a947` with VC71.
+Built from `e041927a0552af8084d1711a06e72c2ffeaa0005` with VC71.
 
 The comparison DLL requests Steam function order and binds verified external data to Steam addresses. It is for measurement only. No reference code is linked into it.
 
@@ -82,7 +82,7 @@ Offsets are relative to each entry point. Short or ambiguous ranges stay unknown
 | `0x42FE20` | 617 | unknown | only 592 bytes to next boundary |
 | `0x430090` | 144 | unknown | only 112 bytes to next boundary |
 | `0x430120` | 209 | unknown | only 160 bytes to next boundary |
-| `0x423400` | 158 | different | 65 differing bytes, first +0x28 |
+| `0x423400` | 158 | different | 103 differing bytes, first +0xB |
 | `0x423F90` | 240 | unknown | only 208 bytes to next boundary |
 | `0x424080` | 8 | matched | identical |
 | `0x424430` | 182 | unknown | only 176 bytes to next boundary |
