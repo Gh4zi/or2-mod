@@ -21,7 +21,7 @@ struct Net_456e40
 extern char g_5a9204[];
 int FUN_580f92(const char *, ...);
 
-static inline unsigned short FloatToHalf_456e40(float f)
+static __forceinline unsigned short FloatToHalf_456e40(float f)
 {
     int bits = *(int *)&f;
     int exp = ((bits >> 23) & 0xff) - 0x7f;
@@ -42,7 +42,7 @@ static inline unsigned short FloatToHalf_456e40(float f)
     return h;
 }
 
-// NONMATCHING: the EXE passes buf in eax; our build keeps both parameters on the stack (0.92)
+// NONMATCHING: PC inlines both delta conversions and passes buf in eax.
 int FUN_456e40(Net_456e40 *n, unsigned char *buf)
 {
     unsigned char *p = buf;
@@ -142,32 +142,44 @@ int FUN_457600(int id, unsigned char *buf, Net_456e40 *n)
     p += 4;
     unsigned char flags = 0;
     p += FUN_456e40(n, p);
-    int me = g_7dd138;
-    *p++ = (unsigned char)(g_7f1938_clock.ticks - g_7de420[slot].seq);
+    const unsigned int now = g_7f1938_clock.ticks;
+    *p++ = (unsigned char)(now - g_7de420[slot].seq);
+    const int me = g_7dd138;
     int v = (int)(g_7de420[me].progress * 256.0f);
     p[0] = (unsigned char)v;
     p[1] = (unsigned char)(v >> 8);
     p[2] = (unsigned char)(v >> 16);
     p += 3;
     *p++ = g_7de420[me].b5c;
-    if (g_7de420[slot].ack - 2 <= g_7de420[me].t28 && g_7f1938_clock.ticks - g_7de420[me].t28 < 0x100)
+    // The peer's acknowledgement gates each event independently.
+    const unsigned int finish = g_7de420[me].t28;
+    if (g_7de420[slot].ack - 2 <= finish)
     {
-        int x = g_7de420[me].v2c;
-        p[0] = (unsigned char)(g_7f1938_clock.ticks - g_7de420[me].t28);
-        p[1] = (unsigned char)x;
-        p[2] = (unsigned char)(x >> 8);
-        p[3] = (unsigned char)(x >> 16);
-        p[4] = (unsigned char)(x >> 24);
-        flags = 1;
-        p += 5;
+        const unsigned int time = g_7de420[me].v2c;
+        if (now - finish < 0x100)
+        {
+            p[0] = (unsigned char)(now - finish);
+            p[1] = (unsigned char)time;
+            p[2] = (unsigned char)(time >> 8);
+            p[3] = (unsigned char)(time >> 16);
+            p[4] = (unsigned char)(time >> 24);
+            flags = 1;
+            p += 5;
+        }
     }
-    if (g_7de420[slot].ack - 2 <= g_7de420[me].t48 && g_7f1938_clock.ticks - g_7de420[me].t48 < 0x100)
+    const unsigned int rankTick = g_7de420[me].t48;
+    if (g_7de420[slot].ack - 2 <= rankTick)
     {
-        p[0] = (unsigned char)(g_7f1938_clock.ticks - g_7de420[me].t48);
-        p[1] = g_7de420[me].b40;
-        p[2] = (unsigned char)g_7de420[me].v44;
-        flags |= 2;
-        p += 3;
+        const unsigned char rank = g_7de420[me].b40;
+        const int value = g_7de420[me].v44;
+        if (now - rankTick < 0x100)
+        {
+            p[0] = (unsigned char)(now - rankTick);
+            p[1] = rank;
+            p[2] = (unsigned char)value;
+            flags |= 2;
+            p += 3;
+        }
     }
     *p = flags;
     return p - buf + 1;
