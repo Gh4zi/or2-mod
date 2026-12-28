@@ -45,8 +45,9 @@ def compare(ref, image, symbols, stubs, funcs, names, diagnostics=None):
         addresses = locations[va]
         status = 'unknown'
         detail = 'missing symbol' if not addresses else 'multiple locations'
-        if len(addresses) == 1:
-            addr, = addresses
+        comparisons = {}
+        for addr in sorted(addresses):
+            status = 'unknown'
             limit = boundaries[bisect.bisect_right(boundaries, addr)]
             if len(owners[addr]) != 1:
                 detail = 'shared location'
@@ -59,10 +60,13 @@ def compare(ref, image, symbols, stubs, funcs, names, diagnostics=None):
                 if diagnostics is not None and va in diagnostics and built != original:
                     offsets = [i for i in range(size) if built[i] != original[i]]
                     detail = f'{len(offsets)} differing bytes, first +0x{offsets[0]:X}'
+            comparisons[addr] = detail
+        if len(addresses) > 1:
+            status, detail = 'unknown', 'multiple locations'
         if diagnostics is not None and va in diagnostics:
             if len(addresses) > 1:
                 detail += ' — ' + ', '.join(
-                    f'`{name}` at `{addr:08X}`' for addr, name in sorted(candidates[va]))
+                    f'`{name}` at `{addr:08X}` ({comparisons[addr]})' for addr, name in sorted(candidates[va]))
             diagnostics[va] = (size, status, detail)
         yield (f'{va:x}', size, region, status)
 
