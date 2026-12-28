@@ -1,6 +1,6 @@
 # Strict Steam byte comparison
 
-Built from `23389d7de7ae3c7e40c4d3d85e651f85555ed426` with VC71.
+Built from `359f2912cbb2241950639250c8e3051e7bca3a25` with VC71.
 
 The comparison DLL requests Steam function order and binds verified external data to Steam addresses. It is for measurement only. No reference code is linked into it.
 
@@ -92,7 +92,7 @@ Offsets are relative to each entry point. Short or ambiguous ranges stay unknown
 | `0x42A0A0` | 527 | different | 437 differing bytes, first +0x7 |
 | `0x438D10` | 8 | matched | identical |
 | `0x4B0780` | 5 | matched | identical |
-| `0x535BA0` | 21 | unknown | multiple locations — `?FUN_535ba0@bdNATTypeDiscoveryPacket@@QAEPAU1@I@Z` at `10136520`, `??0C_535ba0@@QAE@H@Z` at `10137340` |
-| `0x535E50` | 12 | unknown | multiple locations — `?FUN_535e50@bdIPDiscoveryPacket@@QAEPAU1@XZ` at `10136540`, `??0bdChunkHeader_535e60@@QAE@XZ` at `10137330` |
-| `0x565B80` | 16 | unknown | multiple locations — `??0Z_565b80@@QAE@XZ` at `101334C0`, `?FUN_565b80@bdStopwatch_565af0@@QAEPAU1@XZ` at `10136A70` |
-| `0x566230` | 11 | unknown | multiple locations — `??0bdSequenceNumber@@QAE@H@Z` at `10136AF0`, `?FUN_566230@bdSequenceNumber@@QAEPAV1@H@Z` at `10136B10` |
+| `0x535BA0` | 21 | unknown | multiple locations — `?FUN_535ba0@bdNATTypeDiscoveryPacket@@QAEPAU1@I@Z` at `10136520` (identical), `??0C_535ba0@@QAE@H@Z` at `10137340` (identical) |
+| `0x535E50` | 12 | unknown | multiple locations — `?FUN_535e50@bdIPDiscoveryPacket@@QAEPAU1@XZ` at `10136540` (identical), `??0bdChunkHeader_535e60@@QAE@XZ` at `10137330` (identical) |
+| `0x565B80` | 16 | unknown | multiple locations — `??0Z_565b80@@QAE@XZ` at `101334C0` (identical), `?FUN_565b80@bdStopwatch_565af0@@QAEPAU1@XZ` at `10136A70` (identical) |
+| `0x566230` | 11 | unknown | multiple locations — `??0bdSequenceNumber@@QAE@H@Z` at `10136AF0` (identical), `?FUN_566230@bdSequenceNumber@@QAEPAV1@H@Z` at `10136B10` (identical) |
