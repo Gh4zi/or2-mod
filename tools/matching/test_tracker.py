@@ -28,6 +28,10 @@ class MatchingTests(unittest.TestCase):
                 ElementTree.parse(out/"map.svg")
                 data = json.loads((out/"report.json").read_text())
                 self.assertEqual(data["measures"]["matched_code"], "20")
+                unit = data["units"][0]
+                self.assertEqual(unit["metadata"]["progress_categories"], ["game"])
+                self.assertEqual(data["categories"], [
+                    dict(id="game", name="Game", measures=unit["measures"])])
                 self.assertEqual(len(data["units"][0]["functions"]),2)
                 self.assertIn("401100,30,game,unmatched", (out/"remaining.csv").read_text())
                 results.clear()

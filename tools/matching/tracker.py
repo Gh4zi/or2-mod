@@ -13,6 +13,18 @@ REPORT = DATA / "PROGRESS.md"
 INDEX = OUT / "functions.csv"
 
 
+def add_categories(report):
+    labels = {"game": "Game", "demonware": "Demonware", "crt": "CRT",
+              "dxerr": "DXErr", "vorbis": "Vorbis", "zlib": "zlib"}
+    categories = []
+    for unit in report["units"]:
+        region = unit["name"]
+        unit.setdefault("metadata", {})["progress_categories"] = [region]
+        categories.append(dict(id=region, name=labels.get(region, region),
+                               measures=unit["measures"]))
+    report["categories"] = categories
+
+
 def totals():
     rows = {}
     for name, a, b, c, d in re.findall(
@@ -135,6 +147,7 @@ def main(mode):
     REPORT.write_text("\n".join(lines), encoding="utf-8")
     (OUT/"map.svg").write_text(draw(rows,total), encoding="utf-8")
     report = dict(version=2, measures=measures(total,len(rows)), units=units)
+    add_categories(report)
     (OUT/"report.json").write_text(json.dumps(report,indent=2)+"\n")
     print(len(entries), "addresses,", sum(r["status"]=="unknown" for r in entries.values()), "unverified")
 
