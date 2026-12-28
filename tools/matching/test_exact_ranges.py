@@ -32,6 +32,40 @@ class StrictRangeTests(unittest.TestCase):
         self.assertEqual(diagnostics[0x400018][2], 'shared location')
         self.assertEqual(diagnostics[0x400028][2], 'missing symbol')
 
+    def test_conflicting_locations_are_measured_separately(self):
+        va = 0x400000
+        funcs = {va: (8, 'demonware')}
+        symbols = [(va, 'ctor', True), (va+8, 'method', True),
+                   (va+16, 'short', True), (va+20, 'boundary', False)]
+        args = (Image(bytes(256)), Image(bytes(8) + b'x' + bytes(247)),
+                symbols, set(), funcs, dict.fromkeys(['ctor', 'method', 'short'], va))
+        diagnostics = {va: None}
+        rows = list(compare(*args, diagnostics))
+        self.assertEqual(rows, list(compare(*args)))
+        self.assertEqual(rows[0][3], 'unknown')
+        detail = diagnostics[va][2]
+        self.assertIn('`ctor` at `00400000` (identical)', detail)
+        self.assertIn('`method` at `00400008` (1 differing bytes, first +0x0)', detail)
+        self.assertIn('only 4 bytes to next boundary', detail)
+
+    def test_all_copies_must_match(self):
+        va = 0x400000
+        symbols = [(va, 'a', True), (va+8, 'b', True)]
+        names = {'a': va, 'b': va}
+        funcs = {va: (8, 'demonware')}
+        ref = Image(bytes(256))
+        for data, expected in [(bytes(256), 'matched'),
+                               (bytes(15) + b'x' + bytes(240), 'unknown'),
+                               (b'x' + bytes(255), 'unknown')]:
+            args = (ref, Image(data), symbols, set(), funcs, names)
+            rows = list(compare(*args))
+            self.assertEqual(rows, list(compare(*args, {va: None})))
+            self.assertEqual([r[3] for r in rows], [expected])
+        for extra in [(va+12, 'boundary', False), (va+8, 'shared', True)]:
+            rows = list(compare(ref, ref, symbols + [extra], set(),
+                                {**funcs, va+32: (8, 'game')}, dict(names, shared=va+32)))
+            self.assertEqual(rows[0][3], 'unknown')
+
     def test_handoff_addresses(self):
         path = Path(__file__).resolve().parents[2] / 'docs/decomp/FUNCTION_MAP.md'
         targets = documented_ranges(path)
