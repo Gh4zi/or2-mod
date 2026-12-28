@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360">
+<rect width="900" height="360" rx="14" fill="#101b2b"/>
+<g font-family="monospace" fill="#eef6ff" font-size="16">
+<text x="24" y="34" fill="#eef6ff">OR2-MOD  /  STEAM PC     •     DECOMP    /    RAW BYTES  04b5e72a</text>
+<text x="24" y="73" fill="#99b2ca">REGION</text>
+<text x="180" y="73" fill="#56e0c3">MATCHED CODE BYTES</text>
+<text x="630" y="73" fill="#ffc56a">MATCHED FUNCTIONS</text>
+<text x="24" y="106" fill="#eef6ff">TOTAL</text>
+<rect x="180" y="94" width="160.00" height="12" rx="3" fill="#304257"/>
+<rect x="180" y="94" width="2.17" height="12" rx="3" fill="#56e0c3"/>
+<rect x="630" y="94" width="70.00" height="12" rx="3" fill="#304257"/>
+<rect x="630" y="94" width="4.75" height="12" rx="3" fill="#ffc56a"/>
+<text x="354" y="106" fill="#eef6ff">1.36%  21,720/1,599,953</text>
+<text x="710" y="106" fill="#eef6ff">6.79%  498/7,339</text>
+<text x="24" y="143" fill="#eef6ff">GAME</text>
+<rect x="180" y="131" width="160.00" height="12" rx="3" fill="#304257"/>
+<rect x="180" y="131" width="2.19" height="12" rx="3" fill="#56e0c3"/>
+<rect x="630" y="131" width="70.00" height="12" rx="3" fill="#304257"/>
+<rect x="630" y="131" width="4.11" height="12" rx="3" fill="#ffc56a"/>
+<text x="354" y="143" fill="#eef6ff">1.37%  15,496/1,132,862</text>
+<text x="710" y="143" fill="#eef6ff">5.87%  288/4,909</text>
+<text x="24" y="180" fill="#eef6ff">DEMONWARE</text>
+<rect x="180" y="168" width="160.00" height="12" rx="3" fill="#304257"/>
+<rect x="180" y="168" width="4.36" height="12" rx="3" fill="#56e0c3"/>
+<rect x="630" y="168" width="70.00" height="12" rx="3" fill="#304257"/>
+<rect x="630" y="168" width="10.66" height="12" rx="3" fill="#ffc56a"/>
+<text x="354" y="180" fill="#eef6ff">2.72%  6,224/228,470</text>
+<text x="710" y="180" fill="#eef6ff">15.23%  210/1,379</text>
+<text x="24" y="217" fill="#eef6ff">CRT</text>
+<rect x="180" y="205" width="160.00" height="12" rx="3" fill="#304257"/>
+<rect x="180" y="205" width="0.00" height="12" rx="3" fill="#56e0c3"/>
+<rect x="630" y="205" width="70.00" height="12" rx="3" fill="#304257"/>
+<rect x="630" y="205" width="0.00" height="12" rx="3" fill="#ffc56a"/>
+<text x="354" y="217" fill="#eef6ff">0.00%  0/83,122</text>
+<text x="710" y="217" fill="#eef6ff">0.00%  0/874</text>
+<text x="24" y="254" fill="#eef6ff">DXERR</text>
+<rect x="180" y="242" width="160.00" height="12" rx="3" fill="#304257"/>
+<rect x="180" y="242" width="0.00" height="12" rx="3" fill="#56e0c3"/>
+<rect x="630" y="242" width="70.00" height="12" rx="3" fill="#304257"/>
+<rect x="630" y="242" width="0.00" height="12" rx="3" fill="#ffc56a"/>
+<text x="354" y="254" fill="#eef6ff">0.00%  0/76,890</text>
+<text x="710" y="254" fill="#eef6ff">0.00%  0/14</text>
+<text x="24" y="291" fill="#eef6ff">VORBIS</text>
+<rect x="180" y="279" width="160.00" height="12" rx="3" fill="#304257"/>
+<rect x="180" y="279" width="0.00" height="12" rx="3" fill="#56e0c3"/>
+<rect x="630" y="279" width="70.00" height="12" rx="3" fill="#304257"/>
+<rect x="630" y="279" width="0.00" height="12" rx="3" fill="#ffc56a"/>
+<text x="354" y="291" fill="#eef6ff">0.00%  0/69,414</text>
+<text x="710" y="291" fill="#eef6ff">0.00%  0/151</text>
+<text x="24" y="328" fill="#eef6ff">ZLIB</text>
+<rect x="180" y="316" width="160.00" height="12" rx="3" fill="#304257"/>
+<rect x="180" y="316" width="0.00" height="12" rx="3" fill="#56e0c3"/>
+<rect x="630" y="316" width="70.00" height="12" rx="3" fill="#304257"/>
+<rect x="630" y="316" width="0.00" height="12" rx="3" fill="#ffc56a"/>
+<text x="354" y="328" fill="#eef6ff">0.00%  0/9,195</text>
+<text x="710" y="328" fill="#eef6ff">0.00%  0/12</text>
+</g></svg>
