@@ -13,7 +13,7 @@ import mtool
 import tracker
 
 
-def compare(ref, image, symbols, stubs, funcs, names, diagnostics=None):
+def compare(ref, image, symbols, stubs, funcs, names, diagnostics=None, *, show_layout=False):
     _, lo, vs, _, raw = next(s for s in image.sections if s[0] == '.text')
     end = lo + min(vs, raw)
     boundaries = sorted({a for a, _, _ in symbols if lo <= a < end} | {end})
@@ -63,6 +63,19 @@ def compare(ref, image, symbols, stubs, funcs, names, diagnostics=None):
                 if diagnostics is not None and va in diagnostics and built != original:
                     offsets = [i for i in range(size) if built[i] != original[i]]
                     detail = f'{len(offsets)} differing bytes, first +0x{offsets[0]:X}'
+            if (show_layout and diagnostics is not None and va in diagnostics
+                    and len(addresses) == 1 and len(owners[addr]) == 1 and status != 'matched'):
+                # Never read into a neighbouring symbol or credit a partial match.
+                span = min(size, limit - addr)
+                code = image.read(addr, span)
+                reference = ref.read(va, span)
+                if len(code) != span or len(reference) != span:
+                    raise ValueError('Incomplete diagnostic range')
+                if span < size:
+                    prefix = next((i for i in range(span) if code[i] != reference[i]), span)
+                    detail += f', common prefix {prefix}/{span}'
+                if span >= 16:
+                    detail += f', VC71 entry `{code[:16].hex()}`'
             all_matched &= status == 'matched'
             comparisons[addr] = detail
         if len(addresses) > 1:
@@ -217,5 +230,5 @@ if __name__ == '__main__':
             if va is not None and 0x4380d0 <= va <= 0x438d10:
                 print(f'task layout {va:06x} at {addr:08x}')
     records = list(compare(ref, mtool.PE(dll), symbols, stubs,
-                           mtool.load_functions(), names, diagnostics))
+                           mtool.load_functions(), names, diagnostics, show_layout=True))
     publish(records, Path(mtool.MDIR)/'exact', os.environ['GITHUB_SHA'], diagnostics)
