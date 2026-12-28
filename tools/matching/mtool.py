@@ -273,6 +273,23 @@ def run(cmd, env, cwd=None):
     return r.returncode, r.stdout + r.stderr
 
 
+# Verified external storage in the Steam image. Only bind unresolved data,
+# never functions or globals actually defined by the reconstructed sources.
+# 423300/423400 use the cache table, cursor and count, 423f90 uses the
+# queues and worker, and 424080/424090 share the cached disc path.
+STREAM_DATA = {
+    'g_955a98', 'g_955a9c', 'g_955aa0',
+    'g_955a5c', 'g_955a88', 'g_955a90', 'g_955aa4', 'g_955aac',
+    'g_95b008',
+}
+
+
+def stream_data_address(name):
+    if name.startswith('?') and '@@3' in name and plain_name(name) in STREAM_DATA:
+        return sym_to_va(name, {})
+    return None
+
+
 def build(verbose=False, defines=(), bdir=None):
     bdir = bdir or BUILD
     env = tool_env()
@@ -302,10 +319,11 @@ def build(verbose=False, defines=(), bdir=None):
     names = []
     gen_src = os.path.join(bdir, 'globals_gen.cpp')
     gen_obj = os.path.join(bdir, 'globals_gen.obj')
+    absolute = {}
     generated = set()
     extra = []
     for attempt in range(6):
-        coff.write_stub_obj(stub, names)
+        coff.write_stub_obj(stub, names, absolute)
         # the object list goes through a response file: long build paths overflow the command line
         with open(os.path.join(bdir, 'link.rsp'), 'w') as f:
             f.write('\n'.join('"%s"' % os.path.relpath(o, bdir) for o in objs + extra + [stub]) + '\n')
@@ -315,6 +333,12 @@ def build(verbose=False, defines=(), bdir=None):
         missing = sorted(set(re.findall(r'unresolved external symbol (?:"[^"]*" \()?([^\s)]+)\)?', out)))
         if rc == 0:
             break
+        old_count = len(absolute)
+        for name in missing:
+            address = stream_data_address(name)
+            if address is not None:
+                absolute[name] = address
+        missing = [name for name in missing if name not in absolute]
         # undefined globals become address-taken /GL definitions (see globals.py)
         import globals as gmod
         data = [m for m in missing if m.startswith('?g_') and '@@3' in m and m not in generated]
@@ -339,7 +363,7 @@ def build(verbose=False, defines=(), bdir=None):
                     raise SystemExit('generated globals failed')
                 extra.append(obj_path)
         new = [m for m in missing if m not in names and m not in generated]
-        if not new and not data:
+        if not new and not data and len(absolute) == old_count:
             sys.stdout.write(out)
             raise SystemExit('link failed')
         names = sorted(set(names) | set(new))

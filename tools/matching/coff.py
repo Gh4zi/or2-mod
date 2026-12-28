@@ -9,7 +9,15 @@ import struct
 STUB_SPACING = 0x10000
 
 
-def write_stub_obj(path, names):
+def write_stub_obj(path, names, absolute=None):
+    """Emit storage for stubs and absolute symbols for known external data.
+
+    IMAGE_SYM_ABSOLUTE (-1) has no section and needs no base relocation.
+    The DLL is for comparison only. These symbols refer to the Steam image.
+    """
+    absolute = absolute or {}
+    if set(names).intersection(absolute):
+        raise ValueError('A symbol cannot be both absolute and a stub')
     strtab = bytearray(b'\0\0\0\0')
     syms = bytearray()
 
@@ -24,12 +32,14 @@ def write_stub_obj(path, names):
     size = max(1, len(names)) * STUB_SPACING
     for i, n in enumerate(names):
         syms += name_field(n) + struct.pack('<IhHBB', i * STUB_SPACING, 1, 0, 2, 0)
+    for name, va in sorted(absolute.items()):
+        syms += name_field(name) + struct.pack('<IhHBB', va, -1, 0, 2, 0)
     struct.pack_into('<I', strtab, 0, len(strtab))
 
     hdr_size = 20 + 40
     sym_ptr = hdr_size
     out = bytearray()
-    out += struct.pack('<HHIIIHH', 0x14c, 1, 0, sym_ptr, len(names), 0, 0)
+    out += struct.pack('<HHIIIHH', 0x14c, 1, 0, sym_ptr, len(names) + len(absolute), 0, 0)
     # .bss: uninitialised read/write data, 16-byte alignment
     ch = 0x00000080 | 0x40000000 | 0x80000000 | 0x00500000
     out += b'.stub\0\0\0' + struct.pack('<IIIIIIHHI', 0, 0, size, 0, 0, 0, 0, 0, ch)
