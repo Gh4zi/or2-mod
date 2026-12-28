@@ -4,7 +4,7 @@
 <g font-family="monospace" font-size="16" fill="#eef6ff">
 <text x="20" y="32" fill="#eef6ff">OR2-MOD</text>
 <text x="150" y="32" fill="#56e0c3">SAVED MATCHES</text>
-<text x="700" y="32" fill="#ffc56a">STRICT BUILD  1cc627c9</text>
+<text x="700" y="32" fill="#ffc56a">STRICT BUILD  5607703b</text>
 <text x="20" y="68" fill="#99b2ca">REGION</text>
 <text x="150" y="68" fill="#99b2ca">FUNCTIONS</text>
 <text x="405" y="68" fill="#99b2ca">CODE BYTES</text>
@@ -17,8 +17,8 @@
 <text x="405" y="103" fill="#eef6ff">38.85%  621,616/1,599,953</text>
 <rect x="405" y="112" width="215.00" height="5" rx="2" fill="#304257"/>
 <rect x="405" y="112" width="83.53" height="5" rx="2" fill="#56e0c3"/>
-<text x="700" y="103" fill="#ffc56a">7.14%</text>
-<text x="838" y="103" fill="#ffc56a">1.52%</text>
+<text x="700" y="103" fill="#ffc56a">7.25%</text>
+<text x="838" y="103" fill="#ffc56a">1.54%</text>
 <text x="20" y="149" fill="#eef6ff">GAME</text>
 <text x="150" y="149" fill="#eef6ff">74.74%  3,668/4,908</text>
 <rect x="150" y="158" width="215.00" height="5" rx="2" fill="#304257"/>
@@ -26,8 +26,8 @@
 <text x="405" y="149" fill="#eef6ff">42.98%  486,877/1,132,862</text>
 <rect x="405" y="158" width="215.00" height="5" rx="2" fill="#304257"/>
 <rect x="405" y="158" width="92.40" height="5" rx="2" fill="#56e0c3"/>
-<text x="700" y="149" fill="#ffc56a">6.40%</text>
-<text x="838" y="149" fill="#ffc56a">1.60%</text>
+<text x="700" y="149" fill="#ffc56a">6.56%</text>
+<text x="838" y="149" fill="#ffc56a">1.63%</text>
 <text x="20" y="195" fill="#eef6ff">DEMONWARE</text>
 <text x="150" y="195" fill="#eef6ff">73.75%  1,017/1,379</text>
 <rect x="150" y="204" width="215.00" height="5" rx="2" fill="#304257"/>
