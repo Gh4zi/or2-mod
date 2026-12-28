@@ -290,7 +290,19 @@ def stream_data_address(name):
     return None
 
 
-def build(verbose=False, defines=(), bdir=None):
+def game_order(symbols, stubs, funcs, names):
+    """VC71 /ORDER uses decorated public COMDAT names, not addresses."""
+    ordered = {}
+    for _, name, is_function in symbols:
+        if not is_function or name in stubs or not name.startswith('?'):
+            continue
+        va = sym_to_va(name, names)
+        if va in funcs and funcs[va][1] == 'game' and va not in PROTECTION:
+            ordered[name] = va
+    return sorted(ordered, key=lambda name: (ordered[name], name))
+
+
+def build(verbose=False, defines=(), bdir=None, order_game=False):
     bdir = bdir or BUILD
     env = tool_env()
     os.makedirs(os.path.join(bdir, 'obj'), exist_ok=True)
@@ -367,6 +379,22 @@ def build(verbose=False, defines=(), bdir=None):
             sys.stdout.write(out)
             raise SystemExit('link failed')
         names = sorted(set(names) | set(new))
+    if order_game:
+        # The first map identifies the actual decorated symbols retained by
+        # LTCG. Re-link those functions in Steam order so relative branches
+        # reflect the reconstructed code sizes. No padding or byte rewriting.
+        order = game_order(parse_map(mapf), set(names), load_functions(), load_symbols())
+        if not order:
+            raise RuntimeError('No mapped game functions to order')
+        with open(os.path.join(bdir, 'game.order'), 'w', encoding='ascii') as f:
+            f.write('\n'.join(order) + '\n')
+        rc, out = run(cmd + ['/ORDER:@game.order'], env, cwd=bdir)
+        if rc:
+            sys.stdout.write(out)
+            raise SystemExit('ordered link failed')
+        print('Requested Steam link order for %d game symbols' % len(order))
+        if 'warning' in out.lower():
+            print(out[:800])
     if verbose:
         print('linked %d objects, %d stub symbols' % (len(objs), len(names)))
     return dll, mapf, set(names)

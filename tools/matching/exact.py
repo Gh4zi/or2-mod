@@ -161,7 +161,7 @@ if __name__ == '__main__':
         raise SystemExit('Wrong Steam reference')
     docs = Path(__file__).resolve().parents[2] / 'docs' / 'decomp'
     diagnostics = documented_ranges(docs / 'FUNCTION_MAP.md')
-    dll, linkmap, stubs = mtool.build()
+    dll, linkmap, stubs = mtool.build(order_game=True)
     records = list(compare(ref, mtool.PE(dll), mtool.parse_map(linkmap), stubs,
                            mtool.load_functions(), mtool.load_symbols(), diagnostics))
     publish(records, Path(mtool.MDIR)/'exact', os.environ['GITHUB_SHA'], diagnostics)

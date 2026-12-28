@@ -14,6 +14,20 @@ class StreamLayout(unittest.TestCase):
             self.assertIsNone(mtool.stream_data_address(name))
         self.assertEqual(mtool.stream_data_address('?g_95b008@@3PADA'), 0x95b008)
 
+    def test_order_only_retained_game_functions(self):
+        thunk = '??_EC_4380a0@@WBE@AEPAXI@Z'
+        caller = '?FUN_4b0780@@YAXXZ'
+        callee = '?FUN_4b0590@@YAXXZ'
+        stub = '?FUN_4b0790@@YAXXZ'
+        symbols = [(i, name, True) for i, name in enumerate(
+            [caller, stub, callee, thunk, caller, '?FUN_500000@@YAXXZ'])]
+        symbols.append((10, '?FUN_4b07a0@@YAXXZ', False))
+        funcs = {va: (5, 'game') for va in
+                 (0x438d10, 0x4b0590, 0x4b0780, 0x4b0790, 0x4b07a0)}
+        funcs[0x500000] = (5, 'crt')
+        order = mtool.game_order(symbols, {stub}, funcs, {thunk: 0x438d10})
+        self.assertEqual(order, [thunk, callee, caller])
+
     def test_absolute_does_not_consume_stub_slot(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / 'mixed.obj'
