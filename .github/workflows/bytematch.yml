@@ -9,15 +9,6 @@ concurrency:
   group: steam-matching-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  driving:
-    if: github.ref == 'refs/heads/decomp'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - run: git fetch --no-tags --depth=1 origin 9952620e8c80caaef0bed19bbc8f275b02db338b
-      - run: bash tools/tests/check_driving.sh
   report:
     if: github.ref == 'refs/heads/decomp'
     runs-on: ${{ vars.OR2_MATCH_RUNNER || 'ubuntu-latest' }}

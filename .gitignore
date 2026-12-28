@@ -27,6 +27,12 @@ Testing/
 *.idb
 *.ipch
 *.tlog/
+*.elf
+*.nro
+*.nso
+*.nacp
+*.pkg
+*.dksh
 __pycache__/
 *.pyc
 .DS_Store
@@ -43,6 +49,7 @@ __pycache__/
 *.bik
 *.ogg
 *.dds
+!platforms/ps5/sce_sys/*.dds
 *.at9
 Cache/
 SaveGame/
@@ -63,5 +70,8 @@ work/
 # Agent instructions (local)
 AGENTS.md
 
+# Optional owned Xbox disc images must never be published.
 *.[cC][vV][mM]
 
+/hd_packs.txt
+/platforms/android/.gradle/

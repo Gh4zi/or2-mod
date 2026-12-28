@@ -1,0 +1,136 @@
+{
+  "context_header": [
+    [
+      "#define FFX_FSR3UPSCALER_CONTEXT_SIZE (FFX_SDK_DEFAULT_CONTEXT_SIZE)",
+      "#define FFX_FSR3UPSCALER_CONTEXT_SIZE (FFX_SDK_DEFAULT_CONTEXT_SIZE * (sizeof(wchar_t) > 2 ? 2 : 1))"
+    ]
+  ],
+  "vk_header": [
+    [
+      "} VkDeviceContext;",
+      "    VkPipelineCache vkPipelineCache;\n} VkDeviceContext;"
+    ]
+  ],
+  "backend_source": [
+    [
+      "typedef struct BackendContext_VK {",
+      "typedef struct BackendContext_VK {\n    VkPipelineCache pipelineCache;"
+    ],
+    [
+      "backendContext->device = vkDeviceContext->vkDevice;",
+      "backendContext->device = vkDeviceContext->vkDevice;\n            backendContext->pipelineCache = vkDeviceContext->vkPipelineCache;"
+    ],
+    [
+      "vkCreateComputePipelines(backendContext->device, nullptr,",
+      "vkCreateComputePipelines(backendContext->device, backendContext->pipelineCache,"
+    ],
+    [
+      "descriptorPoolCreateInfo.poolSizeCount = 5;",
+      "descriptorPoolCreateInfo.poolSizeCount = _countof(poolSizes);"
+    ],
+    [
+      "= vkGetDeviceProcAddr;",
+      "= or2_ffx_vk::vkGetDeviceProcAddr;"
+    ],
+    [
+      "= ffxSetFrameGenerationConfigToSwapchainVK;",
+      "= nullptr;"
+    ],
+    [
+      "    destroyDynamicViews(backendContext, effectContextId, effectContext.frameIndex);\n\n    return FFX_OK;",
+      "    // Reclaimed on first registration in this slot.\n\n    return FFX_OK;"
+    ],
+    [
+      "    FFX_ASSERT(effectContext.nextDynamicResource > effectContext.nextStaticResource);\n    outFfxResourceInternal->internalIndex = effectContext.nextDynamicResource--;",
+      "    if (effectContext.nextDynamicResource == getDynamicResourcesStartIndex(effectContextId))\n        destroyDynamicViews(backendContext, effectContextId, effectContext.frameIndex);\n    FFX_ASSERT(effectContext.nextDynamicResource > effectContext.nextStaticResource);\n    outFfxResourceInternal->internalIndex = effectContext.nextDynamicResource--;"
+    ],
+    [
+      "\"vkGetBufferMemoryRequirements2KHR\"",
+      "\"vkGetBufferMemoryRequirements2\""
+    ],
+    [
+      "\"vkGetImageMemoryRequirements2KHR\"",
+      "\"vkGetImageMemoryRequirements2\""
+    ],
+    [
+      "pipelineArraySize + resourceArraySize + contextArraySize,",
+      "pipelineArraySize + resourceArraySize + contextArraySize + 7 * 63,"
+    ],
+    [
+      "(memProperties.memoryTypes[i].propertyFlags & requestedProperties))",
+      "((memProperties.memoryTypes[i].propertyFlags & requestedProperties) == requestedProperties))"
+    ],
+    [
+      "if (requestedProperties == VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT && (memProperties.memoryTypes[i].propertyFlags & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT))\n                continue;",
+      "// Visible device-local memory is a valid fallback on UMA."
+    ],
+    [
+      "outProperties = memProperties.memoryTypes[i].propertyFlags;",
+      "outProperties = memProperties.memoryTypes[i].propertyFlags;\n            if (requestedProperties == VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT && !(outProperties & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT))\n                return bestCandidate;"
+    ],
+    [
+      "std::wstring_convert<std::codecvt_utf8<wchar_t>, wchar_t> converter;\n    wcscpy_s(outputBuffer, outputLen, converter.from_bytes(inputName).c_str());",
+      "or2_ffx::from_utf8(inputName, outputBuffer, outputLen);"
+    ],
+    [
+      "std::wstring_convert<std::codecvt_utf8<wchar_t>, wchar_t> converter;\n    strcpy_s(outputBuffer, outputLen, converter.to_bytes(inputName).c_str());",
+      "or2_ffx::to_utf8(inputName, outputBuffer, outputLen);"
+    ]
+  ],
+  "component_source": [
+    [
+      "wcscmp(",
+      "or2_ffx::compare("
+    ],
+    [
+      "if (mapIndex == _countof(srvTextureBindingTable))\n            return FFX_ERROR_INVALID_ARGUMENT;",
+      "if (mapIndex == _countof(srvTextureBindingTable)) { char name[256]{}; or2_ffx::to_utf8(inoutPipeline->srvTextureBindings[srvIndex].name,name,sizeof(name)); std::fprintf(stderr,\"FSR unmapped srvTextureBindingTable binding: %s\\n\",name); return FFX_ERROR_INVALID_ARGUMENT; }"
+    ],
+    [
+      "if (mapIndex == _countof(uavTextureBindingTable))\n            return FFX_ERROR_INVALID_ARGUMENT;",
+      "if (mapIndex == _countof(uavTextureBindingTable)) { char name[256]{}; or2_ffx::to_utf8(inoutPipeline->uavTextureBindings[uavIndex].name,name,sizeof(name)); std::fprintf(stderr,\"FSR unmapped uavTextureBindingTable binding: %s\\n\",name); return FFX_ERROR_INVALID_ARGUMENT; }"
+    ],
+    [
+      "if (mapIndex == _countof(constantBufferBindingTable))\n            return FFX_ERROR_INVALID_ARGUMENT;",
+      "if (mapIndex == _countof(constantBufferBindingTable)) { char name[256]{}; or2_ffx::to_utf8(inoutPipeline->constantBufferBindings[cbIndex].name,name,sizeof(name)); std::fprintf(stderr,\"FSR unmapped constantBufferBindingTable binding: %s\\n\",name); return FFX_ERROR_INVALID_ARGUMENT; }"
+    ],
+    [
+      "static FfxErrorCode fsr3upscalerCreate(",
+      "static FfxErrorCode fsr3upscalerRelease(FfxFsr3UpscalerContext_Private*);\nstatic FfxErrorCode fsr3upscalerCreate("
+    ],
+    [
+      "    // call out for device caps.",
+      "    struct CreateGuard { FfxFsr3UpscalerContext_Private* context; ~CreateGuard(){if(context)fsr3upscalerRelease(context);} } guard{context};\n    // call out for device caps."
+    ],
+    [
+      "    return FFX_OK;\n}\n\nstatic FfxErrorCode fsr3upscalerRelease",
+      "    guard.context = nullptr;\n    return FFX_OK;\n}\n\nstatic FfxErrorCode fsr3upscalerRelease"
+    ]
+  ],
+  "fg_component": [
+    [
+      "wcscmp(",
+      "or2_ffx::compare("
+    ],
+    [
+      "= capabilities.fp16Supported;",
+      "= false;"
+    ],
+    [
+      "= haveShaderModel66;",
+      "= false;"
+    ],
+    [
+      "static FfxErrorCode ${effect}Create(",
+      "static FfxErrorCode ${effect}Release(${fg_private}*);\nstatic FfxErrorCode ${effect}Create("
+    ],
+    [
+      "${fg_guard_anchor}",
+      "    struct CreateGuard { ${fg_private}* context; ~CreateGuard(){if(context)${effect}Release(context);} } guard{context};\n${fg_guard_anchor}"
+    ],
+    [
+      "    return FFX_OK;\n}\n\nstatic FfxErrorCode ${effect}Release",
+      "    guard.context = nullptr;\n    return FFX_OK;\n}\n\nstatic FfxErrorCode ${effect}Release"
+    ]
+  ]
+}

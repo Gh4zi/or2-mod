@@ -11,6 +11,13 @@ For playable builds and platform development see [main](https://github.com/Gh4zi
 
 The map follows the latest recorded Steam PC measurements on `decomp`. Unknown addresses await individual verification. Library matches count toward coverage. Platform fixes and gameplay tests are tracked separately.
 
+## Source
+
+- [Recovered game code](src/client/game) and [driving routines](src/client/game/driving)
+- [Client loader](src/client/loader), [components](src/client/component) and [shared code](src/common)
+- [Byte-matching sources](tools/matching/data/src) and [verification tools](tools/matching)
+- [PC oracle](tools/oracle) and [regression tests](tools/tests)
+
 ## Working on a function
 
 1. Pick a virtual address in the [function map](docs/decomp/FUNCTION_MAP.md) or [work list](tools/matching/data/tracker/remaining.csv).
@@ -28,9 +35,7 @@ See the [tracking guide](tools/matching/TRACKING.md) for CI and the [verificatio
 ## Behaviour checks
 
 [Unicorn comparisons](tools/matching/unicorn/README.md) exercise recovered code against the PC reference.
-The [driving tests](tools/tests) compare against the original port implementation. Run
-`bash tools/tests/check_driving.sh` with GCC and full Git history to extract the pinned reference sources into a temporary directory.
-Historical references to removed client and build files refer to the [pre-cleanup tree](https://github.com/Gh4zi/or2-mod/tree/9952620e8c80caaef0bed19bbc8f275b02db338b).
+The original driving tests and their source dependencies are in this branch. Use [main](https://github.com/Gh4zi/or2-mod/tree/main) for platform packaging.
 
 ## Credits
 

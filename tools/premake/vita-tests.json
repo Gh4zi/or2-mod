@@ -1,0 +1,406 @@
+{
+  "projects": {
+    "psp_stage_check": {
+      "files": [
+        "platforms/vita/tests/psp_stage_check.cpp",
+        "platforms/vita/opt/src/platform/psp_stage_data.cpp"
+      ],
+      "includes": [
+        "platforms/vita/opt/src"
+      ],
+      "options": [
+        "-Wall",
+        "-Wextra"
+      ]
+    },
+    "actor_pack_check": {
+      "files": [
+        "platforms/vita/tests/actor_pack_check.cpp",
+        "platforms/vita/opt/src/platform/vita_actor_pack.cpp",
+        "src/client/game/pc_pmt.cpp",
+        "src/client/game/asset_views.cpp",
+        "src/client/game/platform/pc_pmt_loader.cpp",
+        "src/client/game/platform/pc_vertex_shader_setup.cpp",
+        "src/client/game/platform/embedded_shader_data.cpp",
+        "src/client/game/platform/pc_dds.cpp",
+        "src/client/component/render/texture_decode.cpp",
+        "src/client/component/render/pmt_texture_source.cpp",
+        "src/client/component/render/native_mesh_source.cpp",
+        "src/client/component/enhancements/texture_packs.cpp",
+        "src/client/component/enhancements/pack_download.cpp",
+        "src/client/game/platform/race_area.cpp",
+        "src/client/game/driving/pc_driving.cpp",
+        "src/common/system/exe_image.cpp",
+        "src/common/system/sha256.cpp",
+        "src/client/loader/ports/pecompact_memory.cpp"
+      ],
+      "includes": [
+        "build/vita-tests/opt/src",
+        "platforms/vita/opt/src",
+        "src"
+      ],
+      "defines": [
+        "OR2_ENHANCEMENTS=0"
+      ],
+      "options": [
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "linkoptions": [
+        "-Wl,--gc-sections"
+      ],
+      "links": [
+        "z"
+      ]
+    },
+    "psp_runtime_check": {
+      "files": [
+        "platforms/vita/tests/psp_runtime_check.cpp",
+        "platforms/vita/opt/src/platform/psp_stage_runtime.cpp",
+        "platforms/vita/opt/src/platform/psp_stage_data.cpp",
+        "src/client/game/driving/pc_matrix_stack.cpp",
+        "src/client/game/driving/pc_driving.cpp"
+      ],
+      "includes": [
+        "build/vita-tests/opt/src",
+        "platforms/vita/opt/src",
+        "src"
+      ],
+      "options": [
+        "-Wall",
+        "-Wextra",
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "linkoptions": [
+        "-Wl,--gc-sections"
+      ],
+      "links": [
+        "z"
+      ]
+    },
+    "frame_policy_check": {
+      "files": [
+        "platforms/vita/tests/frame_policy_check.cpp",
+        "build/vita-tests/opt/src/client/game/driving/pc_common_control.cpp",
+        "src/common/system/exe_image.cpp",
+        "src/common/system/sha256.cpp",
+        "src/client/loader/ports/pecompact_memory.cpp"
+      ],
+      "includes": [
+        "build/vita-tests/opt/src",
+        "platforms/vita/opt/src",
+        "src"
+      ],
+      "options": [
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "linkoptions": [
+        "-Wl,--gc-sections"
+      ],
+      "links": [
+        "z"
+      ]
+    },
+    "video_settings_check": {
+      "files": [
+        "platforms/vita/tests/video_settings_check.cpp",
+        "src/client/component/enhancements/video.cpp"
+      ],
+      "includes": [
+        "platforms/vita/source",
+        "src"
+      ],
+      "defines": [
+        "OR2_ENHANCEMENTS=0"
+      ],
+      "options": [
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "linkoptions": [
+        "-Wl,--gc-sections"
+      ]
+    },
+    "course_worker_check": {
+      "files": [
+        "platforms/vita/tests/course_worker_check.cpp",
+        "build/vita-tests/opt/src/client/game/platform/pc_render_flush.cpp",
+        "src/client/game/platform/pc_pixel_program.cpp",
+        "platforms/vita/opt/src/platform/render_worker.cpp",
+        "src/client/game/driving/pc_d3dx.cpp",
+        "src/client/game/driving/pc_matrix_stack.cpp",
+        "src/client/game/driving/pc_driving.cpp",
+        "src/client/game/driving/pc_x87.cpp",
+        "src/client/game/platform/pc_vertex_shader_setup.cpp",
+        "src/common/system/exe_image.cpp",
+        "src/common/system/sha256.cpp",
+        "src/client/loader/ports/pecompact_memory.cpp",
+        "src/client/game/platform/embedded_shader_data.cpp",
+        "platforms/vita/opt/src/platform/psp_stage_runtime.cpp",
+        "platforms/vita/opt/src/platform/psp_stage_data.cpp",
+        "platforms/vita/opt/src/platform/vita_actor_pack.cpp"
+      ],
+      "includes": [
+        "build/vita-tests/opt/src",
+        "platforms/vita/opt/src",
+        "src"
+      ],
+      "defines": [
+        "OR2_ENHANCEMENTS=0",
+        "OR2_X87_FAST=1",
+        "OR2_X87_CHEAP=1",
+        "OR2_X87_CHEAP_RENDER=1",
+        "OR2_F24_OFF=1"
+      ],
+      "options": [
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-ffp-contract=off",
+        "-fno-fast-math"
+      ],
+      "linkoptions": [
+        "-Wl,--gc-sections"
+      ],
+      "links": [
+        "z",
+        "pthread"
+      ]
+    },
+    "asset_reader_check": {
+      "files": [
+        "platforms/vita/tests/asset_reader_check.cpp",
+        "build/vita-tests/opt/src/client/game/platform/retail_asset_store.cpp",
+        "platforms/vita/opt/src/platform/psp_stage_runtime.cpp",
+        "platforms/vita/opt/src/platform/psp_stage_data.cpp",
+        "src/common/system/files.cpp",
+        "src/common/system/exe_image.cpp",
+        "src/common/system/sha256.cpp",
+        "src/client/loader/ports/pecompact_memory.cpp",
+        "platforms/vita/opt/src/platform/vita_actor_pack.cpp"
+      ],
+      "includes": [
+        "build/vita-tests/opt/src",
+        "platforms/vita/opt/src",
+        "src"
+      ],
+      "defines": [
+        "OR2_ENHANCEMENTS=0"
+      ],
+      "options": [
+        "-ffunction-sections",
+        "-fdata-sections"
+      ],
+      "linkoptions": [
+        "-Wl,--gc-sections"
+      ],
+      "links": [
+        "z",
+        "pthread"
+      ]
+    },
+    "actor_material_check": {
+      "files": [
+        "platforms/vita/tests/actor_material_check.cpp",
+        "src/client/game/platform/pc_pixel_program.cpp",
+        "platforms/vita/opt/src/platform/render_worker.cpp",
+        "src/client/game/driving/pc_d3dx.cpp",
+        "src/client/game/driving/pc_matrix_stack.cpp",
+        "src/client/game/driving/pc_driving.cpp",
+        "src/client/game/driving/pc_x87.cpp",
+        "src/client/game/platform/pc_vertex_shader_setup.cpp",
+        "src/common/system/exe_image.cpp",
+        "src/common/system/sha256.cpp",
+        "src/client/loader/ports/pecompact_memory.cpp",
+        "src/client/game/platform/embedded_shader_data.cpp",
+        "platforms/vita/opt/src/platform/psp_stage_runtime.cpp",
+        "platforms/vita/opt/src/platform/psp_stage_data.cpp",
+        "platforms/vita/opt/src/platform/vita_actor_pack.cpp"
+      ],
+      "includes": [
+        "build/vita-tests/opt/src",
+        "platforms/vita/opt/src",
+        "src"
+      ],
+      "defines": [
+        "OR2_ENHANCEMENTS=0",
+        "OR2_X87_FAST=1",
+        "OR2_X87_CHEAP=1",
+        "OR2_X87_CHEAP_RENDER=1",
+        "OR2_F24_OFF=1"
+      ],
+      "options": [
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-ffp-contract=off",
+        "-fno-fast-math"
+      ],
+      "linkoptions": [
+        "-Wl,--gc-sections"
+      ],
+      "links": [
+        "z",
+        "pthread"
+      ]
+    },
+    "state_restore_check": {
+      "files": [
+        "platforms/vita/tests/state_restore_check.cpp",
+        "build/vita-tests/opt/src/client/game/platform/pc_render_flush.cpp",
+        "src/client/game/platform/pc_pixel_program.cpp",
+        "platforms/vita/opt/src/platform/render_worker.cpp",
+        "src/client/game/driving/pc_d3dx.cpp",
+        "src/client/game/driving/pc_matrix_stack.cpp",
+        "src/client/game/driving/pc_driving.cpp",
+        "src/client/game/driving/pc_x87.cpp",
+        "src/client/game/platform/pc_vertex_shader_setup.cpp",
+        "src/common/system/exe_image.cpp",
+        "src/common/system/sha256.cpp",
+        "src/client/loader/ports/pecompact_memory.cpp",
+        "src/client/game/platform/embedded_shader_data.cpp",
+        "platforms/vita/opt/src/platform/psp_stage_runtime.cpp",
+        "platforms/vita/opt/src/platform/psp_stage_data.cpp",
+        "platforms/vita/opt/src/platform/vita_actor_pack.cpp"
+      ],
+      "includes": [
+        "build/vita-tests/opt/src",
+        "platforms/vita/opt/src",
+        "src"
+      ],
+      "defines": [
+        "OR2_ENHANCEMENTS=0",
+        "OR2_X87_FAST=1",
+        "OR2_X87_CHEAP=1",
+        "OR2_X87_CHEAP_RENDER=1",
+        "OR2_F24_OFF=1"
+      ],
+      "options": [
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-ffp-contract=off",
+        "-fno-fast-math"
+      ],
+      "linkoptions": [
+        "-Wl,--gc-sections"
+      ],
+      "links": [
+        "z",
+        "pthread"
+      ]
+    },
+    "particle_scope_check": {
+      "files": [
+        "platforms/vita/tests/particle_scope_check.cpp",
+        "src/client/game/platform/race_area.cpp",
+        "src/client/game/platform/pc_pixel_program.cpp",
+        "platforms/vita/opt/src/platform/render_worker.cpp",
+        "src/client/game/driving/pc_d3dx.cpp",
+        "src/client/game/driving/pc_matrix_stack.cpp",
+        "src/client/game/driving/pc_driving.cpp",
+        "src/client/game/driving/pc_x87.cpp",
+        "src/client/game/platform/pc_vertex_shader_setup.cpp",
+        "src/common/system/exe_image.cpp",
+        "src/common/system/sha256.cpp",
+        "src/client/loader/ports/pecompact_memory.cpp",
+        "src/client/game/platform/embedded_shader_data.cpp",
+        "platforms/vita/opt/src/platform/psp_stage_runtime.cpp",
+        "platforms/vita/opt/src/platform/psp_stage_data.cpp",
+        "platforms/vita/opt/src/platform/vita_actor_pack.cpp"
+      ],
+      "includes": [
+        "build/vita-tests/opt/src",
+        "platforms/vita/opt/src",
+        "src"
+      ],
+      "defines": [
+        "OR2_ENHANCEMENTS=0",
+        "OR2_X87_FAST=1",
+        "OR2_X87_CHEAP=1",
+        "OR2_X87_CHEAP_RENDER=1",
+        "OR2_F24_OFF=1"
+      ],
+      "options": [
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-ffp-contract=off",
+        "-fno-fast-math"
+      ],
+      "linkoptions": [
+        "-Wl,--gc-sections"
+      ],
+      "links": [
+        "z",
+        "pthread"
+      ]
+    },
+    "audio_mix_reference": {
+      "files": [
+        "platforms/vita/tests/audio_mix_compare.cpp",
+        "src/client/game/platform/pc_sound.cpp",
+        "src/client/game/platform/menu_audio.cpp",
+        "src/client/game/platform/music_stream.cpp",
+        "src/client/component/enhancements/music.cpp",
+        "src/common/system/exe_image.cpp",
+        "src/common/system/sha256.cpp",
+        "src/client/loader/ports/pecompact_memory.cpp"
+      ],
+      "includes": [
+        "src"
+      ],
+      "defines": [
+        "OR2_ENHANCEMENTS=1",
+        "OR2_HAVE_VORBIS=1"
+      ],
+      "options": [
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-ffp-contract=off"
+      ],
+      "linkoptions": [
+        "-Wl,--gc-sections"
+      ],
+      "links": [
+        "vorbisfile",
+        "pthread",
+        "z"
+      ]
+    },
+    "audio_mix_optimized": {
+      "files": [
+        "platforms/vita/tests/audio_mix_compare.cpp",
+        "build/vita-tests/opt/src/client/game/platform/pc_sound.cpp",
+        "build/vita-tests/opt/src/client/game/platform/menu_audio.cpp",
+        "build/vita-tests/opt/src/client/game/platform/music_stream.cpp",
+        "src/client/component/enhancements/music.cpp",
+        "src/common/system/exe_image.cpp",
+        "src/common/system/sha256.cpp",
+        "src/client/loader/ports/pecompact_memory.cpp",
+        "platforms/vita/opt/src/platform/vita_audio_lock.cpp",
+        "platforms/vita/opt/host_src/platform/vita_at3_stub.cpp"
+      ],
+      "includes": [
+        "build/vita-tests/opt/src",
+        "src",
+        "platforms/vita/opt/src"
+      ],
+      "defines": [
+        "OR2_ENHANCEMENTS=1",
+        "OR2_HAVE_VORBIS=1"
+      ],
+      "options": [
+        "-ffunction-sections",
+        "-fdata-sections",
+        "-ffp-contract=off"
+      ],
+      "linkoptions": [
+        "-Wl,--gc-sections"
+      ],
+      "links": [
+        "vorbisfile",
+        "pthread",
+        "z"
+      ]
+    }
+  }
+}
