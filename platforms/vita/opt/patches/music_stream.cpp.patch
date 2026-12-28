@@ -1,0 +1,286 @@
+--- a/src/client/game/platform/music_stream.cpp
++++ b/src/client/game/platform/music_stream.cpp
+@@ -1,15 +1,16 @@
+ #include "platform/music_load_queue.hpp"
+ #include "system/port_fault.hpp"
+ #include <condition_variable>
+-#include <mutex>
+ #include <thread>
+ #include <utility>
++#include "system/perf.hpp"
+ #include "platform/music_stream.hpp"
+ #include "enhancements/music_wav.hpp"
++#include "platform/vita_at3_decoder.hpp" // Vita: the PSP music (vita_audio_options.hpp)
+ #include "enhancements/music_flac.hpp"
+-#include "system/perf.hpp"
+ #include <algorithm>
+ #include <cstring>
++#include <mutex>
+ #if defined(OR2_HAVE_VORBIS)
+ #include <vorbis/vorbisfile.h>
+ #endif
+@@ -102,6 +103,8 @@
+ 
+ 	struct MusicStream::Impl
+ 	{
++		std::mutex m; // Vita R18b: decoder state (decode_ahead runs without the audio lock)
++		std::uint64_t loops_ahead{}, ends_ahead{}; // counted while decoding, folded into Stats by mix_add
+ 		std::vector<std::uint8_t> file;
+ 		std::size_t read_at{};
+ 		bool open{}, loop{}, ended{};
+@@ -113,6 +116,7 @@
+ 		bool wav{};
+ 		enhancements::WavInfo wav_info;
+ 		std::size_t wav_at{};
++		std::unique_ptr<VitaAt3Decoder> at3; // Vita: the PSP version's ATRAC3 track (vita_audio_options.hpp MUSIC PSP)
+ 		// Port: music_wav, a FLAC file (enhancements/music_flac.hpp).
+ 		bool flac{};
+ 		enhancements::FlacInfo flac_info;
+@@ -151,9 +155,10 @@
+ 		void close()
+ 		{
+ #if defined(OR2_HAVE_VORBIS)
+-			if (open && !wav && !flac)
++			if (open && !wav && !at3 && !flac)
+ 				ov_clear(&vf);
+ #endif
++			at3.reset();
+ 			wav = false;
+ 			wav_at = 0;
+ 			flac = false;
+@@ -166,13 +171,19 @@
+ 			file.clear();
+ 			read_at = 0;
+ 		}
++
++		bool refill(std::string& error); // decodes one block (m held)
+ 	};
+ 
+-	MusicStream::MusicStream() : impl_(new Impl) {}
++	MusicStream::MusicStream() : impl_(std::make_shared<Impl>()) {}
+ 
+ 	MusicStream::~MusicStream()
+ 	{
+-		impl_->close();
++		if (impl_)
++		{
++			std::lock_guard<std::mutex> lock(impl_->m);
++			impl_->close();
++		}
+ 	}
+ 
+ 	bool MusicStream::decoder_available()
+@@ -187,7 +198,23 @@
+ 	bool MusicStream::open(std::vector<std::uint8_t> file, bool loop, std::string& error)
+ 	{
+ 		auto& s = *impl_;
++		std::lock_guard<std::mutex> lock(s.m);
+ 		s.close();
++		if (VitaAt3Decoder::probe(file))
++		{ // Vita: the PSP music, ATRAC3 in RIFF WAVE (44.1 kHz stereo)
++			auto d = std::make_unique<VitaAt3Decoder>();
++			if (!d->open(std::move(file), error))
++				return false;
++			s.rate = d->rate();
++			s.channels = 2;
++			s.at3 = std::move(d);
++			s.open = true;
++			s.loop = loop;
++			stats.rate = s.rate;
++			stats.channels = s.channels;
++			++stats.opens;
++			return true;
++		}
+ 		if (enhancements::music_wav_parse(file, s.wav_info))
+ 		{ // Port: music_wav
+ 			s.file = std::move(file);
+@@ -249,7 +276,8 @@
+ 
+ 	bool MusicStream::prime(std::string& error)
+ 	{
+-		return !impl_->open || impl_->ended || !impl_->pending.empty() || refill(error);
++		std::lock_guard<std::mutex> lock(impl_->m);
++		return !impl_->open || impl_->ended || !impl_->pending.empty() || impl_->refill(error);
+ 	}
+ 
+ 	void MusicStream::swap(MusicStream& other) noexcept
+@@ -260,6 +288,7 @@
+ 
+ 	void MusicStream::stop()
+ 	{
++		std::lock_guard<std::mutex> lock(impl_->m);
+ 		if (impl_->open)
+ 			++stats.stops;
+ 		impl_->close();
+@@ -267,32 +296,73 @@
+ 
+ 	bool MusicStream::playing() const
+ 	{
++		std::lock_guard<std::mutex> lock(impl_->m);
+ 		return impl_->open && !impl_->ended;
+ 	}
+ 
+-	bool MusicStream::refill(std::string& error)
+-	{
+-		OR2_PERF_ZONE("music stream decode");
+-		if (impl_->wav)
++	std::shared_ptr<void> MusicStream::lease() const
++	{
++		std::lock_guard<std::mutex> lock(impl_->m);
++		return impl_->open && !impl_->ended ? std::shared_ptr<void>(impl_) : nullptr;
++	}
++
++	bool MusicStream::decode_ahead(const std::shared_ptr<void>& lease, std::size_t frames, std::string& error)
++	{
++		if (!lease)
++			return true;
++		auto& s = *static_cast<Impl*>(lease.get());
++		std::lock_guard<std::mutex> lock(s.m);
++		if (!s.open || s.ended)
++			return true;
++		// Source frames the next `frames` output frames read (index and index+1), as mix_add computes them.
++		const std::size_t last = std::size_t(s.position + double(s.rate) / 48000.0 * double(frames)) + 2u;
++		while (!s.ended && (last - s.base) * 2u > s.pending.size())
++			if (!s.refill(error))
++				return false;
++		return true;
++	}
++
++	bool MusicStream::Impl::refill(std::string& error)
++	{
++		OR2_PERF_ZONE("audio BGM decoder refill");
++		if (at3)
++		{ // Vita: one ATRAC3 block (1024 samples)
++			const auto r = at3->decode(pending, error);
++			if (r == VitaAt3Decoder::Result::Error)
++				return false;
++			if (r == VitaAt3Decoder::Result::End)
++			{
++				if (!loop)
++				{
++					ended = true;
++					++ends_ahead;
++					return true;
++				}
++				at3->rewind();
++				++loops_ahead;
++			}
++			return true;
++		}
++		if (wav)
+ 		{ // Port: music_wav, 2048 frames at a time
+-			auto& s = *impl_;
++			auto& s = *this;
+ 			if (s.wav_at >= s.wav_info.size)
+ 			{
+ 				if (!s.loop)
+ 				{
+ 					s.ended = true;
+-					++stats.ends;
++					++ends_ahead;
+ 					return true;
+ 				}
+ 				s.wav_at = 0;
+-				++stats.loops;
++				++loops_ahead;
+ 			}
+ 			s.wav_at = enhancements::music_wav_decode(s.file, s.wav_info, s.wav_at, 2048, s.pending);
+ 			return true;
+ 		}
+-		if (impl_->flac)
++		if (flac)
+ 		{ // Port: music_wav, one FLAC frame at a time
+-			auto& s = *impl_;
++			auto& s = *this;
+ 			for (int attempt = 0; attempt < 2; ++attempt)
+ 			{
+ 				if (s.flac_at >= s.flac_info.size)
+@@ -300,11 +370,11 @@
+ 					if (!s.loop)
+ 					{
+ 						s.ended = true;
+-						++stats.ends;
++						++ends_ahead;
+ 						return true;
+ 					}
+ 					s.flac_at = s.flac_info.first;
+-					++stats.loops;
++					++loops_ahead;
+ 				}
+ 				const std::size_t had = s.pending.size();
+ 				s.flac_at = enhancements::music_flac_decode(s.file, s.flac_info, s.flac_at, s.pending);
+@@ -314,7 +384,7 @@
+ 			return fail(error, "music: no FLAC frame after a loop");
+ 		}
+ #if defined(OR2_HAVE_VORBIS)
+-		auto& s = *impl_;
++		auto& s = *this;
+ 		char raw[8192];
+ 		int section = 0;
+ 		for (int attempt = 0; attempt < 4; ++attempt)
+@@ -339,12 +409,12 @@
+ 				if (!s.loop)
+ 				{
+ 					s.ended = true;
+-					++stats.ends;
++					++ends_ahead;
+ 					return true;
+ 				}
+ 				if (ov_raw_seek(&s.vf, 0) != 0)
+ 					return fail(error, "music: loop seek failed");
+-				++stats.loops;
++				++loops_ahead;
+ 				continue;
+ 			}
+ 			if (got == OV_HOLE)
+@@ -359,8 +429,25 @@
+ 
+ 	bool MusicStream::mix_add(double* acc, std::size_t frames, double gain, std::string& error)
+ 	{
+-		OR2_PERF_ZONE("music stream mixing");
++		OR2_PERF_ZONE("audio BGM resample + mix");
++		const float sample_gain = float(gain);
+ 		auto& s = *impl_;
++		std::lock_guard<std::mutex> lock(s.m);
++
++		struct Fold
++		{
++			MusicStream& o;
++			Impl& s;
++
++			~Fold()
++			{
++				o.stats.loops += s.loops_ahead;
++				o.stats.ends += s.ends_ahead;
++				s.loops_ahead = 0;
++				s.ends_ahead = 0;
++			}
++		} fold{*this, s};
++
+ 		if (!s.open || s.ended)
+ 			return true;
+ 		const double step = double(s.rate) / 48000.0;
+@@ -369,17 +456,17 @@
+ 			const std::size_t index = std::size_t(s.position);
+ 			// frames index and index+1 (relative to base) must be decoded
+ 			while (!s.ended && (index + 2u - s.base) * 2u > s.pending.size())
+-				if (!refill(error))
++				if (!s.refill(error))
+ 					return false;
+ 			const std::size_t have = s.pending.size() / 2u;
+ 			if (index - s.base >= have)
+ 				break; // stream finished
+ 			const std::size_t i0 = index - s.base, i1 = std::min(i0 + 1u, have - 1u);
+-			const double fraction = s.position - double(index);
+-			const double l = s.pending[i0 * 2] + (s.pending[i1 * 2] - s.pending[i0 * 2]) * fraction;
+-			const double r = s.pending[i0 * 2 + 1] + (s.pending[i1 * 2 + 1] - s.pending[i0 * 2 + 1]) * fraction;
+-			acc[f * 2] += l * gain;
+-			acc[f * 2 + 1] += r * gain;
++			const float fraction = float(s.position - double(index));
++			const float l = s.pending[i0 * 2] + (s.pending[i1 * 2] - s.pending[i0 * 2]) * fraction;
++			const float r = s.pending[i0 * 2 + 1] + (s.pending[i1 * 2 + 1] - s.pending[i0 * 2 + 1]) * fraction;
++			acc[f * 2] += l * sample_gain;
++			acc[f * 2 + 1] += r * sample_gain;
+ 			s.position += step;
+ 			++stats.frames;
+ 		}

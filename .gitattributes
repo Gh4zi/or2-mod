@@ -1,0 +1,3 @@
+platforms/switch/shaders/pc_native_*.glsl linguist-generated=true
+platforms/switch/shaders/pc_spec_*.glsl linguist-generated=true
+platforms/switch/shaders/typed_*.glsl linguist-generated=true

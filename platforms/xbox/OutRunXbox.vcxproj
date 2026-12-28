@@ -1,0 +1,56 @@
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{025C5271-D2F4-45D1-ABBB-234653859E30}</ProjectGuid>
+    <RootNamespace>OutRunXbox</RootNamespace>
+    <ApplicationType>Windows Store</ApplicationType>
+    <ApplicationTypeRevision>10.0</ApplicationTypeRevision>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformMinVersion>10.0.17763.0</WindowsTargetPlatformMinVersion>
+    <AppContainerApplication>true</AppContainerApplication>
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <AppxBundle>Never</AppxBundle>
+    <Root>$(MSBuildThisFileDirectory)../../</Root>
+    <AppxPackageDir>$(Root)work/deliver/xbox/</AppxPackageDir>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)/Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)/Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>$(Root)build/xbox/uwp/</OutDir>
+    <IntDir>$(OutDir)obj/</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <CompileAsWinRT>false</CompileAsWinRT>
+      <AdditionalIncludeDirectories>source;$(Root)src/common;$(Root)src/client/component;$(Root)src/client/game;$(Root)src/client/loader;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NOMINMAX;WIN32_LEAN_AND_MEAN;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <StackReserveSize>16777216</StackReserveSize>
+      <AdditionalLibraryDirectories>$(MediaRoot)/zlib/lib;$(MediaRoot)/vorbis/lib;$(MediaRoot)/ffmpeg/lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>$(Root)build/xbox/bin/Release/OR2-Mod.lib;$(ClangBuiltins);d3d11.lib;dxgi.lib;d3dcompiler.lib;xaudio2.lib;windowsapp.lib;bcrypt.lib;zlibstatic.lib;vorbisfile.lib;vorbis.lib;ogg.lib;libavformat.a;libavcodec.a;libswscale.a;libswresample.a;libavutil.a;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="source/window_uwp.cpp" />
+    <AppxManifest Include="package/Package.appxmanifest" />
+    <Image Include="package/Assets/*.png">
+      <DeploymentContent>true</DeploymentContent>
+      <Link>Assets\%(Filename)%(Extension)</Link>
+    </Image>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)/Microsoft.Cpp.targets" />
+</Project>
