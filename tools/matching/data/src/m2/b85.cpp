@@ -111,7 +111,12 @@ struct Peer_7de420
 
 extern unsigned int g_7de418;
 extern Peer_7de420 g_7de420[];
-extern int g_7f1938;
+union RaceClock_457600
+{
+    int ticks;
+    unsigned short words[2];
+};
+extern RaceClock_457600 g_7f1938_clock;
 extern unsigned char g_7dd138;
 
 static inline int FindPeer_457600(int id)
@@ -124,30 +129,31 @@ static inline int FindPeer_457600(int id)
     return -1;
 }
 
-// NONMATCHING: byte-store scheduling, the spilled v2c slot and the header word load differ (0.48)
+// NONMATCHING: check byte-store scheduling and the spilled v2c slot.
 int FUN_457600(int id, unsigned char *buf, Net_456e40 *n)
 {
     int slot = FindPeer_457600(id);
     unsigned char *p = buf;
-    p[0] = (unsigned char)g_7f1938;
-    p[1] = (unsigned char)(g_7f1938 >> 8);
-    p[2] = (unsigned char)(g_7f1938 >> 16);
-    p[3] = (unsigned char)(g_7f1938 >> 24);
+    p[0] = (unsigned char)g_7f1938_clock.ticks;
+    p[1] = (unsigned char)(g_7f1938_clock.ticks >> 8);
+    const unsigned short high = g_7f1938_clock.words[1];
+    p[2] = (unsigned char)high;
+    p[3] = (unsigned char)(high >> 8);
     p += 4;
     unsigned char flags = 0;
     p += FUN_456e40(n, p);
     int me = g_7dd138;
-    *p++ = (unsigned char)(g_7f1938 - g_7de420[slot].seq);
+    *p++ = (unsigned char)(g_7f1938_clock.ticks - g_7de420[slot].seq);
     int v = (int)(g_7de420[me].progress * 256.0f);
     p[0] = (unsigned char)v;
     p[1] = (unsigned char)(v >> 8);
     p[2] = (unsigned char)(v >> 16);
     p += 3;
     *p++ = g_7de420[me].b5c;
-    if (g_7de420[slot].ack - 2 <= g_7de420[me].t28 && g_7f1938 - g_7de420[me].t28 < 0x100)
+    if (g_7de420[slot].ack - 2 <= g_7de420[me].t28 && g_7f1938_clock.ticks - g_7de420[me].t28 < 0x100)
     {
         int x = g_7de420[me].v2c;
-        p[0] = (unsigned char)(g_7f1938 - g_7de420[me].t28);
+        p[0] = (unsigned char)(g_7f1938_clock.ticks - g_7de420[me].t28);
         p[1] = (unsigned char)x;
         p[2] = (unsigned char)(x >> 8);
         p[3] = (unsigned char)(x >> 16);
@@ -155,9 +161,9 @@ int FUN_457600(int id, unsigned char *buf, Net_456e40 *n)
         flags = 1;
         p += 5;
     }
-    if (g_7de420[slot].ack - 2 <= g_7de420[me].t48 && g_7f1938 - g_7de420[me].t48 < 0x100)
+    if (g_7de420[slot].ack - 2 <= g_7de420[me].t48 && g_7f1938_clock.ticks - g_7de420[me].t48 < 0x100)
     {
-        p[0] = (unsigned char)(g_7f1938 - g_7de420[me].t48);
+        p[0] = (unsigned char)(g_7f1938_clock.ticks - g_7de420[me].t48);
         p[1] = g_7de420[me].b40;
         p[2] = (unsigned char)g_7de420[me].v44;
         flags |= 2;
