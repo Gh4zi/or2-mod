@@ -532,10 +532,10 @@ va,size,region,status
 423bd0,220,game,different
 423cb0,63,game,different
 423cf0,250,game,unknown
-423df0,56,game,different
-423e30,218,game,different
+423df0,56,game,matched
+423e30,218,game,matched
 423f10,17,game,matched
-423f30,13,game,different
+423f30,13,game,matched
 423f40,76,game,different
 423f90,240,game,unknown
 424080,8,game,matched
@@ -544,7 +544,7 @@ va,size,region,status
 4242f0,112,game,different
 424360,14,game,different
 424370,70,game,different
-4243c0,101,game,different
+4243c0,101,game,matched
 424430,182,game,unknown
 4244f0,135,game,unknown
 424580,122,game,unknown
@@ -942,11 +942,11 @@ va,size,region,status
 438990,236,game,different
 438a80,98,game,different
 438af0,196,game,different
-438bc0,154,game,different
+438bc0,154,game,unknown
 438c60,112,game,different
 438cd0,27,game,different
 438cf0,27,game,matched
-438d10,8,game,different
+438d10,8,game,matched
 438d20,90,game,different
 438d80,27,game,different
 438da0,31,game,different
@@ -6042,8 +6042,8 @@ va,size,region,status
 566710,7,demonware,different
 566720,7,demonware,different
 566730,39,demonware,different
-566760,18,demonware,different
-566780,14,demonware,different
+566760,18,demonware,matched
+566780,14,demonware,matched
 566790,12,demonware,different
 5667a0,13,demonware,different
 5667b0,37,demonware,different

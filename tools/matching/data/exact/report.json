@@ -2,12 +2,12 @@
   "version": 2,
   "measures": {
     "total_functions": 7339,
-    "matched_functions": 533,
-    "matched_functions_percent": 7.262569832402234,
+    "matched_functions": 540,
+    "matched_functions_percent": 7.357950674478812,
     "total_code": "1599953",
-    "matched_code": "24686",
-    "matched_code_percent": 1.5429203232844966,
-    "fuzzy_match_percent": 1.5429203232844966,
+    "matched_code": "25114",
+    "matched_code_percent": 1.5696711090888296,
+    "fuzzy_match_percent": 1.5696711090888296,
     "total_units": 6
   },
   "units": [
@@ -36,12 +36,12 @@
       "name": "demonware",
       "measures": {
         "total_functions": 1379,
-        "matched_functions": 210,
-        "matched_functions_percent": 15.228426395939087,
+        "matched_functions": 212,
+        "matched_functions_percent": 15.373459028281363,
         "total_code": "228470",
-        "matched_code": "6224",
-        "matched_code_percent": 2.7242088676850353,
-        "fuzzy_match_percent": 2.7242088676850353,
+        "matched_code": "6256",
+        "matched_code_percent": 2.738215082943056,
+        "fuzzy_match_percent": 2.738215082943056,
         "total_units": 1
       },
       "functions": [
@@ -4729,13 +4729,13 @@
           "name": "FUN_566760",
           "address": "5662560",
           "size": "18",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_566780",
           "address": "5662592",
           "size": "14",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_566790",
@@ -6731,12 +6731,12 @@
       "name": "game",
       "measures": {
         "total_functions": 4909,
-        "matched_functions": 323,
-        "matched_functions_percent": 6.579751476879202,
+        "matched_functions": 328,
+        "matched_functions_percent": 6.681605214911388,
         "total_code": "1132862",
-        "matched_code": "18462",
-        "matched_code_percent": 1.6296777542189604,
-        "fuzzy_match_percent": 1.6296777542189604,
+        "matched_code": "18858",
+        "matched_code_percent": 1.6646334681541088,
+        "fuzzy_match_percent": 1.6646334681541088,
         "total_units": 1
       },
       "functions": [
@@ -9630,13 +9630,13 @@
           "name": "FUN_423df0",
           "address": "4341232",
           "size": "56",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_423e30",
           "address": "4341296",
           "size": "218",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_423f10",
@@ -9648,7 +9648,7 @@
           "name": "FUN_423f30",
           "address": "4341552",
           "size": "13",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_423f40",
@@ -9696,7 +9696,7 @@
           "name": "FUN_4243c0",
           "address": "4342720",
           "size": "101",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_424600",
@@ -11793,12 +11793,6 @@
           "fuzzy_match_percent": 0
         },
         {
-          "name": "FUN_438bc0",
-          "address": "4426688",
-          "size": "154",
-          "fuzzy_match_percent": 0
-        },
-        {
           "name": "FUN_438c60",
           "address": "4426848",
           "size": "112",
@@ -11820,7 +11814,7 @@
           "name": "FUN_438d10",
           "address": "4427024",
           "size": "8",
-          "fuzzy_match_percent": 0
+          "fuzzy_match_percent": 100
         },
         {
           "name": "FUN_438d20",
