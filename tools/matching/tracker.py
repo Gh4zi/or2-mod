@@ -96,11 +96,25 @@ def main(mode):
             new = entries.get(key)
             if not new or new["status"] != "matched" or new["size"] != int(r["size"]):
                 raise ValueError("Lost byte match at 0x" + key)
+    marker = "## Function inventory"
+    source = ("Comparison results" if mode == "verify" else
+              "Saved measurements. This run did not recompile the game.")
+    lines = [REPORT.read_text().split(marker)[0].rstrip(), "", marker, "", source, "",
+             "[All addresses](tracker/functions.csv) · [Unmatched and unknown](tracker/remaining.csv)", "",
+             "Regional totals can include matches without individual address records.", ""]
     units = []
     for region, counts in rows.items():
         group = [r for r in entries.values() if r["region"] == region]
         if sum(r["size"] for r in group) != counts[3]:
             raise ValueError("Refresh report for changed byte ranges in " + region)
+        if len(group) != counts[1]:
+            raise ValueError("Function count mismatch in " + region)
+        statuses = [r["status"] for r in group]
+        summary = ", ".join(f"{statuses.count(s)} {s}" for s in ("matched", "unmatched", "unknown"))
+        lines.extend([f"<details><summary>{region} ({summary})</summary>", "",
+                      "| Address | Bytes | Status |", "|---|---:|---|"])
+        lines.extend(f"| 0x{r['va']} | {r['size']} | {r['status']} |" for r in group)
+        lines.extend(["", "</details>", ""])
         unit = dict(name=region, measures=measures(counts))
         if all(r["status"] != "unknown" for r in group):
             matched = [r for r in group if r["status"] == "matched"]
@@ -117,6 +131,7 @@ def main(mode):
             writer = csv.DictWriter(f, fieldnames=["va","size","region","status"], lineterminator="\n")
             writer.writeheader()
             writer.writerows(records)
+    REPORT.write_text("\n".join(lines), encoding="utf-8")
     (OUT/"map.svg").write_text(draw(rows,total), encoding="utf-8")
     report = dict(version=2, measures=measures(total,len(rows)), units=units)
     (OUT/"report.json").write_text(json.dumps(report,indent=2)+"\n")
